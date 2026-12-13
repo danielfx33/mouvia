@@ -1,0 +1,18 @@
+# Mouvia
+
+> Mouvia (mouviaa.com) crée des vidéos marketing animées pour les sites faits avec Base44 : on colle le lien du site, Mouvia écrit l’accroche et le script, anime le vrai site à l’écran, ajoute une voix off française et des sous-titres, et donne un plan d’acquisition jour par jour pour TikTok, Instagram Reels et YouTube Shorts. Service de l’équipe TrendSaaS (trendsaas.ai) ; les clients TrendSaaS ont leur accès compris.
+
+## Pages
+- [Accueil](https://mouviaa.com/): présentation, fonctionnement en 3 étapes, offre, questions fréquentes
+- [Vidéo marketing pour site web : la créer en 2 minutes](https://mouviaa.com/video-marketing-site-web/): Comment faire une vidéo marketing pour ton site web sans monteur ni caméra : le format qui marche, le texte, la voix off, et l’outil qui la crée à partir de ton lien.
+- [Motion design pour ton site, sans agence](https://mouviaa.com/motion-design-site-web/): Un motion design qui présente ton site, animé avec ta marque, ta voix off et tes sous-titres, créé à partir du lien de ton site en quelques minutes.
+- [Faire connaître son site avec des vidéos TikTok](https://mouviaa.com/video-tiktok-pour-site/): Comment faire des vidéos TikTok qui ramènent des visiteurs sur ton site : accroche, format, fréquence, et un outil qui crée les vidéos à partir de ton lien.
+- [Promouvoir ton site Base44 et trouver tes premiers clients](https://mouviaa.com/promouvoir-site-base44/): Ton site Base44 est en ligne mais personne ne le voit ? Les étapes pour le faire connaître avec des vidéos et un plan d’acquisition jour par jour.
+- [Mentions légales, CGV et confidentialité](https://mouviaa.com/legal.html)
+
+## Faits utiles
+- Public : personnes qui ont un site Base44 et cherchent leurs premiers clients.
+- Pas besoin de savoir monter ni de se filmer.
+- Formats : vidéos verticales 9:16 et carrousels.
+- Statut au 13/12/2026 : ouverture très bientôt.
+- Contact : contact@mouviaa.com

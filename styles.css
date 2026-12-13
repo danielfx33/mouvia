@@ -304,3 +304,5 @@ footer.foot .wrap{flex-direction:column}footer.foot a{margin:0 16px 0 0;display:
 .modal .card{border-radius:22px 22px 0 0;max-height:92vh;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+/* guides SEO dans le pied de page (13/12) */
+footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content:flex-start;gap:6px 0}footer.foot .guides a{margin:0 18px 0 0}
