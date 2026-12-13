@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F5F7">
+<link rel="canonical" href="https://mouviaa.com/">
+<meta property="og:title" content="Mouvia, vidéos marketing pour ton site">
+<meta property="og:url" content="https://mouviaa.com/">
+<meta property="og:site_name" content="Mouvia">
+<title>Mouvia, vidéos marketing pour ton site</title>
+<meta name="claude:search" content="Site complet de Mouvia, un service qui crée des vidéos marketing animées avec voix off et un plan d'acquisition jour par jour à partir du lien d'un site. Page d'accueil claire façon Apple avec une offre, une page de connexion par identifiants, une page de paiement et un espace client utilisable pour créer des vidéos, suivre son plan et régler sa marque.">
+<meta name="description" content="Colle le lien de ton site. Mouvia crée tes vidéos marketing animées avec une voix française, et te donne ton plan d'acquisition jour par jour.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ VITRINE ============ -->
+<div class="view" id="v-accueil">
+<header class="top" id="top"><div class="wrap">
+<a class="logo" href="#accueil"><i></i>Mouvia</a>
+<nav>
+<a class="hide" href="#comment">Comment ça marche</a>
+<a class="hide" href="#plan">Le plan</a>
+<a class="hide" href="#tarif">Tarif</a>
+<a class="login" href="#connexion"><span class="hide-s">Se connecter</span><span class="show-s">Connexion</span></a>
+<a class="btn" href="#offre">Commencer</a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<section class="hero">
+<div>
+<span class="pill">Pour ceux qui viennent de lancer leur site</span>
+<h1 style="margin-top:18px">Des vidéos qui ramènent des clients sur ton site.</h1>
+<p class="lead">Colle ton lien. Mouvia écrit, anime et fait parler tes vidéos TikTok, puis te dit quoi poster chaque jour. Tu n'as plus qu'à publier.</p>
+<form class="paste" id="heroForm">
+<label for="heroUrl" style="position:absolute;left:-9999px">Le lien de ton site</label>
+<input id="heroUrl" type="url" inputmode="url" placeholder="ton-site.base44.app" autocomplete="url">
+<button class="btn big" type="submit">Créer mes vidéos
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+</form>
+<div class="under"><span>Ouverture très bientôt · 30 € par mois</span><span>Client TrendSaaS ? <a href="#connexion">Connecte-toi avec tes identifiants</a></span></div>
+</div>
+<div class="wall" id="wall" aria-hidden="true"></div>
+</section>
+
+<section class="band" id="film">
+<h2>Mouvia en 30 secondes.</h2>
+<p class="intro">La vidéo de présentation, faite avec la même méthode que tes vidéos : voix off, mots calés sur la voix, animation.</p>
+<div class="film"><video id="motion" src="mouvia-motion.mp4" poster="mouvia-motion.jpg" controls playsinline preload="none"></video></div>
+</section>
+
+<section class="band" id="comment">
+<h2>Prêt en 3 étapes.</h2>
+<div class="grid3">
+<div class="card step"><div class="n">1</div><h3>Colle le lien de ton site</h3><p class="soft">Mouvia lit tes pages, ton logo, tes couleurs, tes prix et ce que tu vends. Fait pour les sites créés sur <a href="https://base44.com" rel="noopener">Base44 ↗</a>.</p></div>
+<div class="card step"><div class="n">2</div><h3>Reçois tes vidéos et ton plan</h3><p class="soft">Script, animation, voix française, sous-titres, légende et hashtags. Prêt en quelques minutes.</p></div>
+<div class="card step"><div class="n">3</div><h3>Poste, et suis le plan</h3><p class="soft">Une vidéo par jour, une action par jour. Tu notes tes chiffres le dimanche, le plan s'adapte.</p></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Tout ce qu'il faut pour trouver tes premiers clients.</h2>
+<p class="intro">Pas un simple générateur. Chaque vidéo part de ton site et de ce que ta cible cherche.</p>
+<div class="grid3" id="feats"></div>
+</section>
+
+<section class="band" id="plan">
+<div class="planbox">
+<div>
+<h2>Pas des vidéos au hasard. Un plan fait pour ton site.</h2>
+<p class="intro">Mouvia comprend à qui tu vends et te construit 4 semaines de contenu. Chaque semaine a un but.</p>
+<div class="weeks">
+<div><span>Semaine 1</span><p><b>Te faire connaître.</b> <span class="soft" style="width:auto;color:var(--soft);font-weight:400">Tu parles du problème de ta cible.</span></p></div>
+<div><span>Semaine 2</span><p><b>Montrer ton produit.</b> <span class="soft" style="width:auto;color:var(--soft);font-weight:400">Des démos courtes de ton site.</span></p></div>
+<div><span>Semaine 3</span><p><b>Donner confiance.</b> <span class="soft" style="width:auto;color:var(--soft);font-weight:400">Tu réponds aux doutes.</span></p></div>
+<div><span>Semaine 4</span><p><b>Convertir.</b> <span class="soft" style="width:auto;color:var(--soft);font-weight:400">Tu invites à essayer.</span></p></div>
+</div>
+<a class="btn" href="#offre" style="margin-top:26px">Recevoir mon plan</a>
+</div>
+<div class="daycard">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:600;color:#A1A1A6"><span>Semaine 1 · jour 3</span><span>devis-express.base44.app</span></div>
+<div style="font-size:26px;font-weight:700;line-height:1.15">Mercredi : ta vidéo du jour</div>
+<div class="bx"><span class="k">Le hook</span><b style="font-size:19px">« Personne ne te le dit, mais ton devis fait fuir tes clients. »</b><span style="font-size:14px;color:#A1A1A6">Style problème → solution · 25 secondes</span></div>
+<div class="two"><div class="bx"><span class="k">Heure à tester</span><b>Entre 18 h et 21 h</b></div><div class="bx"><span class="k">La cible</span><b>Artisans du bâtiment</b></div></div>
+<div class="bx"><span class="k">La légende, prête à coller</span><span>Ton devis, c'est ta première impression. Lien en bio. #artisan #devis #batiment</span></div>
+<div class="todo"><span class="k" style="color:var(--acc)">Tes actions du jour</span><span>1. Poste la vidéo.</span><span>2. Réponds à tes commentaires dans l'heure.</span><span>3. Commente 10 vidéos d'artisans.</span></div>
+<p class="note" style="color:#A1A1A6">Exemple pour un site fictif.</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<h2>Un motion, d'habitude, ça coûte cher.</h2>
+<div class="cmp">
+<div class="card"><h3>Payer un freelance</h3><div class="price">dès 148 $ <small>les 10 secondes</small></div><ul><li>Une vidéo à la fois</li><li>Jusqu'à 20 jours d'attente</li><li>Pas de plan pour la poster</li></ul><p class="note" style="margin-top:14px">Prix vus sur ComeUp, décembre 2026.</p></div>
+<div class="card"><h3>Le faire toi-même</h3><div class="price">Des heures <small>par vidéo</small></div><ul><li>Un logiciel de montage à apprendre</li><li>Ta voix à enregistrer</li><li>Pas de plan pour la poster</li></ul></div>
+<div class="card win"><h3>Mouvia</h3><div class="price">30 € <small>par mois</small></div><ul><li>Quelques minutes par vidéo</li><li>Voix et sous-titres inclus</li><li>Ton plan d'acquisition inclus</li></ul><a class="btn" href="#offre" style="margin-top:20px;width:100%">Commencer maintenant</a></div>
+</div>
+</section>
+
+<section class="band" id="tarif">
+<h2>Une seule offre. Tout est dedans.</h2>
+<div class="offer">
+<div class="main">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><b style="font-size:22px">Mouvia</b><span class="pill">Sans engagement</span></div>
+<div class="amount">30 € <small>/ mois</small></div>
+<ul class="ticks" id="ticks"></ul>
+<a class="btn big" href="#offre">Commencer maintenant</a>
+<p class="note">Paiement sécurisé. Tu arrêtes en 1 clic depuis ton espace.</p>
+</div>
+<div class="ts">
+<h3>Tu as payé sur TrendSaaS ?</h3>
+<p class="soft">Ton accès à Mouvia est déjà compris. Tes identifiants t'ont été envoyés par e-mail après ton paiement. Tu n'as rien à payer ici.</p>
+<a class="btn dark" href="#connexion">Me connecter</a>
+</div>
+</div>
+</section>
+
+<section class="band">
+<h2>Questions fréquentes</h2>
+<div class="faq" id="faq"></div>
+</section>
+
+<div class="final">
+<h2>Ton site est prêt. Il lui manque juste des clients.</h2>
+<a class="btn big" href="#offre" style="background:#fff;color:#1D1D1F">Créer mes vidéos</a>
+</div>
+</main>
+<div class="mcta" id="mcta"><span><b>30 € / mois</b><br>sans engagement</span><a class="btn" href="#offre">Créer mes vidéos</a></div>
+<footer class="foot"><div class="wrap"><span>Mouvia · mouviaa.com · un outil de l'équipe TrendSaaS</span><span><a href="legal.html#mentions">Mentions légales</a><a href="legal.html#cgv">CGV</a><a href="legal.html#confidentialite">Confidentialité</a><a href="mailto:contact@mouviaa.com">contact@mouviaa.com</a></span></div></footer>
+</div>
+
+<!-- ============ CONNEXION ============ -->
+<div class="view" id="v-connexion">
+<div class="auth">
+<div class="form"><form class="box" id="loginForm" novalidate>
+<a class="logo" href="#accueil"><i></i>Mouvia</a>
+<div><h1>Connecte-toi</h1><p class="soft" style="margin-top:8px">Avec l'e-mail et le mot de passe reçus après ton paiement.</p></div>
+<div class="tsnote"><b>Client TrendSaaS ?</b> Ton accès est compris. Tes identifiants sont dans l’e-mail reçu après ton paiement.</div>
+<div class="err" id="loginErr"></div>
+<div class="field"><label for="lgMail">E-mail</label><input class="in" id="lgMail" type="email" autocomplete="username" placeholder="toi@exemple.fr"></div>
+<div class="field"><label for="lgPass">Mot de passe</label><input class="in" id="lgPass" type="password" autocomplete="current-password"></div>
+<button class="btn big" type="submit">Se connecter</button>
+<button class="btn ghost" type="button" id="forgot">Mot de passe oublié ?</button>
+<p class="note">Pas encore de compte ? <a href="#offre">Commencer pour 30 € par mois</a></p>
+</form></div>
+<div class="side">
+<span class="pill" style="align-self:flex-start;background:#2C2C2E;color:#A5A4FF">Client TrendSaaS</span>
+<h2>Ton accès Mouvia est compris dans ton abonnement TrendSaaS.</h2>
+<p style="color:#C7C7CC">Tu as reçu tes identifiants par e-mail juste après ton paiement sur TrendSaaS. Tu les retrouves aussi dans ton espace TrendSaaS, rubrique Vidéo.</p>
+<p style="color:#C7C7CC">Rien à repayer ici : tu te connectes, tu colles le lien de ton site, et tu crées ta première vidéo.</p>
+</div>
+</div>
+</div>
+
+<!-- ============ PAIEMENT ============ -->
+<div class="view" id="v-offre">
+<div class="auth">
+<div class="form"><div class="box">
+<a class="logo" href="#accueil"><i></i>Mouvia</a>
+<span class="pill" style="align-self:flex-start">Ouverture très bientôt</span>
+<div><h1>Mouvia ouvre très bientôt</h1><p class="soft" style="margin-top:10px">Les abonnements ne sont pas encore ouverts. On termine les derniers réglages pour que tes premières vidéos soient parfaites.</p></div>
+<div class="tsnote" style="display:block"><b>Client TrendSaaS ?</b> Ton accès à Mouvia sera compris dans ton abonnement. Tu recevras tes identifiants par e-mail dès l'ouverture.</div>
+<a class="btn big" href="#accueil">Revenir à l'accueil</a>
+<form id="payForm" hidden><input id="pyMail"><input id="pyPass"><input id="pyUrl"><input type="checkbox" id="pyRetract"><div id="pays"></div><div id="payErr"></div></form>
+</div></div>
+<div class="side">
+<h2>Ce que tu as dès aujourd'hui</h2>
+<ul class="ticks" id="ticks2" style="grid-template-columns:minmax(0,1fr);color:#E5E5EA"></ul>
+<p style="color:#A1A1A6;font-size:14px">Fait pour les sites créés sur Base44. Pas encore de site ? <a href="https://base44.com" rel="noopener" style="color:#A5A4FF">Crée-le sur Base44 ↗</a></p>
+</div>
+</div>
+</div>
+
+<!-- ============ ESPACE CLIENT ============ -->
+<div class="view" id="v-espace">
+<div class="app">
+<aside class="side-nav">
+<div class="apphead"><a class="logo" href="#accueil"><i></i>Mouvia</a><a class="mq" id="mq" href="#espace-compte">0 / 60</a></div>
+<nav id="appNav"></nav>
+<div class="quota"><div class="small muted" id="qOrigin">Abonnement Mouvia</div><b id="qText">0 / 60 vidéos ce mois</b><div class="meter"><i id="qBar" style="width:0"></i></div><button class="btn ghost" id="logout" style="min-height:40px;font-size:14px">Se déconnecter</button></div>
+</aside>
+<div class="main">
+
+<section class="pane" id="p-creer">
+<div><h1>Créer une vidéo</h1><p class="soft">5 choix, puis un bouton. Ta vidéo arrive en quelques secondes.</p></div>
+<div class="cols">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+<b style="font-size:17px">1. Ton site</b>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span id="siteUrl" style="font-weight:600"></span><span class="pill" id="siteOk">Site analysé</span></div>
+<p class="note">Pour changer de site ou corriger ce que Mouvia a compris : <a href="#espace-marque">Ma marque</a>.</p>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:17px">2. Le style</b><div class="opts" id="styles"></div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><b style="font-size:17px">3. Ton hook</b><span class="note">Écrit à partir de ta cible</span></div>
+<div id="hooks" style="display:flex;flex-direction:column;gap:8px"></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="moreHooks">Proposer 6 autres hooks</button><button class="btn ghost" id="ownHook">Écrire le mien</button></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px">
+<b style="font-size:17px">4. La voix</b><div class="chips" id="voices"></div>
+<button class="btn ghost" id="listen" style="align-self:flex-start">Écouter un extrait</button>
+</div>
+<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:17px">5. La durée</b><div class="chips" id="durs"></div></div>
+<button class="btn big" id="gen">Générer ma vidéo · 1 crédit</button>
+</div>
+<div class="preview">
+<div class="stage"><canvas id="cv" width="540" height="960"></canvas><button class="play" id="cvPlay" aria-label="Lire ou mettre en pause l'aperçu"></button></div>
+<div class="prog" id="prog" hidden></div>
+<p class="small soft" id="cvStatus" style="text-align:center">Aperçu de ta vidéo. Touche pour lire.</p>
+<div id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:10px">
+<button class="btn dark" id="dl">Télécharger la vidéo</button>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" id="editTxt">Modifier le texte</button><button class="btn ghost" id="copyCap">Copier la légende</button></div>
+<div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
+<div class="card" style="padding:14px;border-radius:14px"><div class="note" style="font-weight:600">Légende prête</div><div class="small" id="cap"></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="pane" id="p-plan">
+<div><h1>Mon plan d'acquisition</h1><p class="soft">4 semaines. Chaque jour : une vidéo à poster et une action à faire.</p></div>
+<div class="grid3" style="margin-top:0" id="planHead"></div>
+<div class="wtabs" id="wtabs"></div>
+<div class="cols">
+<div class="card days" id="days"></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:17px">Ta bio TikTok</b><p id="bio" style="background:var(--field);border-radius:12px;padding:14px"></p><button class="btn ghost" id="copyBio">Copier la bio</button></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:17px">Tes chiffres de la semaine</b><div id="kpis" style="display:flex;flex-direction:column;gap:10px"></div><p class="note">Note-les chaque dimanche. Le plan de la semaine suivante s'adapte.</p></div>
+<div class="daycard"><b style="font-size:17px">Les 3 règles du plan</b><p>1. Une vidéo par jour, même imparfaite.</p><p>2. Les 3 premières secondes décident de tout.</p><p>3. Réponds à tes commentaires dans l'heure.</p></div>
+</div>
+</div>
+</section>
+
+<section class="pane" id="p-videos">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px"><div><h1>Mes vidéos</h1><p class="soft" id="vidCount"></p></div><a class="btn" href="#espace-creer">Créer une vidéo</a></div>
+<div class="vids" id="vids"></div>
+</section>
+
+<section class="pane" id="p-carrousels">
+<div><h1>Mes carrousels</h1><p class="soft">4 images par carrousel, à tes couleurs, prêts à poster en photos sur TikTok et Instagram.</p></div>
+<div class="carr" id="carr"></div>
+</section>
+
+<section class="pane" id="p-marque">
+<div><h1>Ma marque</h1><p class="soft">Ce que Mouvia a compris de ton site. Tout se corrige, et tes prochains hooks, vidéos et ton plan suivent.</p></div>
+<form class="grid3" style="margin-top:0" id="brandForm">
+<div class="card" style="display:flex;flex-direction:column;gap:14px">
+<div class="field"><label for="bUrl">Le lien de ton site</label><input class="in" id="bUrl" type="url"></div>
+<div class="field"><label for="bName">Le nom de ton site</label><input class="in" id="bName"></div>
+<button class="btn ghost" type="button" id="reanalyse">Analyser à nouveau</button>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:14px">
+<div class="field"><label for="bWhat">Ce que tu vends, en une phrase</label><textarea class="in" id="bWhat" rows="2"></textarea></div>
+<div class="field"><label for="bWho">Ta cible (au pluriel)</label><input class="in" id="bWho" placeholder="artisans du bâtiment"></div>
+<div class="field"><label for="bPb">Le problème que tu règles (commence par un verbe)</label><input class="in" id="bPb" placeholder="perdre tes soirées sur tes devis"></div>
+</div>
+<div class="card" style="display:flex;flex-direction:column;gap:14px">
+<div class="field"><label>Tes couleurs</label><div class="swatch"><input type="color" id="bC1" aria-label="Couleur principale"><input type="color" id="bC2" aria-label="Couleur d'accent"><span class="note">Utilisées dans toutes tes vidéos et tes carrousels.</span></div></div>
+<div class="field"><label>Ta façon de parler</label><div class="chips" id="tone"><button type="button" class="chip" data-v="tu">Tutoiement</button><button type="button" class="chip" data-v="vous">Vouvoiement</button></div></div>
+<div class="field"><label for="bBan">Mots à ne jamais utiliser</label><input class="in" id="bBan" placeholder="gratuit, pas cher"></div>
+<button class="btn" type="submit">Enregistrer</button>
+</div>
+</form>
+</section>
+
+<section class="pane" id="p-compte">
+<div><h1>Mon compte</h1><p class="soft" id="accLine"></p></div>
+<div class="grid3" style="margin-top:0" id="usage"></div>
+<div class="card" style="display:flex;flex-direction:column;gap:14px" id="accBox"></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px;max-width:520px">
+<b style="font-size:17px">Changer mon mot de passe</b>
+<div class="field"><label for="np1">Nouveau mot de passe</label><input class="in" id="np1" type="password" autocomplete="new-password"></div>
+<button class="btn ghost" id="npSave" style="align-self:flex-start">Enregistrer</button>
+</div>
+<button class="btn ghost" id="logout2" style="align-self:flex-start">Se déconnecter</button>
+</section>
+
+</div>
+</div>
+</div>
+
+<div class="modal" id="onb"><div class="card">
+<b style="font-size:24px;letter-spacing:-.01em">Bienvenue sur Mouvia</b>
+<p class="soft">Colle le lien de ton site. Mouvia l'analyse et prépare tes hooks, ton style et ton plan.</p>
+<form id="onbForm" style="display:flex;flex-direction:column;gap:14px">
+<div class="field"><label for="oUrl">Le lien de ton site</label><input class="in" id="oUrl" type="url" placeholder="ton-site.base44.app"></div>
+<div class="field"><label for="oWhat">Ce que tu vends, en une phrase</label><input class="in" id="oWhat" placeholder="un outil pour faire un devis propre en 3 clics"></div>
+<div class="field"><label for="oWho">À qui (au pluriel)</label><input class="in" id="oWho" placeholder="artisans du bâtiment"></div>
+<div class="field"><label for="oPb">Le problème que tu règles (commence par un verbe)</label><input class="in" id="oPb" placeholder="perdre tes soirées sur tes devis"></div>
+<div class="err" id="onbErr"></div>
+<div class="analyse" id="anal" hidden></div>
+<button class="btn big" type="submit" id="onbGo">Analyser mon site</button>
+</form>
+</div></div>
+
+<div class="modal" id="hookModal"><div class="card">
+<b style="font-size:20px">Ton hook</b>
+<div class="field"><label for="ownTxt">Ce qui s'affiche et se dit dans les 3 premières secondes</label><input class="in" id="ownTxt" maxlength="90"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="ownOk">Utiliser ce hook</button><button class="btn ghost" id="ownNo">Annuler</button></div>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
