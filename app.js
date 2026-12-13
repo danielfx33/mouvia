@@ -14,20 +14,18 @@ const today = () => { const d = new Date(); return d.toLocaleDateString('fr-FR',
 const monthKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); };
 
 /* ---------- vitrine ---------- */
-const NICHES = [
-  ['#1F3A5F', 'DÉMO', 'Tes devis en 3 clics.', 'devis-express', '#F2A33A'],
-  ['#1D1D1F', 'PROBLÈME', 'Ton agenda se vide le mardi ?', 'salon léon', '#C9A46A'],
-  ['#5E5CE6', 'AVANT / APRÈS', 'Avant : 2 h. Après : 2 min.', 'planning coach', '#FFFFFF'],
-  ['#0F6B4F', '3 RAISONS', '3 raisons de réserver en ligne.', 'padel des quais', '#E8F5EE'],
-  ['#8A2F2F', 'QUESTION', 'Combien coûte vraiment un site ?', 'fournil saint-jean', '#F4D8B0'],
-  ['#24324A', 'NOUVEAUTÉ', 'On vient d’ouvrir. Viens tester.', 'renaud plomberie', '#7FB2FF'],
-  ['#3B2A55', 'DÉMO', 'Ton menu en ligne, en 1 minute.', 'chez marco', '#F2C14E'],
-  ['#1D1D1F', 'HOOK', 'Personne ne te l’a dit, mais…', 'éclat ménage', '#5E5CE6'],
-  ['#0E5A6B', 'PROBLÈME', 'Tes clients oublient leur rdv ?', 'lefèvre kiné', '#BDEBF2']
-];
-const phone = ([bg, tag, hook, sub, acc]) => `<div class="ph" style="background:${bg}"><div class="tg"><span>${tag}</span><span>0:25</span></div><b>${esc(hook)}</b><div class="scr"><i></i><i style="width:85%"></i><i class="im" style="background:${acc}55"></i><i class="cta" style="background:${acc === '#FFFFFF' ? '#1D1D1F' : acc}"></i></div><span class="sub">${esc(sub)}</span><div class="bar"><i></i></div></div>`;
-const cols = [0, 1, 2].map(c => NICHES.filter((_, i) => i % 3 === c));
-$('#wall').innerHTML = cols.map(c => `<div class="col">${c.concat(c).map(phone).join('')}</div>`).join('');
+/* vraies vidéos d'exemple : téléphone du haut qui enchaîne les métiers + galerie */
+(() => {
+  const v = $('#heroVid'), chips = $$('#heroChips button'), ids = chips.map(b => b.dataset.id);
+  let k = 0;
+  const show = (i, play = true) => { k = (i + ids.length) % ids.length; chips.forEach((b, j) => b.classList.toggle('on', j === k)); v.poster = `videos/${ids[k]}.jpg`; v.src = `videos/${ids[k]}.mp4`; if (play) v.play().catch(() => {}); };
+  v.addEventListener('ended', () => show(k + 1));
+  chips.forEach((b, j) => b.addEventListener('click', () => show(j)));
+  v.play().catch(() => {});
+  const cards = $$('#gal .vc video');
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const el = e.target; if (e.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause(); }), { threshold: .55 }) : null;
+  cards.forEach(el => { if (io) io.observe(el); el.closest('.vf').addEventListener('click', () => { if (!el.src) el.src = el.dataset.src; el.muted = !el.muted; el.closest('.vc').classList.toggle('son', !el.muted); el.play().catch(() => {}); }); });
+})();
 
 const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>', voice: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>', text: '<path d="M5 7h14M5 12h14M5 17h8"/>', grid: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 7v10M20.5 7v10"/>' };
 const FEATS = [['video', 'Ton vrai site, animé', 'Tes écrans, ton logo, tes couleurs. Format vertical pour TikTok, Reels et Shorts.'], ['voice', 'Une voix qui parle pour toi', 'Une voix française naturelle, mots affichés pile quand ils sont dits. Tu n’as pas à te filmer.'], ['bolt', 'Des hooks pour ta cible', 'Les 3 premières secondes décident de tout. Mouvia les écrit à partir de ce que ta cible cherche.'], ['cal', 'Ton plan d’acquisition', '4 semaines : la vidéo du jour, l’heure à tester et l’action à faire.'], ['text', 'Légende et hashtags prêts', 'Chaque vidéo arrive avec sa légende. Tu copies, tu postes.'], ['grid', 'Des carrousels en plus', 'Des posts en images à tes couleurs, pour publier aussi en photos.']];
