@@ -3,7 +3,7 @@
    plan et rendu des vidéos sont simulés en local. Voir LISEZ-MOI.md pour ce qui devient serveur en ligne. */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY = 'mouvia.v1', QUOTA = 60, DEMO = 'demo@mouviaa.com';
+const KEY = 'mouvia.v1', QUOTA = 30, DEMO = 'demo@mouviaa.com';
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { db = null; }
 if (!db || !db.accounts) db = { accounts: {}, session: null, data: {} };
@@ -19,6 +19,8 @@ const monthKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d
   const v = $('#heroVid'), chips = $$('#heroChips button'), ids = chips.map(b => b.dataset.id);
   let k = 0;
   const show = (i, play = true) => { k = (i + ids.length) % ids.length; chips.forEach((b, j) => b.classList.toggle('on', j === k)); v.poster = `videos/${ids[k]}.jpg`; v.src = `videos/${ids[k]}.mp4`; if (play) v.play().catch(() => {}); };
+  const snd = $('#heroSnd'), setSnd = () => { snd.textContent = v.muted ? '🔇 Activer le son' : '🔊 Son activé'; };
+  snd.addEventListener('click', () => { v.muted = !v.muted; setSnd(); v.play().catch(() => {}); });
   v.addEventListener('ended', () => show(k + 1));
   chips.forEach((b, j) => b.addEventListener('click', () => show(j)));
   v.play().catch(() => {});
@@ -30,9 +32,9 @@ const monthKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d
 const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>', voice: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>', text: '<path d="M5 7h14M5 12h14M5 17h8"/>', grid: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 7v10M20.5 7v10"/>' };
 const FEATS = [['video', 'Ton vrai site, animé', 'Tes écrans, ton logo, tes couleurs. Format vertical pour TikTok, Reels et Shorts.'], ['voice', 'Une voix qui parle pour toi', 'Une voix française naturelle, mots affichés pile quand ils sont dits. Tu n’as pas à te filmer.'], ['bolt', 'Des hooks pour ta cible', 'Les 3 premières secondes décident de tout. Mouvia les écrit à partir de ce que ta cible cherche.'], ['cal', 'Ton plan d’acquisition', '4 semaines : la vidéo du jour, l’heure à tester et l’action à faire.'], ['text', 'Légende et hashtags prêts', 'Chaque vidéo arrive avec sa légende. Tu copies, tu postes.'], ['grid', 'Des carrousels en plus', 'Des posts en images à tes couleurs, pour publier aussi en photos.']];
 $('#feats').innerHTML = FEATS.map(([i, t, d]) => `<div class="card feat"><div class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></div><h3>${t}</h3><p class="soft">${d}</p></div>`).join('');
-const TICKS = ['60 vidéos motion par mois', 'Voix française et sous-titres', '6 styles de vidéo', 'Hooks écrits pour ta cible', 'Plan d’acquisition sur 4 semaines', 'Carrousels à tes couleurs', 'Aucun filigrane', 'Sans engagement'];
-$('#ticks').innerHTML = $('#ticks2').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
-const FAQ = [['Je dois savoir monter ?', 'Non. Tu colles ton lien, la vidéo arrive finie, avec la voix et les sous-titres.'], ['Je dois me filmer ?', 'Non. C’est ton site qui est à l’écran. Une voix off parle pour toi.'], ['Mon site doit être fait où ?', 'Sur Base44. Mouvia est fait pour les sites Base44. Si tu n’en as pas encore, crée-le d’abord là-bas.'], ['J’ai payé sur TrendSaaS, je dois repayer ?', 'Non. Ton accès est compris : connecte-toi avec les identifiants reçus par e-mail après ton paiement.'], ['Combien de temps pour une vidéo ?', 'Quelques minutes. Tu peux en lancer plusieurs à la suite.'], ['Je peux changer le texte ou la voix ?', 'Oui. Tu modifies le texte ou la voix, et la vidéo se refait. Ça compte 1 crédit.'], ['Les vidéos sont à moi ?', 'Oui. Tu les télécharges et tu les postes où tu veux.'], ['Est-ce que je vais trouver des clients ?', 'On ne peut pas le garantir. Le plan te dit quoi faire chaque jour : plus tu le suis, plus tu as de chances.'], ['Je peux être remboursé ?', 'Non, dès que ta première vidéo est générée : avant de payer, tu demandes l’accès immédiat et tu renonces à ton droit de rétractation en cochant une case. Tu peux arrêter ton abonnement quand tu veux, il s’arrête à la fin du mois payé.']];
+const TICKS = ['30 vidéos motion par mois', 'Voix française et sous-titres', '6 styles de vidéo', 'L’IA écrit pour ta cible', 'Plan d’acquisition sur 4 semaines', 'Carrousels à tes couleurs', 'Aucun filigrane', 'Sans engagement'];
+$('#ticks').innerHTML = $('#ticks2').innerHTML = $('#ticks3').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
+const FAQ = [['Combien de vidéos par mois ?', '30 vidéos motion par mois, chacune différente : script, animation, voix française et sous-titres. Le compteur repart à zéro chaque mois.'], ['Je dois savoir monter ?', 'Non. Tu colles ton lien, la vidéo arrive finie, avec la voix et les sous-titres.'], ['Je dois me filmer ?', 'Non. C’est ton site qui est à l’écran. Une voix off parle pour toi.'], ['Mon site doit être fait où ?', 'Sur Base44. Mouvia est fait pour les sites Base44. Si tu n’en as pas encore, crée-le d’abord là-bas.'], ['J’ai payé sur TrendSaaS, je dois repayer ?', 'Non. Ton accès est compris : connecte-toi avec les identifiants reçus par e-mail après ton paiement.'], ['Combien de temps pour une vidéo ?', 'Quelques minutes. Tu peux en lancer plusieurs à la suite.'], ['Je peux changer le texte ou la voix ?', 'Oui. Tu modifies le texte ou la voix, et la vidéo se refait. Ça compte 1 crédit.'], ['Les vidéos sont à moi ?', 'Oui. Tu les télécharges et tu les postes où tu veux.'], ['Est-ce que je vais trouver des clients ?', 'On ne peut pas le garantir. Le plan te dit quoi faire chaque jour : plus tu le suis, plus tu as de chances.'], ['Je peux être remboursé ?', 'Non, dès que ta première vidéo est générée : avant de payer, tu demandes l’accès immédiat et tu renonces à ton droit de rétractation en cochant une case. Tu peux arrêter ton abonnement quand tu veux, il s’arrête à la fin du mois payé.']];
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 addEventListener('scroll', () => { $('#top').classList.toggle('sc', scrollY > 10); const f = $('#heroForm').getBoundingClientRect(), fin = $('.final').getBoundingClientRect(); $('#mcta').classList.toggle('on', $('#v-accueil').classList.contains('on') && f.bottom < 0 && fin.top > innerHeight); }, { passive: true });
 $('#heroForm').addEventListener('submit', e => { e.preventDefault(); $('#pyUrl').value = $('#heroUrl').value.trim(); location.hash = 'offre'; });
@@ -52,7 +54,7 @@ const HOOKS = [
 ];
 const STYLES = [['demo', 'Démo produit', 'Ton site, écran par écran.'], ['pb', 'Problème → solution', 'Une accroche, puis ton site.'], ['aa', 'Avant / après', 'Sans ton outil, puis avec.'], ['r3', '3 raisons', '3 arguments, un par écran.'], ['qr', 'Question / réponse', 'Tu réponds à un doute.'], ['new', 'Nouveauté', 'Tu annonces une fonction.']];
 const VOICES = [['Lucas', 'homme, posé'], ['Léa', 'femme, douce'], ['Hugo', 'homme, dynamique'], ['Inès', 'femme, claire']];
-const DURS = [15, 25, 40];
+const DURS = [15, 20, 30];
 const MIDS = {
   demo: b => `Tu ouvres ${b.name}, tu remplis deux infos, et c’est prêt.`,
   pb: b => `Le problème, c’est que tout le monde le fait à la main. ${b.name}, c’est ${b.what}.`,
@@ -177,6 +179,7 @@ const SHORT = { creer: 'Créer', plan: 'Plan', videos: 'Vidéos', carrousels: 'P
 const PANES = [['creer', 'Créer une vidéo', IC.video], ['plan', 'Mon plan', IC.cal], ['videos', 'Mes vidéos', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'], ['carrousels', 'Mes carrousels', IC.grid], ['marque', 'Ma marque', '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1.3"/><circle cx="14.5" cy="9" r="1.3"/><circle cx="15.5" cy="14" r="1.3"/>'], ['compte', 'Mon compte', '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/>']];
 function route() {
   const h = (location.hash || '#accueil').slice(1);
+  if (h === 'paiement') { loadSb().then(async c => { const u = c && (await c.auth.getUser()).data.user; toCheckout(u ? u.email : ''); }); location.hash = 'offre'; return; }
   let view = 'accueil', pane = null;
   if (h === 'connexion' || h === 'offre') view = h;
   else if (h.startsWith('espace')) { if (true) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!PANES.some(p => p[0] === pane)) pane = 'creer'; }
@@ -194,20 +197,25 @@ const showErr = (el, m) => { el.textContent = m; el.classList.toggle('on', !!m);
 $('#loginForm').addEventListener('submit', e => { e.preventDefault();
   const m = $('#lgMail').value.trim().toLowerCase(), p = $('#lgPass').value; const a = db.accounts[m];
   if (!m || !p) return showErr($('#loginErr'), 'Entre ton e-mail et ton mot de passe.');
-  return showErr($('#loginErr'), 'Les accès Mouvia ouvrent très bientôt. Client TrendSaaS : tu recevras tes identifiants par e-mail dès l’ouverture.'); });
+  loadSb().then(async c => { if (!c) return soon($('#loginErr')); const { error } = await c.auth.signInWithPassword({ email: m, password: p }); if (error) return showErr($('#loginErr'), 'E-mail ou mot de passe incorrect.'); location.hash = 'espace-creer'; }); });
 
-$('#forgot').addEventListener('click', () => toast('Sur le site en ligne, un lien pour choisir un nouveau mot de passe part par e-mail.'));
+$('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(); if (!m) return showErr($('#loginErr'), 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); const c = await loadSb(); if (!c) return soon($('#loginErr')); await c.auth.resetPasswordForEmail(m, { redirectTo: location.origin + '/#connexion' }); toast('Un lien pour choisir un nouveau mot de passe vient de partir par e-mail.'); });
+const CFG = window.MOUVIA_CONFIG || {};
+let sb = null;
+const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
+const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
+const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' + next } }); };
+$('#gLogin').addEventListener('click', () => google('#espace-creer', $('#loginErr')));
+$('#gSignup').addEventListener('click', () => { if (!$('#pyRetract').checked) return showErr($('#payErr'), 'Coche d’abord la case pour demander l’accès immédiat.'); google('#paiement', $('#payErr')); });
+const toCheckout = email => { if (!CFG.whopCheckoutUrl) return soon($('#payErr')); const u = new URL(CFG.whopCheckoutUrl); if (email) u.searchParams.set('email', email); location.href = u.toString(); };
 $('#payForm').addEventListener('submit', e => { e.preventDefault();
-  const m = $('#pyMail').value.trim().toLowerCase(), p = $('#pyPass').value, u = $('#pyUrl').value;
+  const m = $('#pyMail').value.trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(m)) return showErr($('#payErr'), 'Entre un e-mail valide.');
-  if (p.length < 8) return showErr($('#payErr'), 'Ton mot de passe doit faire au moins 8 caractères.');
   if (!$('#pyRetract').checked) return showErr($('#payErr'), 'Coche la case pour demander l’accès immédiat.');
-  if (db.accounts[m]) return showErr($('#payErr'), 'Un compte existe déjà avec cet e-mail. Connecte-toi.');
-  showErr($('#payErr'), ''); db.accounts[m] = { pass: p, origin: 'mouvia', since: new Date().toISOString(), retract: true };
-  ensureData(m, newBrand(u), 'mouvia'); toast('Paiement simulé : compte créé.'); login(m); });
+  showErr($('#payErr'), ''); try { localStorage.setItem('mouvia.site', $('#pyUrl').value.trim()); } catch (e) {} toCheckout(m); });
 
 /* ---------- espace ---------- */
-let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 25, own: '', last: null };
+let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
 const B = () => me().brand;
 function openPane(p) {
   $('#appNav').innerHTML = PANES.map(([id, l, ic]) => `<button data-p="${id}" class="${id === p ? 'on' : ''}" ${id === p ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24">${ic}</svg><span class="l">${l}</span><span class="s">${SHORT[id]}</span></button>`).join('') + `<a class="b44" href="https://base44.com" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Mon site sur Base44</a>`;
@@ -328,7 +336,7 @@ function renderCompte() {
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => toast('Sur le site en ligne : arrêt en 1 clic, accès gardé jusqu’à la fin du mois payé.'));
 }
 $('#npSave').addEventListener('click', () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); db.accounts[db.session].pass = p; save(); $('#np1').value = ''; toast('Mot de passe changé.'); });
-['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 25, own: '', last: null }; location.hash = 'connexion'; }));
+['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
 function openOnb() { if ($('#onb').classList.contains('on')) return; const b = B(); $('#oUrl').value = b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
