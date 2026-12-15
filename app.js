@@ -202,7 +202,7 @@ $('#loginForm').addEventListener('submit', e => { e.preventDefault();
 $('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(); if (!m) return showErr($('#loginErr'), 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); const c = await loadSb(); if (!c) return soon($('#loginErr')); await c.auth.resetPasswordForEmail(m, { redirectTo: location.origin + '/#connexion' }); toast('Un lien pour choisir un nouveau mot de passe vient de partir par e-mail.'); });
 const CFG = window.MOUVIA_CONFIG || {};
 let sb = null;
-const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
+const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl || !CFG.ouvert) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
 const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
 const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' + next } }); };
 $('#gLogin').addEventListener('click', () => google('#espace-creer', $('#loginErr')));
