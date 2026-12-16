@@ -1,6 +1,6 @@
 # Mouvia
 
-> Mouvia (mouviaa.com) crée des vidéos marketing animées pour les sites faits avec Base44 : on colle le lien du site, Mouvia écrit l’accroche et le script, anime le vrai site à l’écran, ajoute une voix off française et des sous-titres, et donne un plan d’acquisition jour par jour pour TikTok, Instagram Reels et YouTube Shorts. Service de l’équipe TrendSaaS (trendsaas.ai) ; les clients TrendSaaS ont leur accès compris.
+> Mouvia (mouviaa.com) crée des vidéos marketing animées pour n’importe quel site (Base44, Shopify, Wix, WordPress…) : on colle le lien du site, Mouvia écrit l’accroche et le script, anime le vrai site à l’écran, ajoute une voix off française et des sous-titres, et donne un plan d’acquisition jour par jour pour TikTok, Instagram Reels et YouTube Shorts. Service de l’équipe TrendSaaS (trendsaas.ai) ; les clients TrendSaaS ont leur accès compris.
 
 ## Pages
 - [Accueil](https://mouviaa.com/): présentation, fonctionnement en 3 étapes, offre, questions fréquentes
@@ -20,7 +20,7 @@
 - [Vidéo Mouvia pour une marque de vêtements](https://mouviaa.com/videos/mode.mp4)
 
 ## Faits utiles
-- Public : personnes qui ont un site Base44 et cherchent leurs premiers clients.
+- Public : personnes qui ont un site en ligne (Base44 ou autre) et cherchent leurs premiers clients.
 - Pas besoin de savoir monter ni de se filmer.
 - Formats : vidéos verticales 9:16 et carrousels.
 - Statut au 13/12/2026 : ouverture très bientôt.
