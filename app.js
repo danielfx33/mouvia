@@ -182,7 +182,7 @@ function route() {
   if (h === 'paiement') { loadSb().then(async c => { const u = c && (await c.auth.getUser()).data.user; toCheckout(u ? u.email : ''); }); location.hash = 'offre'; return; }
   let view = 'accueil', pane = null;
   if (h === 'connexion' || h === 'offre') view = h;
-  else if (h.startsWith('espace')) { if (true) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!PANES.some(p => p[0] === pane)) pane = 'creer'; }
+  else if (h.startsWith('espace')) { if (!me()) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!PANES.some(p => p[0] === pane)) pane = 'creer'; }
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
   main.stop();
   if (view === 'accueil') { const el = h !== 'accueil' && document.getElementById(h); if (el) el.scrollIntoView(); else scrollTo(0, 0); }
@@ -197,14 +197,27 @@ const showErr = (el, m) => { el.textContent = m; el.classList.toggle('on', !!m);
 $('#loginForm').addEventListener('submit', e => { e.preventDefault();
   const m = $('#lgMail').value.trim().toLowerCase(), p = $('#lgPass').value; const a = db.accounts[m];
   if (!m || !p) return showErr($('#loginErr'), 'Entre ton e-mail et ton mot de passe.');
-  loadSb().then(async c => { if (!c) return soon($('#loginErr')); const { error } = await c.auth.signInWithPassword({ email: m, password: p }); if (error) return showErr($('#loginErr'), 'E-mail ou mot de passe incorrect.'); location.hash = 'espace-creer'; }); });
+  loadSb().then(async c => { if (!c) return soon($('#loginErr')); const { error } = await c.auth.signInWithPassword({ email: m, password: p }); if (error) return showErr($('#loginErr'), 'E-mail ou mot de passe incorrect.'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#loginErr'), r); }); });
 
 $('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(); if (!m) return showErr($('#loginErr'), 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); const c = await loadSb(); if (!c) return soon($('#loginErr')); await c.auth.resetPasswordForEmail(m, { redirectTo: location.origin + '/#connexion' }); toast('Un lien pour choisir un nouveau mot de passe vient de partir par e-mail.'); });
 const CFG = window.MOUVIA_CONFIG || {};
 let sb = null;
 const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl || !CFG.ouvert) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
+/* accès : comptes TrendSaaS (trendsaasN@gmail.com) ou abonnement Mouvia actif */
+const TS_RE = /^trendsaas\d+@gmail\.com$/;
+async function entrer(c, u) {
+  if (!u || !u.email) return 'Connexion impossible, réessaie.';
+  const email = u.email.toLowerCase(); let origin = 'trendsaas';
+  if (!TS_RE.test(email)) {
+    const { data } = await c.from('abonnements').select('statut').eq('email', email).maybeSingle();
+    if (!data || !['actif', 'active', 'trialing', 'paye'].includes(String(data.statut || '').toLowerCase())) { await c.auth.signOut(); return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : utilise l’e-mail et le mot de passe reçus.'; }
+    origin = 'mouvia';
+  }
+  db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
+  ensureData(email, newBrand(site), origin); login(email); return '';
+}
 const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
-const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' + next } }); };
+const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
 $('#gLogin').addEventListener('click', () => google('#espace-creer', $('#loginErr')));
 $('#gSignup').addEventListener('click', () => { if (typeof FERME !== 'undefined' && FERME) return showErr($('#payErr'), 'Mouvia ouvre très bientôt : laisse ton e-mail juste en dessous, on te prévient.'); if (!$('#pyRetract').checked) return showErr($('#payErr'), 'Coche d’abord la case pour demander l’accès immédiat.'); google('#paiement', $('#payErr')); });
 const toCheckout = email => { if (!CFG.whopCheckoutUrl) return soon($('#payErr')); const u = new URL(CFG.whopCheckoutUrl); if (email) u.searchParams.set('email', email); location.href = u.toString(); };
@@ -341,7 +354,7 @@ function renderCompte() {
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => toast('Sur le site en ligne : arrêt en 1 clic, accès gardé jusqu’à la fin du mois payé.'));
 }
 $('#npSave').addEventListener('click', () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); db.accounts[db.session].pass = p; save(); $('#np1').value = ''; toast('Mot de passe changé.'); });
-['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
+['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
 function openOnb() { if ($('#onb').classList.contains('on')) return; const b = B(); $('#oUrl').value = b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
@@ -356,4 +369,6 @@ $('#onbForm').addEventListener('submit', e => { e.preventDefault();
 });
 
 route();
+/* retour de Google : la session arrive dans l'adresse */
+if (CFG.ouvert && CFG.supabaseUrl && (/access_token=|code=/.test(location.hash + location.search))) loadSb().then(async c => { if (!c) return; for (let i = 0; i < 20; i++) { const u = (await c.auth.getUser()).data.user; if (u) { const r = await entrer(c, u); if (r) { location.hash = 'connexion'; showErr($('#loginErr'), r); } return; } await new Promise(z => setTimeout(z, 300)); } });
 }

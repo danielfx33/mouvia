@@ -3,5 +3,5 @@ window.MOUVIA_CONFIG = {
   supabaseUrl: 'https://kfmfbsvvjjlrulgxxmkv.supabase.co',
   supabaseAnonKey: 'sb_publishable_XAfjdkxZW08KMXHmsFcxaA_HFGxzlvH',
   whopCheckoutUrl: '',
-  ouvert: false // passer à true quand le paiement et la fabrication des vidéos sont branchés // lien de paiement Whop du pote
+  ouvert: true // passer à true quand le paiement et la fabrication des vidéos sont branchés // lien de paiement Whop du pote
 };
