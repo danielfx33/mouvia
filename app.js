@@ -35,6 +35,14 @@ const TICKS = ['30 vidéos motion par mois', 'Voix française et sous-titres', '
 $('#ticks').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
 const FAQ = [['Combien de vidéos par mois ?', '30 vidéos motion par mois, chacune différente : script, animation, voix française et sous-titres. Le compteur repart à zéro chaque mois.'], ['Je dois savoir monter ?', 'Non. Tu colles ton lien, la vidéo arrive finie, avec la voix et les sous-titres.'], ['Je dois me filmer ?', 'Non. C’est ton site qui est à l’écran. Une voix off parle pour toi.'], ['Mon site doit être fait où ?', 'Où tu veux : Base44, Shopify, Wix, WordPress ou un site codé. Il suffit qu’il soit en ligne avec un lien public.'], ['J’ai payé sur TrendSaaS, je dois repayer ?', 'Non. Ton accès est compris : connecte-toi avec les identifiants reçus par e-mail après ton paiement.'], ['Combien de temps pour une vidéo ?', 'Quelques minutes. Tu peux en lancer plusieurs à la suite.'], ['Je peux changer le texte ou la voix ?', 'Oui. Tu modifies le texte ou la voix, et la vidéo se refait. Ça compte 1 crédit.'], ['Les vidéos sont à moi ?', 'Oui. Tu les télécharges et tu les postes où tu veux.'], ['Est-ce que je vais trouver des clients ?', 'On ne peut pas le garantir. Le plan te dit quoi faire chaque jour : plus tu le suis, plus tu as de chances.'], ['Je peux être remboursé ?', 'Non, dès que ta première vidéo est générée : avant de payer, tu demandes l’accès immédiat et tu renonces à ton droit de rétractation en cochant une case. Tu peux arrêter ton abonnement quand tu veux, il s’arrête à la fin du mois payé.']];
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+/* motion sous le bouton : lecture muette auto, bouton pour activer le son (18/12) */
+(() => {
+  const v = $('#motion'), b = $('#sonBtn'); if (!v || !b) return;
+  v.muted = true; v.play().catch(() => {});
+  const hide = () => { b.hidden = !v.muted; };
+  b.addEventListener('click', () => { v.muted = false; v.currentTime = 0; v.play().catch(() => {}); hide(); });
+  v.addEventListener('volumechange', hide);
+})();
 addEventListener('scroll', () => { $('#top').classList.toggle('sc', scrollY > 10); const f = $('#heroForm').getBoundingClientRect(), fin = $('.final').getBoundingClientRect(); $('#mcta').classList.toggle('on', $('#v-accueil').classList.contains('on') && f.bottom < 0 && fin.top > innerHeight); }, { passive: true });
 $('#heroForm').addEventListener('submit', e => { e.preventDefault(); try { localStorage.setItem('mouvia.site', $('#heroUrl').value.trim()); } catch (er) {} location.hash = 'offre'; });
 $$('#pays button').forEach(b => b.addEventListener('click', () => { $$('#pays button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
