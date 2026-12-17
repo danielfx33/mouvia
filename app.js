@@ -19,14 +19,13 @@ const monthKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d
   const v = $('#heroVid'), chips = $$('#heroChips button'), ids = chips.map(b => b.dataset.id);
   let k = 0;
   const show = (i, play = true) => { k = (i + ids.length) % ids.length; chips.forEach((b, j) => b.classList.toggle('on', j === k)); v.poster = `videos/${ids[k]}.jpg`; v.src = `videos/${ids[k]}.mp4`; if (play) v.play().catch(() => {}); };
-  const snd = $('#heroSnd'), setSnd = () => { snd.textContent = v.muted ? '🔇 Activer le son' : '🔊 Son activé'; };
-  snd.addEventListener('click', () => { v.muted = !v.muted; setSnd(); v.play().catch(() => {}); });
+  v.muted = true;
   v.addEventListener('ended', () => show(k + 1));
   chips.forEach((b, j) => b.addEventListener('click', () => show(j)));
   v.play().catch(() => {});
   const cards = $$('#gal .vc video');
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const el = e.target; if (e.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause(); }), { threshold: .55 }) : null;
-  cards.forEach(el => { if (io) io.observe(el); el.closest('.vf').addEventListener('click', () => { if (!el.src) el.src = el.dataset.src; el.muted = !el.muted; el.closest('.vc').classList.toggle('son', !el.muted); el.play().catch(() => {}); }); });
+  cards.forEach(el => { if (io) io.observe(el); el.muted = true; el.closest('.vf').addEventListener('click', () => { if (!el.src) el.src = el.dataset.src; el.paused ? el.play().catch(() => {}) : el.pause(); }); });
 })();
 
 const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>', voice: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>', text: '<path d="M5 7h14M5 12h14M5 17h8"/>', grid: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 7v10M20.5 7v10"/>' };
@@ -418,12 +417,12 @@ $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; 
 ['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
-function openOnb() { if ($('#onb').classList.contains('on')) return; const b = B(); $('#oUrl').value = b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
+function openOnb() { if ($('#onb').classList.contains('on')) return; const b = B(); $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
 $('#onbForm').addEventListener('submit', e => { e.preventDefault();
   const url = cleanUrl($('#oUrl').value), what = $('#oWhat').value.trim(), who = $('#oWho').value.trim(), pb = $('#oPb').value.trim();
   if (!url || !what || !who || !pb) return showErr($('#onbErr'), 'Remplis les 4 champs : ils servent à écrire tes hooks et ton plan.');
   showErr($('#onbErr'), ''); $('#onbGo').disabled = true;
-  const st = ['Pages de ton site lues', 'Logo et couleurs trouvés', 'Prix et offre repérés', 'Cible comprise', 'Plan de 4 semaines prêt'];
+  const st = ['Ton site enregistré', 'Tes couleurs choisies', 'Ton offre comprise', 'Ta cible comprise', 'Plan de 4 semaines prêt'];
   const an = $('#anal'); an.hidden = false; an.innerHTML = `<div class="prog">${st.map(s => `<div><i></i>${s}</div>`).join('')}</div>` + '';
   st.forEach((_, i) => setTimeout(() => an.querySelectorAll('.prog div')[i].classList.add('ok'), 450 * (i + 1)));
   setTimeout(() => { const d = me(); const nb = url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);

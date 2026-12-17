@@ -319,7 +319,7 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .vf video{width:100%;height:100%;object-fit:cover;display:block}
 .vf .play{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:15px}
 .vf .play::after{content:"🔇"}
-.vc.son .vf .play::after{content:"🔊"}
+
 .vc figcaption{display:flex;flex-direction:column;gap:2px;margin-top:10px;font-size:15px}
 .vc figcaption span{color:var(--mute);font-size:14px}
 .vc.more .vf{background:linear-gradient(160deg,#FFEDE4,#fff);cursor:default;box-shadow:inset 0 0 0 2px #FFD2BF}
@@ -341,8 +341,8 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .snd{position:absolute;right:22px;bottom:22px;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.94);color:#1D1D1F;font:700 14px Inter,system-ui,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.25)}
 .snd svg{width:20px;height:20px}
 .vf .play{width:auto;height:36px;padding:0 12px;border-radius:999px;font:700 13px Inter,system-ui,sans-serif;color:#1D1D1F}
-.vf .play::after{content:"🔇 Activer le son"}
-.vc.son .vf .play::after{content:"🔊 Son activé"}
+.vf .play::after{content:none}
+
 .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:54px;border-radius:14px;border:1px solid #D2D2D7;background:#fff;color:#1D1D1F;font-weight:600;font-size:16px;width:100%;cursor:pointer;text-decoration:none}
 .gbtn:hover{border-color:#1D1D1F}
 .gbtn svg{width:22px;height:22px}
@@ -355,3 +355,8 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .steps2 span{flex:1;padding:8px 10px;border-radius:10px;background:var(--field);text-align:center}
 .steps2 span.on{background:#1D1D1F;color:#fff}
 .secure{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+
+/* boutons d'action principaux bien visibles (17/12) */
+.btn.cta{background:var(--acc);color:#fff;box-shadow:0 10px 28px rgba(255,90,31,.38);font-weight:700}
+.btn.cta:hover{background:#F04A10;box-shadow:0 14px 34px rgba(255,90,31,.5)}
+.vf .play{display:none}
