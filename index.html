@@ -234,33 +234,33 @@
 <div class="main">
 
 <section class="pane" id="p-creer">
-<div><h1>Créer une vidéo</h1><p class="soft">5 choix, puis un bouton. Ta vidéo arrive en quelques secondes.</p></div>
+<div class="phead"><div><span class="kicker">Studio</span><h1>Créer une vidéo</h1><p class="soft">Choisis un style et une accroche, puis clique sur « Générer ». Ta vidéo s’affiche dans l’aperçu et se télécharge en MP4.</p></div></div>
 <div class="cols">
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
-<b style="font-size:17px">1. Ton site</b>
+<b class="stp"><i>1</i>Ton site</b>
 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span id="siteUrl" style="font-weight:600"></span><span class="pill" id="siteOk">Site analysé</span></div>
 <p class="note">Pour changer de site ou corriger ce que Mouvia a compris : <a href="#espace-marque">Ma marque</a>.</p>
 </div>
-<div class="card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:17px">2. Le style</b><div class="opts" id="styles"></div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:12px"><b class="stp"><i>2</i>Le style</b><div class="opts" id="styles"></div></div>
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><b style="font-size:17px">3. Ton hook</b><span class="note">Écrit à partir de ta cible</span></div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><b class="stp"><i>3</i>Ton accroche</b><span class="note">Écrit à partir de ta cible</span></div>
 <div id="hooks" style="display:flex;flex-direction:column;gap:8px"></div>
 <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="moreHooks">Proposer 6 autres hooks</button><button class="btn ghost" id="ownHook">Écrire le mien</button></div>
 </div>
-<div class="card" style="display:flex;flex-direction:column;gap:12px">
-<b style="font-size:17px">4. La voix</b><div class="chips" id="voices"></div>
+<div class="card" hidden style="display:none">
+<b style="font-size:17px">La voix</b><div class="chips" id="voices"></div>
 <button class="btn ghost" id="listen" style="align-self:flex-start">Écouter un extrait</button>
 </div>
-<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:17px">5. La durée</b><div class="chips" id="durs"></div></div>
-<button class="btn big" id="gen">Générer ma vidéo · 1 crédit</button>
+<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b class="stp"><i>4</i>La durée</b><div class="chips" id="durs"></div></div>
+<div class="genbar"><button class="btn big cta" id="gen">Générer ma vidéo · 1 crédit</button></div>
 </div>
 <div class="preview">
-<div class="herostage"><canvas id="cv" width="540" height="960"></canvas><button class="play" id="cvPlay" aria-label="Lire ou mettre en pause l'aperçu"></button></div>
+<div class="stage"><canvas id="cv" width="540" height="960"></canvas><button class="play" id="cvPlay" aria-label="Lire ou mettre en pause l'aperçu"></button></div>
 <div class="prog" id="prog" hidden></div>
-<p class="small soft" id="cvStatus" style="text-align:center">Aperçu de ta vidéo. Touche pour lire.</p>
+<p class="small soft" id="cvStatus" style="text-align:center">Aperçu en direct. Touche la vidéo pour la lire.</p>
 <div id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:10px">
-<button class="btn dark" id="dl">Télécharger la vidéo</button>
+<button class="btn big cta" id="dl">Télécharger en MP4</button>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" id="editTxt">Modifier le texte</button><button class="btn ghost" id="copyCap">Copier la légende</button></div>
 <div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
 <div class="card" style="padding:14px;border-radius:14px"><div class="note" style="font-weight:600">Légende prête</div><div class="small" id="cap"></div></div>

@@ -297,7 +297,7 @@ $('#bvForm').addEventListener('submit', async e => { e.preventDefault(); const p
 let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
 const B = () => me().brand;
 function openPane(p) {
-  $('#appNav').innerHTML = PANES.map(([id, l, ic]) => `<button data-p="${id}" class="${id === p ? 'on' : ''}" ${id === p ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24">${ic}</svg><span class="l">${l}</span><span class="s">${SHORT[id]}</span></button>`).join('') + `<a class="b44" href="https://base44.com" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Mon site sur Base44</a>`;
+  $('#appNav').innerHTML = `<a class="newvid" href="#espace-creer"><span>+</span> Nouvelle vidéo</a>` + PANES.map(([id, l, ic]) => `<button data-p="${id}" class="${id === p ? 'on' : ''}" ${id === p ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24">${ic}</svg><span class="l">${l}</span><span class="s">${SHORT[id]}</span></button>`).join('') + `<a class="b44" href="https://base44.com" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Mon site sur Base44</a>`;
   $$('#appNav button').forEach(b => b.addEventListener('click', () => location.hash = 'espace-' + b.dataset.p));
   $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
   quota();
@@ -331,7 +331,7 @@ $('#ownNo').addEventListener('click', () => $('#hookModal').classList.remove('on
 $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(); if (v) { cur.own = v; cur.last = null; } $('#hookModal').classList.remove('on'); renderCreer(); });
 $('#listen').addEventListener('click', () => { try { const s = speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(currentHook()); u.lang = 'fr-FR'; const fr = s.getVoices().filter(v => v.lang.startsWith('fr')); const i = VOICES.findIndex(v => v[0] === cur.voice); if (fr.length) u.voice = fr[i % fr.length]; u.rate = cur.voice === 'Hugo' ? 1.12 : 1; s.speak(u); toast('Extrait lu par la voix de ton navigateur. Sur le site en ligne : voix ElevenLabs.'); } catch (e) { toast('La lecture de voix n’est pas disponible ici.'); } });
 ['#styles', '#voices', '#durs', '#hooks'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
-const STEPS = ['Écrans de ton site récupérés', 'Script et hook écrits', 'Voix enregistrée', 'Sous-titres calés sur la voix', 'Vidéo montée'];
+const STEPS = ['Ton site mis en scène', 'Accroche et script écrits', 'Sous-titres animés', 'Vidéo montée'];
 function generate(fromScript) {
   const d = me(); if (QUOTA - usedNow(d) <= 0) return toast('Plus de crédit ce mois.');
   const v = draft(); if (fromScript) v.script = fromScript.slice(0, 600);
@@ -344,7 +344,7 @@ function generate(fromScript) {
     d.used[monthKey()] = usedNow(d) + 1; d.videos.unshift(v); save(); quota();
     cur.last = v; pg.hidden = true; $('#gen').disabled = false;
     $('#done').hidden = false; $('#cap').textContent = v.caption; $('#script').value = v.script; $('#scriptN').textContent = v.script.length; $('#editBox').hidden = true;
-    $('#cvStatus').textContent = `Vidéo prête · ${v.dur} s · voix ${v.voice}`; main.load(v); main.t = 0; main.play();
+    $('#cvStatus').textContent = `Vidéo prête · ${v.dur} s · format TikTok 1080 × 1920`; main.load(v); main.t = 0; main.play();
     $('#gen').textContent = 'Créer une autre vidéo · 1 crédit';
   }, 600 * STEPS.length + 400);
 }
@@ -384,7 +384,8 @@ function renderVideos() {
 
 function renderCarr() {
   const b = B(), dk = isDark(b.c1) ? '#fff' : '#1D1D1F', ak = isDark(b.c2) ? '#fff' : '#1D1D1F';
-  const s = (t, bg, fg) => `<div style="background:${bg};color:${fg}">${esc(t)}</div>`;
+  const raw = [];
+  const s = (t, bg, fg) => { raw.push([t, bg, fg]); return `<div style="background:${bg};color:${fg}">${esc(t)}</div>`; };
   const L = '#F2F2F5', LK = '#1D1D1F';
   const C = [
     [`3 erreurs des ${b.who}`, [s(`3 erreurs des ${b.who}`, b.c1, dk), s('1. Tout faire à la main', L, LK), s(`2. ${cap(b.pb)}`, L, LK), s(`La solution : ${b.name}`, b.c2, ak)]],
@@ -392,8 +393,26 @@ function renderCarr() {
     ['Comment ça marche', [s(`${b.name} en 3 étapes`, b.c1, dk), s('1. Tu ouvres le site', L, LK), s('2. Tu remplis deux infos', L, LK), s('3. C’est prêt', b.c2, ak)]],
     ['Questions fréquentes', [s('Tu te poses la question ?', b.c1, dk), s('C’est compliqué ? Non.', L, LK), s(`C’est pour qui ? Les ${b.who}.`, L, LK), s('Essaie ce soir', b.c2, ak)]]
   ];
-  $('#carr').innerHTML = C.map(([t, sl], i) => `<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px"><div class="slides">${sl.join('')}</div><b>${esc(t)}</b><div class="note">4 images · semaine ${1 + (i % 4)}</div><button class="btn ghost" data-t="${i}">Copier la légende</button></div>`).join('');
-  $$('#carr .btn').forEach(x => x.addEventListener('click', () => copy(`${C[+x.dataset.t][0]} 👉 ${cap(b.what)}. Lien en bio. ${tags(b)}`, 'Légende copiée.')));
+  $('#carr').innerHTML = C.map(([t, sl], i) => `<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px"><div class="slides">${sl.join('')}</div><b>${esc(t)}</b><div class="note">4 images · semaine ${1 + (i % 4)}</div><div class="carbtns"><button class="btn cta" data-d="${i}">Télécharger les 4 images</button><button class="btn ghost" data-t="${i}">Copier la légende</button></div></div>`).join('');
+  $$('#carr [data-d]').forEach(x => x.addEventListener('click', () => dlCarr(raw.slice(+x.dataset.d * 4, +x.dataset.d * 4 + 4), C[+x.dataset.d][0], b)));
+  $$('#carr [data-t]').forEach(x => x.addEventListener('click', () => copy(`${C[+x.dataset.t][0]} 👉 ${cap(b.what)}. Lien en bio. ${tags(b)}`, 'Légende copiée.')));
+}
+
+function dlCarr(sl, titre, b) {
+  const W = 1080, H = 1350, slug = titre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  sl.forEach(([t, bg, fg], k) => setTimeout(() => {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    let fs = 104; const font = f => `800 ${f}px Inter, system-ui, -apple-system, sans-serif`;
+    const wrap = f => { x.font = font(f); const out = []; let l = ''; for (const w of t.split(' ')) { const tr = l ? l + ' ' + w : w; if (x.measureText(tr).width > W - 180 && l) { out.push(l); l = w; } else l = tr; } out.push(l); return out; };
+    let lines = wrap(fs); while (lines.length * fs * 1.15 > H - 420 && fs > 48) { fs -= 6; lines = wrap(fs); }
+    x.fillStyle = fg; x.textBaseline = 'alphabetic'; x.font = font(fs);
+    const y0 = H - 210 - (lines.length - 1) * fs * 1.15;
+    lines.forEach((l, i) => x.fillText(l, 90, y0 + i * fs * 1.15));
+    x.globalAlpha = .7; x.font = '600 34px Inter, system-ui, sans-serif'; x.fillText(b.name || '', 90, 130); x.textAlign = 'right'; x.fillText(`${k + 1}/4`, W - 90, 130);
+    cv.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `${slug}-${k + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+  }, k * 350));
+  toast('4 images téléchargées, format 4:5 (1080 × 1350).');
 }
 
 function renderMarque() {
