@@ -188,11 +188,11 @@
 <div class="sep">ou avec ton e-mail</div>
 <form id="payForm" novalidate style="display:flex;flex-direction:column;gap:14px">
 <div class="field"><label for="pyMail">Ton e-mail</label><input class="in" id="pyMail" type="email" autocomplete="email" placeholder="toi@exemple.fr"></div>
-<div class="field"><label for="pyUrl">Le lien de ton site <span class="note">(facultatif)</span></label><input class="in" id="pyUrl" type="url" inputmode="url" placeholder="ton-site.com"></div>
+<div class="field"><label for="pyUrl">Le lien de ton site <span class="note">(facultatif)</span></label><input class="in" id="pyUrl" type="text" inputmode="url" placeholder="ton-site.com"></div>
 <label class="check"><input type="checkbox" id="pyRetract"><span>Je veux accéder à Mouvia tout de suite. Je renonce à mon droit de rétractation dès ma première vidéo créée (article L221-28 du Code de la consommation).</span></label>
 <div class="err" id="payErr"></div>
 <button class="btn big" type="submit">Continuer vers le paiement</button>
-<p class="secure">🔒 Paiement sécurisé par Whop. Tu arrêtes quand tu veux depuis ton espace.</p>
+<p class="secure">🔒 Paiement sécurisé par Stripe. Tu arrêtes quand tu veux depuis ton espace.</p>
 </form>
 <div class="tsnote" style="display:block"><b>Client TrendSaaS ?</b> Ne paie pas ici, ton accès est compris. <a href="#connexion">Connecte-toi avec tes identifiants</a>.</div>
 </div></div>
@@ -200,6 +200,25 @@
 <h2>Ce que tu as dès aujourd’hui</h2>
 <ul class="ticks" id="ticks2" style="grid-template-columns:minmax(0,1fr);color:#E5E5EA"></ul>
 <p style="color:#A1A1A6;font-size:14px">Marche avec tous les sites en ligne. Pas encore de site ? <a href="https://base44.com" rel="noopener" style="color:#FFB59A">Crée-le sur Base44 ↗</a></p>
+</div>
+</div>
+</div>
+
+<!-- ============ APRÈS PAIEMENT ============ -->
+<div class="view" id="v-bienvenue">
+<div class="auth">
+<div class="form"><div class="box">
+<a class="back" href="#accueil">← Retour à l’accueil</a>
+<div><h1>Bienvenue sur Mouvia</h1><p class="soft" style="margin-top:8px" id="bvInfo">On vérifie ton paiement…</p></div>
+<form id="bvForm" novalidate hidden style="display:flex;flex-direction:column;gap:14px">
+<div class="err" id="bvErr"></div>
+<div class="field"><label for="bvPass">Choisis ton mot de passe (8 caractères minimum)</label><input class="in" id="bvPass" type="password" autocomplete="new-password"></div>
+<button class="btn big" type="submit">Créer mon accès et entrer</button>
+</form>
+</div></div>
+<div class="side">
+<h2>Ton abonnement est actif.</h2>
+<p style="color:#C7C7CC">Tu choisis ton mot de passe, tu colles le lien de ton site, et tu crées ta première vidéo.</p>
 </div>
 </div>
 </div>
