@@ -32,11 +32,11 @@ const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M
 const FEATS = [['video', 'Ton vrai site, animé', 'Tes écrans, ton logo, tes couleurs. Format vertical pour TikTok, Reels et Shorts.'], ['voice', 'Une voix qui parle pour toi', 'Une voix française naturelle, mots affichés pile quand ils sont dits. Tu n’as pas à te filmer.'], ['bolt', 'Des hooks pour ta cible', 'Les 3 premières secondes décident de tout. Mouvia les écrit à partir de ce que ta cible cherche.'], ['cal', 'Ton plan d’acquisition', '4 semaines : la vidéo du jour, l’heure à tester et l’action à faire.'], ['text', 'Légende et hashtags prêts', 'Chaque vidéo arrive avec sa légende. Tu copies, tu postes.'], ['grid', 'Des carrousels en plus', 'Des posts en images à tes couleurs, pour publier aussi en photos.']];
 $('#feats').innerHTML = FEATS.map(([i, t, d]) => `<div class="card feat"><div class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></div><h3>${t}</h3><p class="soft">${d}</p></div>`).join('');
 const TICKS = ['30 vidéos motion par mois', 'Voix française et sous-titres', '6 styles de vidéo', 'L’IA écrit pour ta cible', 'Plan d’acquisition sur 4 semaines', 'Carrousels à tes couleurs', 'Aucun filigrane', 'Sans engagement'];
-$('#ticks').innerHTML = $('#ticks2').innerHTML = $('#ticks3').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
+$('#ticks').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
 const FAQ = [['Combien de vidéos par mois ?', '30 vidéos motion par mois, chacune différente : script, animation, voix française et sous-titres. Le compteur repart à zéro chaque mois.'], ['Je dois savoir monter ?', 'Non. Tu colles ton lien, la vidéo arrive finie, avec la voix et les sous-titres.'], ['Je dois me filmer ?', 'Non. C’est ton site qui est à l’écran. Une voix off parle pour toi.'], ['Mon site doit être fait où ?', 'Où tu veux : Base44, Shopify, Wix, WordPress ou un site codé. Il suffit qu’il soit en ligne avec un lien public.'], ['J’ai payé sur TrendSaaS, je dois repayer ?', 'Non. Ton accès est compris : connecte-toi avec les identifiants reçus par e-mail après ton paiement.'], ['Combien de temps pour une vidéo ?', 'Quelques minutes. Tu peux en lancer plusieurs à la suite.'], ['Je peux changer le texte ou la voix ?', 'Oui. Tu modifies le texte ou la voix, et la vidéo se refait. Ça compte 1 crédit.'], ['Les vidéos sont à moi ?', 'Oui. Tu les télécharges et tu les postes où tu veux.'], ['Est-ce que je vais trouver des clients ?', 'On ne peut pas le garantir. Le plan te dit quoi faire chaque jour : plus tu le suis, plus tu as de chances.'], ['Je peux être remboursé ?', 'Non, dès que ta première vidéo est générée : avant de payer, tu demandes l’accès immédiat et tu renonces à ton droit de rétractation en cochant une case. Tu peux arrêter ton abonnement quand tu veux, il s’arrête à la fin du mois payé.']];
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 addEventListener('scroll', () => { $('#top').classList.toggle('sc', scrollY > 10); const f = $('#heroForm').getBoundingClientRect(), fin = $('.final').getBoundingClientRect(); $('#mcta').classList.toggle('on', $('#v-accueil').classList.contains('on') && f.bottom < 0 && fin.top > innerHeight); }, { passive: true });
-$('#heroForm').addEventListener('submit', e => { e.preventDefault(); $('#pyUrl').value = $('#heroUrl').value.trim(); location.hash = 'offre'; });
+$('#heroForm').addEventListener('submit', e => { e.preventDefault(); try { localStorage.setItem('mouvia.site', $('#heroUrl').value.trim()); } catch (er) {} location.hash = 'offre'; });
 $$('#pays button').forEach(b => b.addEventListener('click', () => { $$('#pays button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
 
 /* ---------- marque, hooks, plan ---------- */
@@ -241,7 +241,7 @@ async function entrer(c, u) {
   const email = u.email.toLowerCase(); let origin = 'trendsaas';
   if (!TS_RE.test(email)) {
     let acc = {}; try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-acces', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk } }); acc = await rr.json(); } catch (e) { acc = {}; }
-    if (!acc.acces) { let nx = ''; try { nx = localStorage.getItem('mouvia.next') || ''; localStorage.removeItem('mouvia.next'); } catch (e) {} await c.auth.signOut(); if (nx === 'paiement') { toCheckout(email); return ''; } return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : utilise l’e-mail et le mot de passe reçus.'; }
+    if (!acc.acces) { let nx = ''; try { nx = localStorage.getItem('mouvia.next') || ''; localStorage.removeItem('mouvia.next'); } catch (e) {} if (nx === 'paiement') { toCheckout(email); return ''; } await c.auth.signOut(); return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : utilise l’e-mail et le mot de passe reçus.'; }
     origin = 'mouvia';
   }
   db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
@@ -253,19 +253,31 @@ if (!CFG.google) { ['#gLogin', '#gSignup'].forEach(id => { const b = $(id); if (
 const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
 const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); try { localStorage.setItem('mouvia.next', next === '#paiement' ? 'paiement' : ''); } catch (e) {} await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
 $('#gLogin').addEventListener('click', () => google('#espace-creer', $('#loginErr')));
-$('#gSignup').addEventListener('click', () => { if (typeof FERME !== 'undefined' && FERME) return showErr($('#payErr'), 'Mouvia ouvre très bientôt : laisse ton e-mail juste en dessous, on te prévient.'); if (!$('#pyRetract').checked) return showErr($('#payErr'), 'Coche d’abord la case pour demander l’accès immédiat.'); google('#paiement', $('#payErr')); });
+$('#gSignup').addEventListener('click', () => { if (typeof FERME !== 'undefined' && FERME) return showErr($('#payErr'), 'Mouvia ouvre très bientôt : laisse ton e-mail juste en dessous, on te prévient.'); google('#paiement', $('#payErr')); });
 const CHECKOUT = CFG.checkoutUrl || CFG.whopCheckoutUrl || '';
 const toCheckout = email => { if (!CHECKOUT) return soon($('#payErr')); const u = new URL(CHECKOUT); if (email) u.searchParams.set(CFG.checkoutUrl ? 'prefilled_email' : 'email', email); location.href = u.toString(); };
 /* liste d'attente tant que la vente n'est pas ouverte */
 const FERME = !CFG.ouvert || !CHECKOUT;
-if (FERME) { const b = $('#payForm button[type=submit]'); if (b) b.textContent = 'Me prévenir à l’ouverture'; const r = $('#pyRetract'); if (r) r.closest('label').hidden = true; const sc = $('#payForm .secure'); if (sc) sc.textContent = 'Mouvia ouvre très bientôt. Laisse ton e-mail : on t’écrit le jour de l’ouverture.'; }
+if (FERME) { const b = $('#payForm button[type=submit]'); if (b) b.textContent = 'Me prévenir à l’ouverture'; const pp = $('#pyPass'); if (pp) pp.closest('.field').hidden = true; const sc = $('#payForm .secure'); if (sc) sc.textContent = 'Mouvia ouvre très bientôt. Laisse ton e-mail : on t’écrit le jour de l’ouverture.'; }
 const attente = async (m, site) => { try { const r = await fetch(CFG.supabaseUrl + '/rest/v1/mouvia_attente', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal,resolution=ignore-duplicates' }, body: JSON.stringify({ email: m, site: site || null, source: 'site' }) }); if (!r.ok && r.status !== 409) throw 0; showErr($('#payErr'), ''); toast('C’est noté ! On t’écrit le jour de l’ouverture.'); $('#pyMail').value = ''; } catch (e) { soon($('#payErr')); } };
 $('#payForm').addEventListener('submit', e => { e.preventDefault();
   const m = $('#pyMail').value.trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(m)) return showErr($('#payErr'), 'Entre un e-mail valide.');
-  if (FERME) return attente(m, $('#pyUrl').value.trim().slice(0, 300));
-  if (!$('#pyRetract').checked) return showErr($('#payErr'), 'Coche la case pour demander l’accès immédiat.');
-  showErr($('#payErr'), ''); try { localStorage.setItem('mouvia.site', $('#pyUrl').value.trim()); } catch (e) {} toCheckout(m); });
+  let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (er) {}
+  if (FERME) return attente(m, site.slice(0, 300));
+  const pw = $('#pyPass').value; if (pw.length < 8) return showErr($('#payErr'), 'Choisis un mot de passe de 8 caractères minimum.');
+  showErr($('#payErr'), ''); const bt = $('#payForm button[type=submit]'); bt.disabled = true; bt.textContent = 'Création du compte…';
+  inscrire(m, pw).then(r => { bt.disabled = false; bt.textContent = 'Créer mon compte'; if (r) showErr($('#payErr'), r); }); });
+/* compte d'abord, paiement ensuite */
+async function inscrire(m, pw) {
+  const c = await loadSb(); if (!c) return 'Réessaie dans un instant.';
+  let j = {}; try { const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey }, body: JSON.stringify({ email: m, mdp: pw }) }); j = await rr.json(); } catch (er) { return 'Connexion impossible, réessaie.'; }
+  if (j.erreur) return j.erreur === 'email' ? 'Entre un e-mail valide.' : 'Ça n’a pas marché, réessaie.';
+  const { error } = await c.auth.signInWithPassword({ email: m, password: pw });
+  if (error) return j.existe ? 'Tu as déjà un compte avec cet e-mail : connecte-toi (lien plus bas) ou utilise ton mot de passe habituel.' : 'Ça n’a pas marché, réessaie.';
+  try { localStorage.setItem('mouvia.next', 'paiement'); } catch (er) {}
+  return entrer(c, (await c.auth.getUser()).data.user);
+}
 
 /* ---------- après paiement Stripe : choisir son mot de passe ---------- */
 const SID = new URLSearchParams(location.search).get('sid') || '';
@@ -278,7 +290,8 @@ async function bienvenue() {
   for (let i = 0; i < 15; i++) {
     const j = await activer('');
     if (j.email) { bvEmail = j.email;
-      if (j.existe) { info.textContent = `Paiement reçu ! Ton compte ${j.email} existe déjà : connecte-toi avec ton mot de passe habituel (ou Google).`; $('#lgMail').value = j.email; setTimeout(() => { location.hash = 'connexion'; }, 2500); return; }
+      if (j.existe) { const c0 = await loadSb(); const u0 = c0 && (await c0.auth.getUser()).data.user; if (u0 && (u0.email || '').toLowerCase() === j.email) { info.textContent = 'Paiement reçu ! On ouvre ton espace…'; history.replaceState(null, '', location.pathname + '#bienvenue'); const r0 = await entrer(c0, u0); if (r0) info.textContent = r0; return; }
+        info.textContent = `Paiement reçu ! Ton compte ${j.email} existe déjà : connecte-toi avec ton mot de passe habituel (ou Google).`; $('#lgMail').value = j.email; setTimeout(() => { location.hash = 'connexion'; }, 2500); return; }
       info.textContent = `Paiement reçu pour ${j.email}. Choisis ton mot de passe pour entrer.`; form.hidden = false; $('#bvPass').focus(); return; }
     if (j.erreur === 'inactif') { info.textContent = 'Ce paiement n’est plus actif. Écris-nous à contact@mouviaa.com.'; return; }
     if (j.erreur === 'lien') { info.textContent = 'Lien incomplet. Écris-nous à contact@mouviaa.com.'; return; }
