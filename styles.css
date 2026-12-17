@@ -403,3 +403,22 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .tsl-form .w{grid-column:1/-1}
 .tsl-go{display:flex;align-items:center;gap:12px}
 @media(max-width:600px){.tsl-form{grid-template-columns:1fr}}
+
+/* hero mobile 17/12 : une phrase, un bouton, la vidéo tout de suite */
+.paste .sm{display:none}
+@media(max-width:700px){
+.hero{gap:18px;padding:14px 0 32px}
+.hero .pill{display:none}
+.hero h1{margin-top:0!important;font-size:31px;line-height:1.08;letter-spacing:-.025em}
+.hero .lead{font-size:16px;margin-top:10px;line-height:1.45}
+.paste{flex-direction:row;flex-wrap:nowrap;align-items:center;padding:6px;margin-top:16px;border-radius:16px;box-shadow:0 12px 28px rgba(0,0,0,.08)}
+.paste input{flex:1 1 auto;min-width:0;height:50px;font-size:16px;padding:0 10px}
+.paste .btn{flex:none;width:auto;min-height:50px;padding:0 18px;font-size:16px;border-radius:12px}
+.paste .lg{display:none}.paste .sm{display:inline}
+.hero .under{flex-direction:row;gap:4px 12px;margin-top:10px;font-size:13px}
+.phone{width:min(240px,62vw);border-radius:36px;padding:8px}.phone video{border-radius:29px;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.herostage{gap:14px}
+.metiers{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:none;width:calc(100% + 32px);margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.metiers::-webkit-scrollbar{display:none}
+.metiers button{flex:none}
+}
