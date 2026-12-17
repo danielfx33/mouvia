@@ -435,3 +435,8 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .app .tslink{border:1px solid var(--line)!important;background:#fff}
 .stp i{background:#1D1D1F}
 .modal .btn.cta{background:#1D1D1F;box-shadow:none}
+
+/* inscription : visuel à droite (17/12) */
+.sidevis{align-items:flex-start}
+.sidevis .phone.sm{width:min(250px,60%);margin-bottom:18px}
+.sidevis .phone.sm video{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);border-radius:30px;object-fit:cover}

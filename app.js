@@ -319,7 +319,7 @@ function openPane(p) {
   $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
   quota();
   ({ creer: renderCreer, plan: renderPlan, videos: renderVideos, carrousels: renderCarr, marque: renderMarque, compte: renderCompte })[p]();
-  const d0 = me(), b0 = d0.brand; if (!d0.onbSkip && d0.origin !== 'trendsaas' && (!b0.what || !b0.who || !b0.pb)) openOnb();
+  const d0 = me(), b0 = d0.brand; if (!d0.onbSkip && d0.origin === 'trendsaas' && (!b0.what || !b0.who || !b0.pb)) openOnb();
 }
 function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement Mouvia · 30 €/mois'; }
 
