@@ -13,28 +13,46 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const today = () => { const d = new Date(); return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); };
 const monthKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); };
 
-/* ---------- vitrine ---------- */
-/* vraies vidéos d'exemple : téléphone du haut qui enchaîne les métiers + galerie */
+const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>', voice: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>', text: '<path d="M5 7h14M5 12h14M5 17h8"/>', grid: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 7v10M20.5 7v10"/>' };
+/* ---------- vitrine (maquette 03/12) : carte démo animée du haut + motion ---------- */
 (() => {
-  const v = $('#heroVid'), chips = $$('#heroChips button'), ids = chips.map(b => b.dataset.id);
-  let k = 0;
-  const show = (i, play = true) => { k = (i + ids.length) % ids.length; chips.forEach((b, j) => b.classList.toggle('on', j === k)); v.poster = `videos/${ids[k]}.jpg`; v.src = `videos/${ids[k]}.mp4`; if (play) v.play().catch(() => {}); };
-  v.muted = true;
-  v.addEventListener('ended', () => show(k + 1));
-  chips.forEach((b, j) => b.addEventListener('click', () => show(j)));
-  v.play().catch(() => {});
+  const st = $$('.lp-dsteps span'), ck = $$('#dChecks div'), url = 'ton-saas.base44.app';
+  const sc = [['Tu fais encore tes devis sur Word ?', 'tes devis sur Word'], ['Avec Devis Express, c’est 3 clics.', '3 clics'], ['Ton client reçoit un devis propre.', 'un devis propre'], ['Essaie gratuitement. Lien en bio.', 'lien en bio']];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tick = reduce ? 30 : 0;
+  const draw = () => {
+    const d = tick % 46, pct = d < 10 ? 0 : Math.min((d - 10) / 11, 1), ready = d >= 22, k = ready ? Math.min(Math.floor((d - 22) / 4), 3) : 0, step = d < 10 ? 0 : d < 30 ? 1 : 2;
+    st.forEach((s, j) => s.classList.toggle('on', j === step));
+    $('#dTyped').textContent = url.slice(0, Math.round(url.length * Math.min(d, 9) / 9));
+    $('#dCaret').style.opacity = d < 10 ? (d % 2 ? 1 : .2) : 0;
+    $('#dUrl').classList.toggle('on', d < 10);
+    $('#dStatus').textContent = d < 10 ? 'Colle ton lien…' : !ready ? 'Mouvia prépare ta vidéo…' : 'Ta vidéo est prête';
+    $('#dPctL').textContent = d < 10 ? '' : Math.round(pct * 100) + ' %';
+    $('#dPct').style.width = Math.round(pct * 100) + '%';
+    ck.forEach((c, j) => c.classList.toggle('ok', d >= 12 + j * 3));
+    $('#dScr').classList.toggle('ready', ready);
+    $('#dTag').textContent = ready ? 'TA VIDÉO' : 'EN COURS';
+    $('#dTime').textContent = ready ? '0:25' : '';
+    $('#dTitle').textContent = ready ? sc[k][0] : 'Ta vidéo arrive…';
+    $('#dSub').textContent = ready ? sc[k][1] : 'sous-titres';
+    $('#dPbar').style.width = ready ? Math.round(Math.min((d - 22) / 16, 1) * 100) + '%' : '0%';
+    $('#dCap').textContent = ready ? 'Animée, avec sous-titres. Prête à poster.' : 'Quelques minutes.';
+    $('#dPlan').classList.toggle('on', d >= 30);
+  };
+  draw();
+  if (!reduce) setInterval(() => { if (document.hidden || !$('#v-accueil').classList.contains('on')) return; tick++; draw(); }, 300);
+  const v = $('#motion'), tg = $('#motionTog');
+  const sync = () => { tg.textContent = v.paused ? 'Lire' : 'Pause'; tg.setAttribute('aria-label', v.paused ? 'Lire la vidéo' : 'Mettre en pause'); };
+  v.muted = true; v.addEventListener('play', sync); v.addEventListener('pause', sync);
+  tg.addEventListener('click', () => { if (v.paused) { v.dataset.stop = ''; v.play().catch(() => {}); } else { v.dataset.stop = '1'; v.pause(); } });
+  v.addEventListener('click', () => tg.click());
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !v.dataset.stop) v.play().catch(() => {}); else if (!e.isIntersecting) v.pause(); }), { threshold: .4 }).observe(v);
   const cards = $$('#gal .vc video');
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const el = e.target; if (e.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause(); }), { threshold: .55 }) : null;
-  cards.forEach(el => { if (io) io.observe(el); el.muted = true; el.closest('.vf').addEventListener('click', () => { if (!el.src) el.src = el.dataset.src; el.paused ? el.play().catch(() => {}) : el.pause(); }); });
+  const io2 = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const el = e.target; if (e.isIntersecting) { if (!el.src) el.src = el.dataset.src; el.play().catch(() => {}); } else el.pause(); }), { threshold: .55 }) : null;
+  cards.forEach(el => { if (io2) io2.observe(el); el.muted = true; el.closest('.vf').addEventListener('click', () => { if (!el.src) el.src = el.dataset.src; el.paused ? el.play().catch(() => {}) : el.pause(); }); });
+  sync();
 })();
 
-const IC = { video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/>', voice: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/>', bolt: '<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>', cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>', text: '<path d="M5 7h14M5 12h14M5 17h8"/>', grid: '<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3.5 7v10M20.5 7v10"/>' };
-const FEATS = [['video', 'Ton vrai site, animé', 'Tes écrans, ton logo, tes couleurs. Format vertical pour TikTok, Reels et Shorts.'], ['voice', 'Une voix qui parle pour toi', 'Une voix française naturelle, mots affichés pile quand ils sont dits. Tu n’as pas à te filmer.'], ['bolt', 'Des hooks pour ta cible', 'Les 3 premières secondes décident de tout. Mouvia les écrit à partir de ce que ta cible cherche.'], ['cal', 'Ton plan d’acquisition', '4 semaines : la vidéo du jour, l’heure à tester et l’action à faire.'], ['text', 'Légende et hashtags prêts', 'Chaque vidéo arrive avec sa légende. Tu copies, tu postes.'], ['grid', 'Des carrousels en plus', 'Des posts en images à tes couleurs, pour publier aussi en photos.']];
-$('#feats').innerHTML = FEATS.map(([i, t, d]) => `<div class="card feat"><div class="ic"><svg viewBox="0 0 24 24">${IC[i]}</svg></div><h3>${t}</h3><p class="soft">${d}</p></div>`).join('');
-const TICKS = ['30 vidéos motion par mois', 'Voix française et sous-titres', '6 styles de vidéo', 'L’IA écrit pour ta cible', 'Plan d’acquisition sur 4 semaines', 'Carrousels à tes couleurs', 'Aucun filigrane', 'Sans engagement'];
-$('#ticks').innerHTML = TICKS.map(t => `<li>${t}</li>`).join('');
-const FAQ = [['Combien de vidéos par mois ?', '30 vidéos motion par mois, chacune différente : script, animation, voix française et sous-titres. Le compteur repart à zéro chaque mois.'], ['Je dois savoir monter ?', 'Non. Tu colles ton lien, la vidéo arrive finie, avec la voix et les sous-titres.'], ['Je dois me filmer ?', 'Non. C’est ton site qui est à l’écran. Une voix off parle pour toi.'], ['Mon site doit être fait où ?', 'Où tu veux : Base44, Shopify, Wix, WordPress ou un site codé. Il suffit qu’il soit en ligne avec un lien public.'], ['J’ai payé sur TrendSaaS, je dois repayer ?', 'Non. Ton accès est compris : connecte-toi avec les identifiants reçus par e-mail après ton paiement.'], ['Combien de temps pour une vidéo ?', 'Quelques minutes. Tu peux en lancer plusieurs à la suite.'], ['Je peux changer le texte ou la voix ?', 'Oui. Tu modifies le texte ou la voix, et la vidéo se refait. Ça compte 1 crédit.'], ['Les vidéos sont à moi ?', 'Oui. Tu les télécharges et tu les postes où tu veux.'], ['Est-ce que je vais trouver des clients ?', 'On ne peut pas le garantir. Le plan te dit quoi faire chaque jour : plus tu le suis, plus tu as de chances.'], ['Je peux être remboursé ?', 'Non, dès que ta première vidéo est générée : avant de payer, tu demandes l’accès immédiat et tu renonces à ton droit de rétractation en cochant une case. Tu peux arrêter ton abonnement quand tu veux, il s’arrête à la fin du mois payé.']];
-$('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 addEventListener('scroll', () => { $('#top').classList.toggle('sc', scrollY > 10); const f = $('#heroForm').getBoundingClientRect(), fin = $('.final').getBoundingClientRect(); $('#mcta').classList.toggle('on', $('#v-accueil').classList.contains('on') && f.bottom < 0 && fin.top > innerHeight); }, { passive: true });
 $('#heroForm').addEventListener('submit', e => { e.preventDefault(); try { localStorage.setItem('mouvia.site', $('#heroUrl').value.trim()); } catch (er) {} location.hash = 'offre'; });
 $$('#pays button').forEach(b => b.addEventListener('click', () => { $$('#pays button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
