@@ -422,3 +422,5 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .metiers::-webkit-scrollbar{display:none}
 .metiers button{flex:none}
 }
+
+.opt-l{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}

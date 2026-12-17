@@ -343,15 +343,16 @@
 
 <div class="modal" id="onb"><div class="card">
 <b style="font-size:24px;letter-spacing:-.01em">Bienvenue sur Mouvia</b>
-<p class="soft">Colle le lien de ton site. Mouvia l'analyse et prépare tes hooks, ton style et ton plan.</p>
+<p class="soft">Dis-nous en deux mots ce que tu fais : Mouvia écrit tes accroches et ton plan à partir de ça. Tout est facultatif, tu peux le faire plus tard.</p>
 <form id="onbForm" style="display:flex;flex-direction:column;gap:14px">
-<div class="field"><label for="oUrl">Le lien de ton site</label><input class="in" id="oUrl" type="text" inputmode="url" autocapitalize="off" placeholder="ton-site.base44.app"></div>
+<div class="field"><label for="oUrl">Le lien de ton site <span class="opt-l">facultatif, si tu en as un</span></label><input class="in" id="oUrl" type="text" inputmode="url" autocapitalize="off" placeholder="ton-site.base44.app"></div>
 <div class="field"><label for="oWhat">Ce que tu vends, en une phrase</label><input class="in" id="oWhat" placeholder="un outil pour faire un devis propre en 3 clics"></div>
 <div class="field"><label for="oWho">À qui (au pluriel)</label><input class="in" id="oWho" placeholder="artisans du bâtiment"></div>
 <div class="field"><label for="oPb">Le problème que tu règles (commence par un verbe)</label><input class="in" id="oPb" placeholder="perdre tes soirées sur tes devis"></div>
 <div class="err" id="onbErr"></div>
 <div class="analyse" id="anal" hidden></div>
-<button class="btn big" type="submit" id="onbGo">Analyser mon site</button>
+<button class="btn big cta" type="submit" id="onbGo">C’est parti</button>
+<button class="btn ghost" type="button" id="onbLater">Plus tard, je visite d’abord</button>
 </form>
 </div></div>
 

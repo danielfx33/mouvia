@@ -297,14 +297,16 @@ $('#bvForm').addEventListener('submit', async e => { e.preventDefault(); const p
 
 /* ---------- espace ---------- */
 let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
-const B = () => me().brand;
+/* valeurs de secours tant que le client n'a pas rempli sa marque (rien n'est bloquant) */
+const FB = { what: 'ton offre', who: 'entrepreneurs', pb: 'perdre du temps chaque semaine' };
+const B = () => { const b = me().brand; return { ...b, what: b.what || FB.what, who: b.who || FB.who, pb: b.pb || FB.pb }; };
 function openPane(p) {
   $('#appNav').innerHTML = `<a class="newvid" href="#espace-creer"><span>+</span> Nouvelle vidéo</a>` + PANES.map(([id, l, ic]) => `<button data-p="${id}" class="${id === p ? 'on' : ''}" ${id === p ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24">${ic}</svg><span class="l">${l}</span><span class="s">${SHORT[id]}</span></button>`).join('') + `<a class="b44" href="https://base44.com" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>Mon site sur Base44</a>`;
   $$('#appNav button').forEach(b => b.addEventListener('click', () => location.hash = 'espace-' + b.dataset.p));
   $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
   quota();
   ({ creer: renderCreer, plan: renderPlan, videos: renderVideos, carrousels: renderCarr, marque: renderMarque, compte: renderCompte })[p]();
-  const b = B(); if (!b.what || !b.who || !b.pb) openOnb();
+  const d0 = me(), b0 = d0.brand; if (!d0.onbSkip && d0.origin !== 'trendsaas' && (!b0.what || !b0.who || !b0.pb)) openOnb();
 }
 function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement Mouvia · 30 €/mois'; }
 
@@ -448,7 +450,7 @@ function dlCarr(sl, titre, b) {
 }
 
 function renderMarque() {
-  const b = B(); $('#bUrl').value = b.url; $('#bName').value = b.name; $('#bWhat').value = b.what; $('#bWho').value = b.who; $('#bPb').value = b.pb; $('#bC1').value = b.c1; $('#bC2').value = b.c2; $('#bBan').value = b.ban || '';
+  const b = me().brand; $('#bUrl').value = b.url; $('#bName').value = b.name; $('#bWhat').value = b.what; $('#bWho').value = b.who; $('#bPb').value = b.pb; $('#bC1').value = b.c1; $('#bC2').value = b.c2; $('#bBan').value = b.ban || '';
   $$('#tone .chip').forEach(c => c.classList.toggle('on', c.dataset.v === b.tone));
 }
 $$('#tone .chip').forEach(c => c.addEventListener('click', () => { $$('#tone .chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); }));
@@ -468,15 +470,17 @@ $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; 
 ['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
-function openOnb() { if ($('#onb').classList.contains('on')) return; const b = B(); $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
+function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
+function skipOnb() { const d = me(); d.onbSkip = true; save(); $('#onb').classList.remove('on'); toast('Tu pourras compléter ta marque quand tu veux, dans « Ma marque ».'); }
+$('#onbLater').addEventListener('click', skipOnb);
 $('#onbForm').addEventListener('submit', e => { e.preventDefault();
   const url = cleanUrl($('#oUrl').value), what = $('#oWhat').value.trim(), who = $('#oWho').value.trim(), pb = $('#oPb').value.trim();
-  if (!url || !what || !who || !pb) return showErr($('#onbErr'), 'Remplis les 4 champs : ils servent à écrire tes hooks et ton plan.');
+  if (!url && !what && !who && !pb) return skipOnb();
   showErr($('#onbErr'), ''); $('#onbGo').disabled = true;
   const st = ['Ton site enregistré', 'Tes couleurs choisies', 'Ton offre comprise', 'Ta cible comprise', 'Plan de 4 semaines prêt'];
   const an = $('#anal'); an.hidden = false; an.innerHTML = `<div class="prog">${st.map(s => `<div><i></i>${s}</div>`).join('')}</div>` + '';
   st.forEach((_, i) => setTimeout(() => an.querySelectorAll('.prog div')[i].classList.add('ok'), 450 * (i + 1)));
-  setTimeout(() => { const d = me(); const nb = url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);
+  setTimeout(() => { const d = me(); d.onbSkip = true; const nb = url && url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);
 });
 
 route();
