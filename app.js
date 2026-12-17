@@ -164,6 +164,37 @@ class Player { constructor(cv) { this.c = cv.getContext('2d'); this.v = null; th
     const f = now => { if (!this.on) return; this.t += (now - last) / 1000; last = now; if (this.t >= this.v.dur) { this.t = this.v.dur; draw(this.c, this.v, this.t - .01); this.on = false; return; } draw(this.c, this.v, this.t); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   stop() { this.on = false; } toggle() { this.on ? this.stop() : this.play(); } }
 const main = new Player($('#cv'));
+/* ---------- export vidéo réel (enregistrement du rendu, 1080 × 1920) ---------- */
+let exporting = false;
+async function exportVideo(v) {
+  if (exporting) return toast('Une vidéo est déjà en cours de préparation.');
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return toast('Ton navigateur ne peut pas créer le fichier. Essaie avec Chrome ou Safari à jour.');
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const type = types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  cv.style.cssText = 'position:fixed;left:-9999px;top:0;width:54px;height:96px'; document.body.appendChild(cv);
+  const c = cv.getContext('2d'); c.scale(2, 2);
+  exporting = true; toast(`Préparation de ta vidéo (${v.dur} s)… garde cette page ouverte.`);
+  try {
+    draw(c, v, 0);
+    const stream = cv.captureStream(30);
+    const rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 });
+    const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(ok => { rec.onstop = ok; });
+    rec.start(250);
+    const t0 = performance.now();
+    await new Promise(ok => { const f = () => { const t = (performance.now() - t0) / 1000; if (t >= v.dur) { draw(c, v, v.dur - .01); return ok(); } draw(c, v, t); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await new Promise(z => setTimeout(z, 300)); rec.stop(); await done;
+    const mime = (rec.mimeType || type || 'video/webm').split(';')[0], ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type: mime }); if (!blob.size) throw new Error('vide');
+    const name = `mouvia-${(v.brand && v.brand.name || 'video').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${v.id}.${ext}`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    toast('Ta vidéo est téléchargée.');
+  } catch (e) { toast('Le fichier n’a pas pu être créé. Réessaie.'); }
+  finally { exporting = false; cv.remove(); }
+}
+
 $('#cvPlay').addEventListener('click', () => main.toggle());
 
 /* ---------- session et routage ---------- */
@@ -294,7 +325,7 @@ $('#script').addEventListener('input', e => { $('#scriptN').textContent = e.targ
 $('#redo').addEventListener('click', () => generate($('#script').value));
 const copy = (txt, ok) => { try { navigator.clipboard.writeText(txt).then(() => toast(ok), () => toast('Copie refusée par le navigateur.')); } catch (e) { toast('Copie refusée par le navigateur.'); } };
 $('#copyCap').addEventListener('click', () => copy($('#cap').textContent, 'Légende copiée.'));
-$('#dl').addEventListener('click', () => toast('Sur le site en ligne : téléchargement en MP4 1080 × 1920.'));
+$('#dl').addEventListener('click', () => { if (cur.last) exportVideo(cur.last); else toast('Crée d’abord une vidéo.'); });
 
 function renderPlan() {
   const b = B(), d = me(); cur.week = cur.week || 0; const w = cur.week;
@@ -318,8 +349,7 @@ function renderVideos() {
   const players = {};
   $$('#vids canvas').forEach(cv => { const v = d.videos.find(x => x.id === cv.dataset.id); const p = players[v.id] = new Player(cv); p.load(v); cv.addEventListener('click', () => { Object.values(players).forEach(o => o !== p && o.stop()); p.toggle(); }); });
   $$('#vids [data-a]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.id, a = bt.dataset.a;
-    if (a === 'dl') return toast('Sur le site en ligne : téléchargement en MP4 1080 × 1920.');
-    const v = d.videos.find(x => x.id === id); if (a === 'cap') return copy(v.caption, 'Légende copiée.');
+    const v = d.videos.find(x => x.id === id); if (a === 'dl') return exportVideo(v); if (a === 'cap') return copy(v.caption, 'Légende copiée.');
     if (a === 'del') { d.videos = d.videos.filter(x => x.id !== id); save(); renderVideos(); toast('Vidéo supprimée.'); } }));
 }
 
@@ -354,7 +384,7 @@ function renderCompte() {
   $('#accBox').innerHTML = ts ? `<b style="font-size:17px">Ton accès</b><p class="soft">Mouvia est compris dans ton abonnement TrendSaaS. Tu le gères depuis ton espace TrendSaaS : si tu arrêtes TrendSaaS, ton accès Mouvia s'arrête à la fin de la période payée.</p>` : `<b style="font-size:17px">Ton abonnement</b><p class="soft">30 € par mois, sans engagement. Prochain paiement dans 1 mois.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="stopSub">Arrêter mon abonnement</button></div>`;
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => toast('Sur le site en ligne : arrêt en 1 clic, accès gardé jusqu’à la fin du mois payé.'));
 }
-$('#npSave').addEventListener('click', () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); db.accounts[db.session].pass = p; save(); $('#np1').value = ''; toast('Mot de passe changé.'); });
+$('#npSave').addEventListener('click', async () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); const c = await loadSb(); if (!c) return toast('Réessaie dans un instant.'); const { error } = await c.auth.updateUser({ password: p }); if (error) return toast('Mot de passe non changé : reconnecte-toi puis réessaie.'); $('#np1').value = ''; toast('Mot de passe changé.'); });
 ['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
