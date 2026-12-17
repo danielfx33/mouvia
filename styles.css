@@ -387,7 +387,7 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .vid{border-radius:18px;border-color:#ECECF0}
 .vid .r .btn.dark{background:var(--acc);color:#fff}
 @media(max-width:1100px){.preview{position:static}}
-@media(max-width:860px){.newvid{display:none!important}.main{padding:18px 14px}.genbar{position:static}}
+@media(max-width:860px){.newvid,.side-nav nav a.newvid{display:none!important}.main{padding:18px 14px}.genbar{position:static}}
 @media(max-width:600px){.main{padding:18px 14px}}
 
 .carbtns{display:grid;gap:8px}
