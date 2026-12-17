@@ -245,7 +245,9 @@ async function entrer(c, u) {
     origin = 'mouvia';
   }
   db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
-  ensureData(email, newBrand(site), origin); login(email); return '';
+  ensureData(email, newBrand(site), origin); login(email);
+  if (origin === 'trendsaas') lien({ action: 'lire' }).then(r => { if (r && r.fiche && db.data[email]) { appliquerIdee(db.data[email], r.fiche); if (location.hash === '#espace-creer') renderCreer(); } });
+  return '';
 }
 if (!CFG.google) { ['#gLogin', '#gSignup'].forEach(id => { const b = $(id); if (!b) return; b.hidden = true; const n = b.nextElementSibling; if (n && n.classList.contains('sep')) n.hidden = true; }); const t = $('#v-connexion .soft'); if (t) t.textContent = 'Avec ton e-mail et ton mot de passe.'; }
 const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
@@ -309,7 +311,37 @@ function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${
 function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: f(b) })); }
 function currentHook() { return cur.own || hookList()[cur.hook].text; }
 function draft() { const b = B(); const hook = currentHook(); return { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; }
+async function lien(body) {
+  const c = await loadSb(); if (!c) return { erreur: 'hors ligne' };
+  try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-lien', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await rr.json(); } catch (e) { return { erreur: 'reseau' }; }
+}
+function appliquerIdee(d, f) {
+  if (!f || !f.idee_titre) return;
+  d.ts = { mail: f.client_email || '', nom: f.client_nom || '', idee: f.idee_titre, det: f.idee_details || '' };
+  if (!d.brand.whatFromTs || d.brand.whatFromTs === d.brand.what) { d.brand.what = f.idee_titre; d.brand.whatFromTs = f.idee_titre; }
+  save();
+}
+function renderTsLink() {
+  const d = me(), box = $('#tsLink'); if (!box) return;
+  if (!d || d.origin !== 'trendsaas') { box.hidden = true; return; }
+  box.hidden = false; const lie = !!(d.ts && d.ts.idee), ed = box.dataset.edit === '1';
+  box.classList.toggle('done', lie && !ed);
+  $('#tsForm').hidden = lie && !ed; $('#tsEdit').hidden = !lie || ed;
+  box.querySelector('.tsl-t').textContent = lie ? `Ton idée : ${d.ts.idee}` : 'Relie ton idée TrendSaaS à Mouvia';
+  $('#tsSub').textContent = lie ? 'Reliée à ton compte TrendSaaS. Tes accroches, ton plan et tes carrousels partent de cette idée.' : '30 secondes : tes vidéos, ton plan et tes carrousels partent de ton idée.';
+  if (ed || !lie) { const t = d.ts || {}; $('#tsMail').value = t.mail || ''; $('#tsNom').value = t.nom || ''; $('#tsIdee').value = t.idee || ''; $('#tsDet').value = t.det || ''; }
+}
+$('#tsEdit') && $('#tsEdit').addEventListener('click', () => { $('#tsLink').dataset.edit = '1'; renderTsLink(); });
+$('#tsForm') && $('#tsForm').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#tsErr'); err.textContent = ''; const bt = $('#tsForm button[type=submit]'); bt.disabled = true; bt.textContent = 'Enregistrement…';
+  const res = await lien({ action: 'lier', client_email: $('#tsMail').value, nom: $('#tsNom').value, idee_titre: $('#tsIdee').value, idee_details: $('#tsDet').value });
+  bt.disabled = false; bt.textContent = 'Relier mon idée';
+  if (!res.fiche) { err.textContent = res.erreur === 'email deja lie' ? 'Cet e-mail est déjà relié à un autre identifiant. Écris au support.' : res.erreur === 'email' ? 'E-mail invalide.' : 'Impossible d’enregistrer, réessaie.'; return; }
+  appliquerIdee(me(), res.fiche); $('#tsLink').dataset.edit = ''; toast('Idée reliée. Tes accroches sont mises à jour.'); renderCreer();
+});
+
 function renderCreer() {
+  renderTsLink();
   const b = B();
   $('#siteUrl').textContent = b.url;
   $('#siteOk').textContent = 'Site reconnu';

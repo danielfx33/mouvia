@@ -392,3 +392,14 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 
 .carbtns{display:grid;gap:8px}
 .slides div{box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+
+.tslink{border:1.5px solid var(--acc)!important;background:linear-gradient(180deg,#FFF6F1,#fff)}
+.tslink.done{border:1px solid #ECECF0!important;background:#fff}
+.tsl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tsl-t{display:block;font-size:18px;margin-top:2px}
+.tsl-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tsl-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.tsl-form input,.tsl-form textarea{font:inherit;font-weight:400;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.tsl-form .w{grid-column:1/-1}
+.tsl-go{display:flex;align-items:center;gap:12px}
+@media(max-width:600px){.tsl-form{grid-template-columns:1fr}}

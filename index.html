@@ -235,6 +235,16 @@
 
 <section class="pane" id="p-creer">
 <div class="phead"><div><span class="kicker">Studio</span><h1>Créer une vidéo</h1><p class="soft">Choisis un style et une accroche, puis clique sur « Générer ». Ta vidéo s’affiche dans l’aperçu et se télécharge en MP4.</p></div></div>
+<div class="card tslink" id="tsLink" hidden>
+<div class="tsl-head"><div><span class="kicker">Compte TrendSaaS</span><b class="tsl-t">Relie ton idée TrendSaaS à Mouvia</b><p class="soft" id="tsSub">30 secondes : tes vidéos, ton plan et tes carrousels partent de ton idée.</p></div><button class="btn ghost" id="tsEdit" type="button" hidden>Modifier</button></div>
+<form id="tsForm" class="tsl-form">
+<label>Ton e-mail TrendSaaS<input id="tsMail" type="email" placeholder="ton@email.com" autocomplete="email"></label>
+<label>Ton prénom<input id="tsNom" type="text" maxlength="80" placeholder="Lucas" autocomplete="given-name"></label>
+<label class="w">Ton idée (en une phrase)<input id="tsIdee" type="text" maxlength="160" placeholder="Ex. une appli de devis pour artisans" required></label>
+<label class="w">Détails (facultatif)<textarea id="tsDet" maxlength="1500" rows="2" placeholder="Pour qui, quel problème, ce qui te rend différent"></textarea></label>
+<div class="w tsl-go"><button class="btn cta" type="submit">Relier mon idée</button><span class="err" id="tsErr" role="alert"></span></div>
+</form>
+</div>
 <div class="cols">
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
