@@ -422,3 +422,15 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .metiers::-webkit-scrollbar{display:none}
 .metiers button{flex:none}
 }
+
+/* 17/12 18h : retour au style noir d'avant dans l'espace client (demande de Daniel), mises en page réparées gardées */
+.app{background:var(--bg)}
+.side-nav nav a.newvid,.newvid{background:#1D1D1F;box-shadow:none}
+.side-nav nav button.on{background:var(--line);color:var(--ink);font-weight:600}
+.app .btn.cta{background:#1D1D1F;box-shadow:none}
+.app .btn.cta:hover{background:#000;box-shadow:none}
+.app .chip.on,.app .wtabs button.on{background:#1D1D1F;border-color:#1D1D1F;color:#fff}
+.app .vid .r .btn.dark{background:#1D1D1F}
+.app .tslink{border:1px solid var(--line)!important;background:#fff}
+.stp i{background:#1D1D1F}
+.modal .btn.cta{background:#1D1D1F;box-shadow:none}
