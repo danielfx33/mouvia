@@ -219,12 +219,13 @@ function route() {
   const h = (location.hash || '#accueil').slice(1);
   if (h === 'paiement') { loadSb().then(async c => { const u = c && (await c.auth.getUser()).data.user; toCheckout(u ? u.email : ''); }); location.hash = 'offre'; return; }
   let view = 'accueil', pane = null;
-  if (h === 'connexion' || h === 'offre' || h === 'bienvenue') view = h;
+  if (h === 'connexion' || h === 'offre' || h === 'bienvenue' || h === 'code') view = h;
   else if (h.startsWith('espace')) { if (!me()) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!PANES.some(p => p[0] === pane)) pane = 'creer'; }
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
   main.stop();
   if (view === 'accueil') { const el = h !== 'accueil' && document.getElementById(h); if (el) el.scrollIntoView(); else scrollTo(0, 0); }
   else scrollTo(0, 0);
+  if (view !== 'espace') { const o = $('#onb'); if (o) o.classList.remove('on'); }
   if (view === 'espace') openPane(pane);
   if (view === 'bienvenue') bienvenue();
   if (view !== 'accueil') { const vid = $('#motion'); if (vid && !vid.paused) vid.pause(); }
@@ -249,15 +250,16 @@ async function entrer(c, u) {
   const email = u.email.toLowerCase(); let origin = 'trendsaas';
   if (!TS_RE.test(email)) {
     let acc = {}; try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-acces', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk } }); acc = await rr.json(); } catch (e) { acc = {}; }
-    if (!acc.acces) { let nx = ''; try { nx = localStorage.getItem('mouvia.next') || ''; localStorage.removeItem('mouvia.next'); } catch (e) {} if (nx === 'paiement') { toCheckout(email); return ''; } await c.auth.signOut(); return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : utilise l’e-mail et le mot de passe reçus.'; }
-    origin = 'mouvia';
+    if (!acc.acces) { let nx = ''; try { nx = localStorage.getItem('mouvia.next') || ''; localStorage.removeItem('mouvia.next'); } catch (e) {} if (nx === 'paiement') { toCheckout(email); return ''; }
+      if (nx.startsWith('code:')) { const j = await codeApi({ action: 'activer', code: nx.slice(5), session: true }, c); if (j.ok) return entrer(c, u); await c.auth.signOut(); location.hash = 'code'; const m = codeMsg(j); showErr($('#codeErr'), m); return m; } await c.auth.signOut(); return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : active ton accès avec ton code (lien plus bas).'; }
+    origin = acc.origine === 'trendsaas' ? 'trendsaas' : 'mouvia';
   }
   db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
   ensureData(email, newBrand(site), origin); login(email);
   if (origin === 'trendsaas') lien({ action: 'lire' }).then(r => { if (r && r.fiche && db.data[email]) { appliquerIdee(db.data[email], r.fiche); if (location.hash === '#espace-creer') renderCreer(); } });
   return '';
 }
-if (!CFG.google) { ['#gLogin', '#gSignup'].forEach(id => { const b = $(id); if (!b) return; b.hidden = true; const n = b.nextElementSibling; if (n && n.classList.contains('sep')) n.hidden = true; }); const t = $('#v-connexion .soft'); if (t) t.textContent = 'Avec ton e-mail et ton mot de passe.'; }
+if (!CFG.google) { ['#gLogin', '#gSignup', '#gCode'].forEach(id => { const b = $(id); if (!b) return; b.hidden = true; const n = b.nextElementSibling; if (n && n.classList.contains('sep')) n.hidden = true; }); const t = $('#v-connexion .soft'); if (t) t.textContent = 'Avec ton e-mail et ton mot de passe.'; }
 const soon = el => showErr(el, 'Mouvia ouvre très bientôt. Client TrendSaaS : tes identifiants arrivent par e-mail dès l’ouverture.');
 const google = async (next, errEl) => { const c = await loadSb(); if (!c) return soon(errEl); try { localStorage.setItem('mouvia.next', next === '#paiement' ? 'paiement' : ''); } catch (e) {} await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
 $('#gLogin').addEventListener('click', () => google('#espace-creer', $('#loginErr')));
@@ -286,6 +288,26 @@ async function inscrire(m, pw) {
   try { localStorage.setItem('mouvia.next', 'paiement'); } catch (er) {}
   return entrer(c, (await c.auth.getUser()).data.user);
 }
+
+
+/* ---------- code d'accès TrendSaaS (18/12) ---------- */
+const codeApi = async (body, c) => { let tk = ''; try { if (c && body.session) tk = (await c.auth.getSession()).data.session?.access_token || ''; } catch (e) {} try { const r = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-code', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + (tk || CFG.supabaseAnonKey) }, body: JSON.stringify(body) }); return await r.json(); } catch (e) { return { erreur: 'reseau' }; } };
+const codeMsg = j => ({ code: 'Ce code n’existe pas ou n’est plus actif. Vérifie-le dans ton espace TrendSaaS.', deja_utilise: 'Ce code est déjà utilisé par un autre compte.', mdp_existant: 'Tu as déjà un compte Mouvia avec cet e-mail : mets ton mot de passe habituel.', mdp: 'Choisis un mot de passe de 8 caractères minimum.', email: 'Entre un e-mail valide.', trop: 'Trop d’essais. Réessaie dans une heure.' }[j.erreur] || 'Ça n’a pas marché, réessaie.');
+const codeVal = () => $('#cdCode').value.trim();
+$('#codeForm').addEventListener('submit', async e => { e.preventDefault();
+  const code = codeVal(), m = $('#cdMail').value.trim().toLowerCase(), pw = $('#cdPass').value;
+  if (code.replace(/[^a-z0-9]/gi, '').length < 8) return showErr($('#codeErr'), 'Entre ton code d’accès (TS-XXXX-XXXX).');
+  if (!/^\S+@\S+\.\S+$/.test(m)) return showErr($('#codeErr'), 'Entre un e-mail valide.');
+  if (pw.length < 8) return showErr($('#codeErr'), 'Choisis un mot de passe de 8 caractères minimum.');
+  const c = await loadSb(); if (!c) return soon($('#codeErr'));
+  showErr($('#codeErr'), ''); const bt = $('#codeForm button[type=submit]'); bt.disabled = true; bt.textContent = 'Vérification…';
+  const j = await codeApi({ action: 'activer', code, email: m, mdp: pw });
+  if (!j.ok) { bt.disabled = false; bt.textContent = 'Activer mon accès'; return showErr($('#codeErr'), codeMsg(j)); }
+  const { error } = await c.auth.signInWithPassword({ email: m, password: pw });
+  bt.disabled = false; bt.textContent = 'Activer mon accès';
+  if (error) return showErr($('#codeErr'), 'Accès activé. Connecte-toi avec ton e-mail et ton mot de passe.');
+  const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#codeErr'), r); });
+$('#gCode').addEventListener('click', async () => { const code = codeVal(); if (code.replace(/[^a-z0-9]/gi, '').length < 8) return showErr($('#codeErr'), 'Entre d’abord ton code d’accès (TS-XXXX-XXXX).'); const c = await loadSb(); if (!c) return soon($('#codeErr')); try { localStorage.setItem('mouvia.next', 'code:' + code); } catch (e) {} await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); });
 
 /* ---------- après paiement Stripe : choisir son mot de passe ---------- */
 const SID = new URLSearchParams(location.search).get('sid') || '';
