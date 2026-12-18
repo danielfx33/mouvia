@@ -451,3 +451,7 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 .sonbtn:hover{background:#5E5CE6}
 @media(max-width:860px){.herostage{display:none}.film-top .film{margin:0 -16px;border-radius:0}.hero{padding-bottom:22px}.sonbtn{min-height:44px;font-size:14px;padding:0 16px}}
 .auth form .btn.big{background:#5E5CE6;box-shadow:0 10px 24px rgba(94,92,230,.3)}.auth form .btn.big:hover{background:#4A48C8}
+
+/* 18/12 logo n°7 (wordmark) */
+.logo.wm{gap:0!important;font-weight:800!important;letter-spacing:-.045em;text-transform:none}.logo.wm .tri{display:inline-block!important;width:auto!important;height:.74em!important;margin-left:.06em;flex:none}.logo.wm i{display:none!important}
+.logo.wm{font-size:30px!important;line-height:1}@media(max-width:860px){.logo.wm{font-size:26px!important}}
