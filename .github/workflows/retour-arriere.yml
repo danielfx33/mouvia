@@ -1,4 +1,4 @@
-# Bouton de secours : remet le site dans l'état d'une sauvegarde (tag), sans effacer l'historique.
+# Bouton de secours : remet le site dans l'état d'une sauvegarde (branche secours-…), sans effacer l'historique.
 # GitHub > dépôt mouvia > Actions > « Revenir en arrière » > Run workflow > choisir la sauvegarde.
 name: Revenir en arrière
 on:
@@ -22,10 +22,10 @@ jobs:
         env:
           TAG: ${{ github.event.inputs.sauvegarde }}
         run: |
-          git rev-parse --verify "refs/tags/$TAG" >/dev/null
+          git fetch -q origin "$TAG" && git rev-parse --verify FETCH_HEAD >/dev/null
           git config user.name "retour-arriere"
           git config user.email "actions@github.com"
-          git rm -r -q --cached . && git checkout "$TAG" -- . && git add -A
+          git rm -r -q --cached . && git checkout FETCH_HEAD -- . && git add -A
           git diff --cached --quiet && echo "Déjà dans cet état" && exit 0
           git commit -m "Retour arrière vers $TAG"
           git push origin main
