@@ -1,0 +1,19 @@
+# Vérifie toutes les 15 minutes que mouviaa.com répond. En cas d'échec, GitHub envoie un e-mail au propriétaire du dépôt.
+name: Vérif du site
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Accueil, connexion et fichiers clés
+        run: |
+          set -e
+          for u in https://mouviaa.com/ https://mouviaa.com/app.js https://mouviaa.com/config.js https://mouviaa.com/styles.css; do
+            c=$(curl -s -o /tmp/p -w '%{http_code}' --max-time 20 "$u?v=$GITHUB_RUN_ID"); echo "$u $c"; [ "$c" = 200 ]
+          done
+          curl -s --max-time 20 "https://mouviaa.com/?v=$GITHUB_RUN_ID" | grep -q 'id="loginForm"'
+          curl -s --max-time 20 "https://mouviaa.com/config.js?v=$GITHUB_RUN_ID" | grep -q 'ouvert: *true'
+          c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST https://kfmfbsvvjjlrulgxxmkv.supabase.co/functions/v1/mouvia-acces); echo "mouvia-acces $c"; [ "$c" = 401 ]
