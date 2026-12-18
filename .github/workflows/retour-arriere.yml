@@ -25,7 +25,7 @@ jobs:
           git fetch -q origin "$TAG" && git rev-parse --verify FETCH_HEAD >/dev/null
           git config user.name "retour-arriere"
           git config user.email "actions@github.com"
-          git rm -r -q --cached . && git checkout FETCH_HEAD -- . && git add -A
+          git rm -r -q . && git checkout FETCH_HEAD -- . && git checkout HEAD -- .github && git add -A
           git diff --cached --quiet && echo "Déjà dans cet état" && exit 0
           git commit -m "Retour arrière vers $TAG"
           git push origin main
