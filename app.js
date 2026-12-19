@@ -518,6 +518,9 @@ $('#onbForm').addEventListener('submit', e => { e.preventDefault();
   setTimeout(() => { const d = me(); d.onbSkip = true; const nb = url && url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);
 });
 
+/* 19/12 : à l'ouverture ou en actualisant, la page démarre toujours en haut (avant : #tarif ou #offre restés dans l'adresse la faisaient s'ouvrir en bas, sur les prix) */
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+(() => { const h = location.hash.slice(1); if (h && h !== 'accueil' && h !== 'connexion' && h !== 'bienvenue' && h !== 'paiement' && !h.startsWith('espace')) history.replaceState(null, '', location.pathname + location.search); })();
 route();
 /* retour de Google : la session arrive dans l'adresse */
 if (CFG.ouvert && CFG.supabaseUrl && (/access_token=|code=/.test(location.hash + location.search))) loadSb().then(async c => { if (!c) return; for (let i = 0; i < 20; i++) { const u = (await c.auth.getUser()).data.user; if (u) { const r = await entrer(c, u); if (r) { location.hash = 'connexion'; showErr($('#loginErr'), r); } return; } await new Promise(z => setTimeout(z, 300)); } });
