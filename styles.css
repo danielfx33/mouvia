@@ -506,3 +506,36 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 @media(max-width:700px){.proof{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:36px}.proof b{font-size:26px}.proof>div{padding:14px}.cases{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:24px -16px 0;padding:0 16px 6px;gap:10px}.case{flex:0 0 78%;scroll-snap-align:center}.bsite h3{font-size:24px}.plan .amount{font-size:44px}}
 @media(max-width:700px){.proof{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 28px;gap:8px}.proof::-webkit-scrollbar{display:none}.proof>div{flex:0 0 auto;padding:10px 14px;border-radius:14px}.proof b{font-size:20px}.proof span{font-size:13px}.proof .note{display:none}}
 @media(max-width:700px){#v-accueil main.wrap{display:flex;flex-direction:column}#v-accueil main.wrap>*{order:5}#v-accueil main.wrap>.hero{order:0}#v-accueil main.wrap>.proof{order:1}#v-accueil main.wrap>#film{order:2}#v-accueil main.wrap>#avantapres{order:3}}
+.plans.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:880px}
+@media(max-width:900px){.plans.two{grid-template-columns:minmax(0,1fr)}}
+.hookf select{height:54px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 12px}
+.hookf .opt{font-weight:400;color:var(--mute)}
+.hookbox{background:var(--dark);color:#F5F5F7;border-radius:24px;padding:22px;min-height:320px}
+.hkhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.hkhead .btn{min-height:40px;background:#2C2C30;color:#fff;border-color:#3A3A3F}
+#v-accueil .hooklist{background:none;padding:0;margin:0;list-style:none;gap:10px;min-height:0;font-weight:400;font-size:15px}
+.hooklist li{background:#26262A;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.hooklist li.empty{background:none;color:#A1A1A6;padding:0}
+.hooklist li.end{background:none;padding:6px 0 0}
+.hooklist b{font-size:18px;line-height:1.3;font-weight:700}
+.hk-t{display:flex;justify-content:space-between;align-items:center}
+.hooklist .tag{font-size:12px;font-weight:700;color:#A5A4FF;background:#5E5CE626;padding:3px 9px;border-radius:8px}
+.hooklist .cp{border:0;background:#3A3A3F;color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:9px;min-height:32px}
+.hk-why{color:#A1A1A6;font-size:14px}
+.hk-show{color:#D7D7DC;font-size:14px}
+
+/* 19/12 : logo 1 « Images en mouvement » */
+.logo.l1{gap:9px!important;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif!important;font-weight:800!important;font-size:27px!important;letter-spacing:-.04em;line-height:1;color:#1D1D1F}
+.logo.l1 .mk{width:1.25em!important;height:1.25em!important;display:block!important;flex:none}
+.logo.l1 span{display:inline!important}
+@media(max-width:860px){.logo.l1{font-size:24px!important}}
+/* 19/12 : galerie portrait + paysage */
+.gal{grid-auto-flow:row dense}
+.vc.land{grid-column:span 2}
+.vc.land .vf{aspect-ratio:16/9}
+.vc.more.land .plus{padding:22px 28px}
+@media(max-width:1000px){.vc.land{grid-column:span 3}}
+@media(max-width:720px){.vc.land{flex:0 0 88%}}
+
+@media(min-width:901px){.cases{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plans.two{margin-left:auto!important;margin-right:auto!important}
