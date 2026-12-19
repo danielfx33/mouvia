@@ -455,3 +455,54 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 /* 18/12 logo n°7 (wordmark) */
 .logo.wm{gap:0!important;font-weight:800!important;letter-spacing:-.045em;text-transform:none}.logo.wm .tri{display:inline-block!important;width:auto!important;height:.74em!important;margin-left:.06em;flex:none}.logo.wm i{display:none!important}
 .logo.wm{font-size:30px!important;line-height:1}@media(max-width:860px){.logo.wm{font-size:26px!important}}
+
+/* ===== démo business en ligne (18/12) ===== */
+.hero .under .ok{color:var(--ink);font-weight:600}
+.proof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:8px 0 56px}
+.proof>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column}
+.proof b{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.proof span{color:var(--soft);font-size:15px}
+.proof .note{grid-column:1/-1;margin-top:2px}
+.todo{background:#FFF4C2;color:#6B5300;padding:2px 8px;border-radius:6px}
+.ba{display:grid;grid-template-columns:minmax(0,1.25fr) 90px minmax(0,.75fr);align-items:center;gap:18px;margin-top:40px}
+.browser{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.08)}
+.bbar{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--field)}
+.bbar i{width:11px;height:11px;border-radius:6px;background:#D1D1D6}
+.bbar span{margin-left:12px;flex:1;background:var(--card);border-radius:8px;padding:5px 12px;font-size:13px;color:var(--mute)}
+.bsite{padding:26px 30px 30px;display:flex;flex-direction:column;gap:12px}
+.bnav{display:flex;justify-content:space-between;align-items:center}
+.bnav b{display:flex;align-items:center;gap:8px}
+.bnav em{font-style:normal;width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#3DDC97,#173A5E);color:#06281A;display:grid;place-items:center;font-weight:800}
+.bnav span{width:22px;height:10px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.bsite small{align-self:flex-start;background:#3DDC9722;color:#138A57;font-weight:700;padding:4px 10px;border-radius:12px}
+.bsite h3{font-size:30px;line-height:1.05;letter-spacing:-.03em}
+.bsite p{color:var(--soft)}
+.bsite a{align-self:flex-start;background:#3DDC97;color:#06281A;font-weight:700;padding:12px 20px;border-radius:24px}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}.bgrid i{height:70px;border-radius:12px;background:var(--field)}.bgrid .on{background:#3DDC97}
+.arrow{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--acc);font-weight:700;font-size:14px}
+.arrow svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.phone.sm{max-width:300px;margin:0 auto}
+.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
+.case{display:flex;flex-direction:column;gap:12px}.case .pill{align-self:flex-start}
+.case .hk{font-weight:700;font-size:15px;margin-top:auto}
+.quote.ph0{border:2px dashed var(--line);background:transparent;min-height:150px;display:flex;align-items:center}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.hookf{display:flex;flex-direction:column;gap:12px;margin-top:26px;max-width:520px}
+.hookf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.hookf input{height:54px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+.hooklist{margin:0;padding:22px 22px 22px 44px;background:var(--dark);color:#F5F5F7;border-radius:24px;display:flex;flex-direction:column;gap:14px;font-weight:600;font-size:17px;min-height:260px}
+.hooklist .soft{color:#A1A1A6;list-style:none;margin-left:-22px}.hooklist .more{list-style:none;margin-left:-22px;margin-top:6px}
+.per{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-top:26px}
+.per button{border:0;background:transparent;padding:10px 16px;border-radius:10px;font-weight:600;color:var(--soft)}
+.per button.on{background:var(--dark);color:#fff}.per em{font-style:normal;font-size:12px;background:var(--acc2);color:var(--accink);padding:2px 7px;border-radius:8px;margin-left:4px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px;align-items:stretch}
+.plan{display:flex;flex-direction:column;gap:14px;position:relative}
+.plan h3{font-size:20px}.plan .amount{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1}.plan .amount small{font-size:16px;font-weight:500;color:var(--mute)}
+.plan .btn{margin-top:auto}
+.plan.best{border:2px solid var(--acc);box-shadow:0 30px 70px rgba(94,92,230,.18)}
+.badge{position:absolute;top:-14px;left:26px;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+.offer.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.tool{grid-template-columns:minmax(0,1fr)}.plans{grid-template-columns:minmax(0,1fr)}.plan.best{order:-1}.ba{grid-template-columns:minmax(0,1fr)}.arrow{flex-direction:row}.arrow svg{transform:rotate(90deg);width:40px;height:40px}}
+@media(max-width:700px){.proof{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:36px}.proof b{font-size:26px}.proof>div{padding:14px}.cases{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:24px -16px 0;padding:0 16px 6px;gap:10px}.case{flex:0 0 78%;scroll-snap-align:center}.bsite h3{font-size:24px}.plan .amount{font-size:44px}}
+@media(max-width:700px){.proof{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 28px;gap:8px}.proof::-webkit-scrollbar{display:none}.proof>div{flex:0 0 auto;padding:10px 14px;border-radius:14px}.proof b{font-size:20px}.proof span{font-size:13px}.proof .note{display:none}}
+@media(max-width:700px){#v-accueil main.wrap{display:flex;flex-direction:column}#v-accueil main.wrap>*{order:5}#v-accueil main.wrap>.hero{order:0}#v-accueil main.wrap>.proof{order:1}#v-accueil main.wrap>#film{order:2}#v-accueil main.wrap>#avantapres{order:3}}
