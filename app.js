@@ -225,7 +225,7 @@ function route() {
   main.stop();
   if (view === 'accueil') { const el = h !== 'accueil' && document.getElementById(h); if (el) el.scrollIntoView(); else scrollTo(0, 0); }
   else scrollTo(0, 0);
-  if (view === 'espace') openPane(pane);
+  if (view === 'espace') { openPane(pane); verifierAcces(); }
   if (view === 'bienvenue') bienvenue();
   if (view !== 'accueil') { const vid = $('#motion'); if (vid && !vid.paused) vid.pause(); }
 }
@@ -242,6 +242,22 @@ $('#forgot').addEventListener('click', async () => { const m = $('#lgMail').valu
 const CFG = window.MOUVIA_CONFIG || {};
 let sb = null;
 const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl || !CFG.ouvert) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
+/* accès revérifié auprès du serveur à chaque ouverture de l'espace et avant chaque vidéo : un abonnement résilié ne garde plus l'accès.
+   Si le serveur ne répond pas, le client déjà vérifié depuis moins de 72 h continue de travailler. */
+let accesLe = 0, accesEnCours = null;
+const fermerEspace = (page, champ, msg) => { main.stop(); db.session = null; save(); location.hash = page; setTimeout(() => showErr($(champ), msg), 60); return false; };
+function verifierAcces() {
+  const email = db.session; if (!email) return Promise.resolve(false); if (Date.now() - accesLe < 6e5) return Promise.resolve(true);
+  return accesEnCours || (accesEnCours = (async () => {
+    const d = db.data[email], panne = () => Date.now() - (d.vuLe || 0) < 2592e5 || fermerEspace('connexion', '#loginErr', 'Impossible de vérifier ton accès. Vérifie ta connexion internet, puis reconnecte-toi.');
+    const c = await loadSb(); if (!c) return panne(); const ses = (await c.auth.getSession()).data.session;
+    if (!ses || (ses.user.email || '').toLowerCase() !== email) return navigator.onLine === false ? panne() : fermerEspace('connexion', '#loginErr', 'Reconnecte-toi pour ouvrir ton espace.');
+    let a = null; try { a = await (await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-acces', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + ses.access_token } })).json(); } catch (e) {}
+    if (db.session !== email) return false; if (!a || a.erreur === 'serveur') return panne();
+    if (a.acces) { accesLe = d.vuLe = Date.now(); save(); return true; }
+    return a.erreur ? fermerEspace('connexion', '#loginErr', 'Ta session a expiré. Reconnecte-toi.') : fermerEspace('offre', '#payErr', 'Ton abonnement Mouvia n’est plus actif. Tes vidéos sont gardées sur cet appareil : réabonne-toi avec ton e-mail et ton mot de passe habituels pour les retrouver.');
+  })().finally(() => { accesEnCours = null; }));
+}
 /* accès : comptes TrendSaaS (trendsaasN@gmail.com) ou abonnement Mouvia actif */
 const TS_RE = /^trendsaas\d+@gmail\.com$/;
 async function entrer(c, u) {
@@ -252,8 +268,8 @@ async function entrer(c, u) {
     if (!acc.acces) { let nx = ''; try { nx = localStorage.getItem('mouvia.next') || ''; localStorage.removeItem('mouvia.next'); } catch (e) {} if (nx === 'paiement') { toCheckout(email); return ''; } await c.auth.signOut(); return 'Pas encore d’abonnement Mouvia avec ce compte. Client TrendSaaS : utilise l’e-mail et le mot de passe reçus.'; }
     origin = 'mouvia';
   }
-  db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
-  ensureData(email, newBrand(site), origin); login(email);
+  accesLe = Date.now(); db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
+  ensureData(email, newBrand(site), origin); db.data[email].vuLe = Date.now(); login(email);
   if (origin === 'trendsaas') lien({ action: 'lire' }).then(r => { if (r && r.fiche && db.data[email]) { appliquerIdee(db.data[email], r.fiche); if (location.hash === '#espace-creer') renderCreer(); } });
   return '';
 }
@@ -387,8 +403,9 @@ $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(
 $('#listen').addEventListener('click', () => { try { const s = speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(currentHook()); u.lang = 'fr-FR'; const fr = s.getVoices().filter(v => v.lang.startsWith('fr')); const i = VOICES.findIndex(v => v[0] === cur.voice); if (fr.length) u.voice = fr[i % fr.length]; u.rate = cur.voice === 'Hugo' ? 1.12 : 1; s.speak(u); toast('Extrait lu par la voix de ton navigateur. Sur le site en ligne : voix ElevenLabs.'); } catch (e) { toast('La lecture de voix n’est pas disponible ici.'); } });
 ['#styles', '#voices', '#durs', '#hooks'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
 const STEPS = ['Ton site mis en scène', 'Accroche et script écrits', 'Sous-titres animés', 'Vidéo montée'];
-function generate(fromScript) {
+async function generate(fromScript) {
   const d = me(); if (QUOTA - usedNow(d) <= 0) return toast('Plus de crédit ce mois.');
+  $('#gen').disabled = true; const acces = await verifierAcces(); $('#gen').disabled = false; if (!acces) return;
   const v = draft(); if (fromScript) v.script = fromScript.slice(0, 600);
   v.id = Date.now().toString(36); v.date = today(); v.caption = makeCaption(v.brand, v.hook);
   $('#gen').disabled = true; $('#done').hidden = true; main.stop();
