@@ -209,7 +209,7 @@ footer.foot a:first-child{margin-left:0}
 .banner{background:var(--acc2);color:var(--accink);border-radius:16px;padding:14px 18px;font-weight:600;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 @media(prefers-reduced-motion:reduce){.col{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
 
-/* ===== téléphone (13/12, retours de Daniel) ===== */
+
 .show-s,.tsnote,.mq,.side-nav .s,.mcta{display:none}
 .top nav a,.btn{white-space:nowrap}
 .apphead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -424,7 +424,7 @@ footer.foot .guides{margin-bottom:18px}footer.foot .guides .wrap{justify-content
 }
 
 .opt-l{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
-/* 17/12 18h : retour au style noir d'avant dans l'espace client (demande de Daniel), mises en page réparées gardées */
+
 .app{background:var(--bg)}
 .side-nav nav a.newvid,.newvid{background:#1D1D1F;box-shadow:none}
 .side-nav nav button.on{background:var(--line);color:var(--ink);font-weight:600}
