@@ -8,8 +8,8 @@
    - Clarity ne tourne PAS sur /connexion/ et /espace/, ni sur la page de retour de paiement (?sid=). */
 (() => {
   'use strict';
-  const GA4 = '';      // « G-XXXXXXXXXX » : Google Analytics > Admin > Flux de données > le flux web
-  const CLARITY = '';  // identifiant du projet Clarity : Clarity > Paramètres > Aperçu > ID du projet
+  const GA4 = 'G-945HW4H5F6';      // « G-XXXXXXXXXX » : Google Analytics > Admin > Flux de données > le flux web
+  const CLARITY = 'zy6773fiah';  // identifiant du projet Clarity : Clarity > Paramètres > Aperçu > ID du projet
   const LEGAL = '/legal.html#cookies';
   const PRIX = 30;     // € par mois, pour l'événement « achat »
 
