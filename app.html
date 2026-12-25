@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><script>(()=>{const retour=/^#(access_token|error)/.test(location.hash)||/[?&](code|error)=/.test(location.search);const v=()=>{const h=location.hash;if(retour&&h.length<2)return;/* Google : Supabase vide l’adresse après avoir lu la session, on reste ici */if(!/^#(connexion|offre|paiement|bienvenue|espace|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v)})()</script>
+<meta charset="utf-8"><script>(()=>{const retour=/^#(access_token|error)/.test(location.hash)||/[?&](code|error)=/.test(location.search);const v=()=>{const h=location.hash;if(retour&&h.length<2)return;/* Google : Supabase vide l’adresse après avoir lu la session, on reste ici */if(!/^#(connexion|offre|paiement|bienvenue|espace|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v);window.MV_FILE=[];addEventListener('error',e=>{if((e.filename||'').startsWith(location.origin))MV_FILE.push(['probleme','erreur_page',e.message])})})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
 <meta name="description" content="Colle le lien de ton site : Mouvia crée tes vidéos marketing animées (motion design, voix off française, sous-titres) pour TikTok, Reels et Shorts, et te donne ton plan d’acquisition jour par jour.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css?v=2512">
 </head>
 <body>
 
@@ -231,6 +231,8 @@
 </aside>
 <div class="main">
 
+<section class="pane" id="p-admin" aria-label="Admin"></section>
+
 <section class="pane" id="p-creer">
 <div class="phead"><div><h1>Créer une vidéo</h1><p class="soft">Choisis un style et une accroche, puis clique sur « Générer ». Ta vidéo s’affiche dans l’aperçu et se télécharge en MP4.</p></div></div>
 <div class="card tslink" id="tsLink" hidden>
@@ -362,6 +364,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="app.js?v=2512a"></script>
+<script src="app.js?v=2512b"></script>
 <script src="/mesure.js" defer></script></body>
 </html>

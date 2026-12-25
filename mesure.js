@@ -5,6 +5,7 @@
    - Tant que GA4 et CLARITY sont vides, ce fichier ne fait rien et n'affiche rien.
    - Il ne fait qu'écouter : il ne touche ni à la connexion, ni aux mots de passe, ni au paiement.
    - Aucune saisie n'est jamais envoyée (ni le lien du site collé, ni e-mail, ni mot de passe).
+   - Exception voulue : tout en bas, le compteur anonyme de Mouvia (sans cookie, rien n'est gardé sur l'appareil) compte les visites et les problèmes pour l'espace admin.
    - Clarity ne tourne PAS sur /connexion/ et /espace/, ni sur la page de retour de paiement (?sid=). */
 (() => {
   'use strict';
@@ -200,4 +201,32 @@
   window.mouviaMesure = { suivre, cookies: bandeau };   // suivre('paiement_demarre') : à appeler juste avant une redirection vers Stripe faite en JavaScript
 
   pret(() => { if (lire() === null) bandeau(); else if (accord) demarrer(); });
+})();
+
+/* Compteur anonyme de Mouvia (25/12/2026), pour l'espace admin de Daniel.
+   - Aucun cookie, rien d'écrit ni de lu sur l'appareil (sauf le refus « ?mesure=off » s'il existe), aucun service extérieur.
+   - Envoie : la page, téléphone ou ordinateur, le site d'où vient la personne, et les messages d'erreur du site. Jamais ce qui est tapé.
+   - Le serveur (fonction mouvia-suivi) ne garde ni l'adresse IP ni le navigateur : voir legal.html#cookies. */
+(() => {
+  'use strict';
+  if (!/^(www\.)?mouviaa\.com$/.test(location.hostname) || navigator.webdriver) return;
+  const q = new URLSearchParams(location.search); if (q.get('mesure') === 'off') return;
+  const exclu = () => { try { return !!localStorage.getItem('mouvia.mesure.exclu'); } catch (e) { return false; } };
+  const ADRESSE = 'https://kfmfbsvvjjlrulgxxmkv.supabase.co/functions/v1/mouvia-suivi';
+  const app = location.pathname === '/app.html', file = window.MV_FILE = window.MV_FILE || [], vus = new Set();
+  const page = () => app ? (/^#(connexion|offre|bienvenue|espace)/.exec(location.hash) || [])[1] : location.pathname.replace(/index\.html$/, '');
+  let source = q.get('utm_source') || ''; try { const h = document.referrer && new URL(document.referrer).hostname; if (!source && h && !/(^|\.)mouviaa\.com$/.test(h)) source = h.replace(/^www\./, ''); } catch (e) {}
+  let minuteur;
+  const envoyer = () => {
+    clearTimeout(minuteur); if (!file.length || exclu()) { file.length = 0; return; }
+    const e = file.splice(0, 20).filter(x => { const c = x.join('|'); if (x[0] !== 'page' && vus.has(c)) return false; vus.add(c); return true; }); if (!e.length) return;
+    try { fetch(ADRESSE, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ e, a: matchMedia('(max-width:860px),(pointer:coarse)').matches ? 'tel' : 'ordi', s: source }) }).catch(() => {}); } catch (er) {}
+  };
+  const noter = (...x) => { file.push(x); clearTimeout(minuteur); minuteur = setTimeout(envoyer, 400); };
+  let derniere = ''; const voir = () => { const p = page(); if (p && p !== derniere) { derniere = p; noter('page', p); } };
+  addEventListener('mv-suivi', () => { clearTimeout(minuteur); minuteur = setTimeout(envoyer, 400); });
+  addEventListener('hashchange', voir); addEventListener('pagehide', envoyer);
+  if (!app) addEventListener('error', e => { if ((e.filename || '').startsWith(location.origin)) noter('probleme', 'erreur_page', e.message); });
+  if (/^Page introuvable/.test(document.title)) noter('probleme', 'page_introuvable', location.pathname); else voir();
+  if (file.length) envoyer();
 })();
