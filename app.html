@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><script>(()=>{const v=()=>{const h=location.hash;if(!/^#(connexion|offre|paiement|bienvenue|espace|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v)})()</script>
+<meta charset="utf-8"><script>(()=>{const retour=/^#(access_token|error)/.test(location.hash)||/[?&](code|error)=/.test(location.search);const v=()=>{const h=location.hash;if(retour&&h.length<2)return;/* Google : Supabase vide l’adresse après avoir lu la session, on reste ici */if(!/^#(connexion|offre|paiement|bienvenue|espace|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="robots" content="noindex">
@@ -147,6 +147,11 @@
 </main>
 <div class="mcta" id="mcta"><span><b>30 € / mois</b><br>sans engagement</span><a class="btn cta" href="#offre">Créer mes vidéos</a></div>
 <footer class="foot"><nav class="guides" aria-label="Guides"><div class="wrap"><a href="/video-marketing-site-web/">Vidéo marketing pour site web</a><a href="/motion-design-site-web/">Motion design pour site</a><a href="/video-tiktok-pour-site/">Vidéo TikTok pour son site</a><a href="/promouvoir-son-site/">Promouvoir son site</a><a href="/mouvia-ou-agence-video/">Mouvia ou agence vidéo</a><a href="/a-propos/">À propos</a></div></nav><div class="wrap"><span>Mouvia · mouviaa.com · un outil de l'équipe TrendSaaS</span><span><a href="legal.html#mentions">Mentions légales</a><a href="legal.html#cgv">CGV</a><a href="legal.html#confidentialite">Confidentialité</a><a href="legal.html#cookies" data-cookies>Gérer mes cookies</a><a href="mailto:contact@mouviaa.com">contact@mouviaa.com</a></span></div></footer>
+</div>
+
+<!-- ============ RETOUR DE GOOGLE ============ -->
+<div class="view" id="v-retour">
+<div class="auth solo"><div class="form"><div class="box" role="status"><h1>Connexion en cours…</h1><p class="soft" style="margin-top:8px">On ouvre ton espace, ça prend quelques secondes.</p></div></div></div>
 </div>
 
 <!-- ============ CONNEXION ============ -->
@@ -357,6 +362,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="app.js?v=2312a"></script>
+<script src="app.js?v=2512a"></script>
 <script src="/mesure.js" defer></script></body>
 </html>

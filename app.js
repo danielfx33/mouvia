@@ -205,6 +205,7 @@ async function exportVideo(v) {
 $('#cvPlay').addEventListener('click', () => main.toggle());
 
 /* ---------- session et routage ---------- */
+const CFG = window.MOUVIA_CONFIG || {};
 const me = () => db.session && db.data[db.session];
 const ensureData = (email, brand, origin) => { if (!db.data[email]) db.data[email] = { brand, origin, videos: [], done: {}, kpi: {}, used: {}, carSeed: 0 }; };
 const usedNow = d => d.used[monthKey()] || 0;
@@ -215,11 +216,14 @@ const login = email => { db.session = email; save(); location.hash = 'espace-cre
 
 const SHORT = { creer: 'Créer', plan: 'Plan', videos: 'Vidéos', carrousels: 'Posts', marque: 'Marque', compte: 'Compte' };
 const PANES = [['creer', 'Créer une vidéo', IC.video], ['plan', 'Mon plan', IC.cal], ['videos', 'Mes vidéos', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'], ['carrousels', 'Mes carrousels', IC.grid], ['marque', 'Ma marque', '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1.3"/><circle cx="14.5" cy="9" r="1.3"/><circle cx="15.5" cy="14" r="1.3"/>'], ['compte', 'Mon compte', '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/>']];
+/* retour de Google : la session arrive dans l'adresse, puis Supabase vide l'adresse. Pendant ce temps on montre « Connexion en cours », jamais l'accueil. */
+let retourGoogle = !!(CFG.ouvert && CFG.supabaseUrl) && /access_token=|code=|error=/.test(location.hash + location.search);
 function route() {
   const h = (location.hash || '#accueil').slice(1);
   if (h === 'paiement') { loadSb().then(async c => { const u = c && (await c.auth.getUser()).data.user; toCheckout(u ? u.email : ''); }); location.hash = 'offre'; return; }
   let view = 'accueil', pane = null;
-  if (h === 'connexion' || h === 'offre' || h === 'bienvenue') view = h;
+  if (retourGoogle && (h === 'accueil' || /^(access_token|error)/.test(h))) view = 'retour';
+  else if (h === 'connexion' || h === 'offre' || h === 'bienvenue') view = h;
   else if (h.startsWith('espace')) { if (!me()) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!PANES.some(p => p[0] === pane)) pane = 'creer'; }
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
   main.stop();
@@ -239,7 +243,6 @@ $('#loginForm').addEventListener('submit', e => { e.preventDefault();
   loadSb().then(async c => { if (!c) return soon($('#loginErr')); const { error } = await c.auth.signInWithPassword({ email: m, password: p }); if (error) return showErr($('#loginErr'), 'E-mail ou mot de passe incorrect.'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#loginErr'), r); }); });
 
 $('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(); if (!m) return showErr($('#loginErr'), 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); const c = await loadSb(); if (!c) return soon($('#loginErr')); await c.auth.resetPasswordForEmail(m, { redirectTo: location.origin + '/#connexion' }); toast('Un lien pour choisir un nouveau mot de passe vient de partir par e-mail.'); });
-const CFG = window.MOUVIA_CONFIG || {};
 let sb = null;
 const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl || !CFG.ouvert) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => ok(null); document.head.appendChild(sc); });
 /* accès revérifié auprès du serveur à chaque ouverture de l'espace et avant chaque vidéo : un abonnement résilié ne garde plus l'accès.
@@ -521,7 +524,18 @@ $('#onbForm').addEventListener('submit', e => { e.preventDefault();
   setTimeout(() => { const d = me(); d.onbSkip = true; const nb = url && url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);
 });
 
+/* déjà connecté sur cet appareil : « Se connecter » et « Commencer » ouvrent directement l'espace (l'accès est revérifié par le serveur) */
+if (me() && /^#(connexion|offre)$/.test(location.hash)) history.replaceState(null, '', '#espace-creer');
 route();
-/* retour de Google : la session arrive dans l'adresse */
-if (CFG.ouvert && CFG.supabaseUrl && (/access_token=|code=/.test(location.hash + location.search))) loadSb().then(async c => { if (!c) return; for (let i = 0; i < 20; i++) { const u = (await c.auth.getUser()).data.user; if (u) { const r = await entrer(c, u); if (r) { location.hash = 'connexion'; showErr($('#loginErr'), r); } return; } await new Promise(z => setTimeout(z, 300)); } });
+if (retourGoogle) (async () => {
+  const fin = m => { retourGoogle = false; history.replaceState(null, '', location.pathname); if (m) { location.hash = 'connexion'; showErr($('#loginErr'), m); } };
+  if (/error=/.test(location.hash + location.search)) return fin('Connexion avec Google annulée ou refusée. Réessaie.');
+  const c = await loadSb(); if (!c) return fin('Connexion impossible. Vérifie ta connexion internet, puis réessaie.');
+  for (let i = 0; i < 20; i++) {
+    const u = (await c.auth.getUser()).data.user;
+    if (u) { const r = await entrer(c, u); retourGoogle = false; if (r) { location.hash = 'connexion'; showErr($('#loginErr'), r); } return; }
+    await new Promise(z => setTimeout(z, 300));
+  }
+  fin('La connexion avec Google n’a pas abouti. Réessaie.');
+})();
 }
