@@ -72,7 +72,10 @@ const MIDS = {
   qr: b => `Est-ce que c’est compliqué ? Non. ${b.name}, c’est ${b.what}.`,
   new: b => `Nouveau sur ${b.name} : ${b.what}.`
 };
-const makeScript = (b, hook, st, dur) => { let s = `${hook} ${MIDS[st](b)}`; if (dur >= 25) s += ` Fait pour les ${b.who}.`; if (dur >= 40) s += ` Plus besoin de ${b.pb}.`; s += ' Le lien est en bio.'; if (b.ban) b.ban.split(',').map(w => w.trim()).filter(Boolean).forEach(w => { s = s.replace(new RegExp(w, 'gi'), '…'); }); return s.slice(0, 600); };
+/* « Vouvoiement » dans Ma marque : les phrases écrites par Mouvia passent au vous (jamais celles du client) */
+const VOUS = [['Toi aussi, tu en as marre', 'Vous aussi, vous en avez marre'], ['Je te parie que tu vas', 'Je vous parie que vous allez'], ['Et si tu arrêtais', 'Et si vous arrêtiez'], ['Si tu es ', 'Si vous êtes '], ['Arrête de ', 'Arrêtez de '], ['Fais plutôt', 'Faites plutôt'], ['Regarde', 'Regardez'], ['regarde', 'regardez'], ['Tu ouvres', 'Vous ouvrez'], ['tu remplis', 'vous remplissez'], ['Tu remplis', 'Vous remplissez'], ['Tu te poses', 'Vous vous posez'], ['Essaie', 'Essayez']];
+const parler = (b, t) => b.tone === 'vous' ? VOUS.reduce((s, [a, z]) => s.replace(new RegExp(a + '(?![a-zà-ÿ])', 'g'), z), t) : t;
+const makeScript = (b, hook, st, dur) => { let s = `${hook} ${parler(b, MIDS[st](b))}`; if (dur >= 25) s += ` Fait pour les ${b.who}.`; if (dur >= 40) s += ` Plus besoin de ${b.pb}.`; s += ' Le lien est en bio.'; if (b.ban) b.ban.split(',').map(w => w.trim()).filter(Boolean).forEach(w => { s = s.replace(new RegExp(w, 'gi'), '…'); }); return s.slice(0, 600); };
 const tags = b => ['#' + (b.who.split(' ')[0] || 'business').normalize('NFD').replace(/[^\w]/g, ''), '#' + b.name.replace(/\s/g, '').toLowerCase(), '#astuce', '#entrepreneur'].join(' ');
 const makeCaption = (b, hook) => `${hook} ${cap(b.what)}. Lien en bio. ${tags(b)}`;
 
@@ -81,7 +84,7 @@ const ACTIONS = ['mets le lien de ton site en bio.', 'réponds à tous tes comme
 const HOURS = ['18 h', '19 h', '12 h 30', '18 h', '20 h', '11 h', '19 h'];
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const WEEK_STYLE = [['pb', 'aa', 'pb', 'qr', 'pb', 'r3', 'aa'], ['demo', 'demo', 'aa', 'new', 'demo', 'r3', 'demo'], ['qr', 'qr', 'r3', 'qr', 'aa', 'qr', 'pb'], ['demo', 'new', 'r3', 'aa', 'pb', 'demo', 'qr']];
-const planHook = (b, w, d) => { const set = HOOKS[(w + d) % 3]; return set[(d + w * 2) % 6][1](b); };
+const planHook = (b, w, d) => { const set = HOOKS[(w + d) % 3]; return parler(b, set[(d + w * 2) % 6][1](b)); };
 
 /* ---------- rendu canvas des vidéos ---------- */
 const W = 540, H = 960;
@@ -366,7 +369,7 @@ async function renderAdmin() {
 }
 function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement Mouvia · 30 €/mois'; }
 
-function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: f(b) })); }
+function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)) })); }
 function currentHook() { return cur.own || hookList()[cur.hook].text; }
 function draft() { const b = B(); const hook = currentHook(); return { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; }
 async function lien(body) {
@@ -455,7 +458,7 @@ function renderPlan() {
   $('#days').innerHTML = DAYS.map((day, j) => { const k = w + '-' + j, on = !!d.done[k], st = STYLES.find(s => s[0] === WEEK_STYLE[w][j]); return `<div class="day"><button class="tick ${on ? 'on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Marquer comme pas fait' : 'Marquer comme fait'} : ${day}">${on ? '✓' : ''}</button><div class="bd"><div><b>${day}</b> <span class="note">${st[1]} · à tester vers ${HOURS[j]}</span></div><b style="font-size:16px">« ${esc(planHook(b, w, j))} »</b><span class="small soft">Action du jour : ${ACTIONS[j]}</span></div><button class="btn ghost" data-w="${w}" data-j="${j}">Créer</button></div>`; }).join('');
   $$('#days .tick').forEach(x => x.addEventListener('click', () => { d.done[x.dataset.k] = !d.done[x.dataset.k]; save(); renderPlan(); }));
   $$('#days .btn').forEach(x => x.addEventListener('click', () => { const ww = +x.dataset.w, j = +x.dataset.j; cur.own = planHook(b, ww, j); cur.style = WEEK_STYLE[ww][j]; cur.last = null; location.hash = 'espace-creer'; }));
-  $('#bio').textContent = `${cap(b.what)}. Pour les ${b.who}. Essaie, le lien est juste ici.`;
+  $('#bio').textContent = `${cap(b.what)}. Pour les ${b.who}. ${parler(b, 'Essaie')}, le lien est juste ici.`;
   const kp = d.kpi[w] || {};
   $('#kpis').innerHTML = [['vues', 'Vues'], ['clics', 'Clics sur ton lien'], ['inscrits', 'Inscrits']].map(([id, l]) => `<div class="kpi"><label for="k-${id}">${l}</label><input class="in" id="k-${id}" data-id="${id}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(kp[id] ?? '')}"></div>`).join('');
   $$('#kpis input').forEach(x => x.addEventListener('change', () => { d.kpi[w] = { ...(d.kpi[w] || {}), [x.dataset.id]: x.value }; save(); toast('Chiffres enregistrés.'); }));
@@ -476,7 +479,7 @@ function renderVideos() {
 function renderCarr() {
   const b = B(), dk = isDark(b.c1) ? '#fff' : '#1D1D1F', ak = isDark(b.c2) ? '#fff' : '#1D1D1F';
   const raw = [];
-  const s = (t, bg, fg) => { raw.push([t, bg, fg]); return `<div style="background:${bg};color:${fg}">${esc(t)}</div>`; };
+  const s = (t, bg, fg) => { t = parler(b, t); raw.push([t, bg, fg]); return `<div style="background:${bg};color:${fg}">${esc(t)}</div>`; };
   const L = '#F2F2F5', LK = '#1D1D1F';
   const C = [
     [`3 erreurs des ${b.who}`, [s(`3 erreurs des ${b.who}`, b.c1, dk), s('1. Tout faire à la main', L, LK), s(`2. ${cap(b.pb)}`, L, LK), s(`La solution : ${b.name}`, b.c2, ak)]],

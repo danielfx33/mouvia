@@ -37,3 +37,5 @@
 .adm-m{overflow-wrap:anywhere}
 @media(max-width:1000px){.adm-2{grid-template-columns:minmax(0,1fr);gap:16px}}
 @media(max-width:860px){.side-nav nav.adm{grid-template-columns:repeat(7,minmax(0,1fr))}.side-nav nav.adm button{font-size:10px}.adm-3{grid-template-columns:minmax(0,1fr);gap:8px}.adm-n{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:14px 18px}.adm-n strong{grid-column:2;grid-row:1/3;font-size:32px}.adm-h .chips{width:100%}.adm-h .chip{flex:1}}
+/* téléphone : la barre du bas cachait le dernier bouton de chaque page, dont « Enregistrer » dans Ma marque (25/12) */
+@media(max-width:860px){.main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}}
