@@ -1,0 +1,9 @@
+/* nouveau logo et violet sur les écrans de connexion, d’inscription et d’espace (aucun fonctionnement touché) */
+.logo.wm.neuf{display:inline-flex;align-items:center;padding:4px 0}
+.logo.wm.neuf svg.mot{display:block!important;width:auto!important;height:30px!important;flex:none}
+.logo.wm.neuf .o{fill:#5E5CE6}
+.side-nav .logo.wm.neuf svg.mot,.apphead .logo.wm.neuf svg.mot{height:27px!important}
+.auth .side{background:#5E5CE6;background-image:radial-gradient(circle at 88% 42%,#6E6CF2 0 38%,transparent 38.2%),radial-gradient(circle at 66% 42%,#6664EC 0 40%,transparent 40.2%);color:#fff}
+.auth .side p{color:#fff!important;opacity:.86}
+.auth .form{background:#fff}
+.side-nav a.b44{display:none!important}

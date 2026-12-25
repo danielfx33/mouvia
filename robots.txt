@@ -1,20 +1,6 @@
-# Mouvia — tout est ouvert aux moteurs de recherche et aux IA
+# Mouvia : ouvert aux moteurs de recherche et aux IA
 User-agent: *
 Allow: /
-
-User-agent: GPTBot
-Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: Claude-SearchBot
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Google-Extended
-Allow: /
+Disallow: /espace/
 
 Sitemap: https://mouviaa.com/sitemap.xml

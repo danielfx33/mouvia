@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://mouviaa.com/</loc><lastmod>2026-12-17</lastmod><priority>1.0</priority></url>
-  <url><loc>https://mouviaa.com/video-marketing-site-web/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
-  <url><loc>https://mouviaa.com/motion-design-site-web/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
-  <url><loc>https://mouviaa.com/video-tiktok-pour-site/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
-  <url><loc>https://mouviaa.com/promouvoir-site-base44/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
-  <url><loc>https://mouviaa.com/mouvia-ou-agence-video/</loc><lastmod>2026-12-17</lastmod><priority>0.8</priority></url>
-  <url><loc>https://mouviaa.com/a-propos/</loc><lastmod>2026-12-17</lastmod><priority>0.5</priority></url>
-  <url><loc>https://mouviaa.com/legal.html</loc><lastmod>2026-12-17</lastmod><priority>0.2</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<url><loc>https://mouviaa.com/</loc><lastmod>2026-12-24</lastmod><video:video><video:thumbnail_loc>https://mouviaa.com/video/coach.jpg</video:thumbnail_loc><video:title>Exemple Mouvia : Théo Coaching</video:title><video:description>Vidéo d’exemple pour une marque inventée, Coach sportif.</video:description><video:content_loc>https://mouviaa.com/video/coach.mp4</video:content_loc></video:video><video:video><video:thumbnail_loc>https://mouviaa.com/video/boulangerie.jpg</video:thumbnail_loc><video:title>Exemple Mouvia : Boulangerie Martin</video:title><video:description>Vidéo d’exemple pour une marque inventée, Boulangerie.</video:description><video:content_loc>https://mouviaa.com/video/boulangerie.mp4</video:content_loc></video:video><video:video><video:thumbnail_loc>https://mouviaa.com/video/barbier.jpg</video:thumbnail_loc><video:title>Exemple Mouvia : Maison Léon</video:title><video:description>Vidéo d’exemple pour une marque inventée, Barbier.</video:description><video:content_loc>https://mouviaa.com/video/barbier.mp4</video:content_loc></video:video><video:video><video:thumbnail_loc>https://mouviaa.com/video/mode.jpg</video:thumbnail_loc><video:title>Exemple Mouvia : Atelier Garonne</video:title><video:description>Vidéo d’exemple pour une marque inventée, Vêtements.</video:description><video:content_loc>https://mouviaa.com/video/mode.mp4</video:content_loc></video:video></url>
+<url><loc>https://mouviaa.com/video-marketing-site-web/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/motion-design-site-web/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-pour-site/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/promouvoir-son-site/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/mouvia-ou-agence-video/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/a-propos/</loc><lastmod>2026-12-24</lastmod><image:image><image:loc>https://mouviaa.com/img/logo-mouvia-complet.png</image:loc></image:image></url>
+<url><loc>https://mouviaa.com/video-tiktok-boulangerie/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-artisan-batiment/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-barbier/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-menage/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-plombier/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-coach-sportif/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/video-tiktok-boutique-vetements/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/prix-video-pour-site/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/mouvia-ou-capcut-canva/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/outil-video-a-partir-de-ton-site/</loc><lastmod>2026-12-24</lastmod></url>
+<url><loc>https://mouviaa.com/legal.html</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>

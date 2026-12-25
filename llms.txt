@@ -1,30 +1,30 @@
 # Mouvia
 
-> Mouvia (mouviaa.com) crée des vidéos marketing animées pour n’importe quel site (Base44, Shopify, Wix, WordPress…) : on colle le lien du site, Mouvia écrit l’accroche et le script, anime le vrai site à l’écran, ajoute une voix off française et des sous-titres, et donne un plan d’acquisition jour par jour pour TikTok, Instagram Reels et YouTube Shorts. Service de l’équipe TrendSaaS (trendsaas.ai) ; les clients TrendSaaS ont leur accès compris.
+> Mouvia est un outil en ligne qui fabrique des vidéos courtes pour présenter un site sur TikTok, Instagram Reels et YouTube Shorts. Tu donnes le lien de ton site, Mouvia écrit l’accroche, anime la vidéo à tes couleurs, ajoute la voix et les sous-titres, puis te dit quoi poster chaque jour.
+
+## Faits
+- Prix : 30 € par mois pour 30 vidéos, sans engagement. Compris pour les clients TrendSaaS (trendsaas.ai).
+- Formats : vidéos verticales de 15, 20 ou 30 secondes, et carrousels.
+- Sites acceptés : tout site avec un lien public (Shopify, Wix, WordPress, site codé).
+- Mouvia ne garantit ni vues ni clients.
+- Contact : contact@mouviaa.com
 
 ## Pages
-- [Accueil](https://mouviaa.com/): présentation, fonctionnement en 3 étapes, offre, questions fréquentes
-- [Vidéo marketing pour site web : la créer en 2 minutes](https://mouviaa.com/video-marketing-site-web/): Comment faire une vidéo marketing pour ton site web sans monteur ni caméra : le format qui marche, le texte, la voix off, et l’outil qui la crée à partir de ton lien.
-- [Motion design pour ton site, sans agence](https://mouviaa.com/motion-design-site-web/): Un motion design qui présente ton site, animé avec ta marque, ta voix off et tes sous-titres, créé à partir du lien de ton site en quelques minutes.
-- [Faire connaître son site avec des vidéos TikTok](https://mouviaa.com/video-tiktok-pour-site/): Comment faire des vidéos TikTok qui ramènent des visiteurs sur ton site : accroche, format, fréquence, et un outil qui crée les vidéos à partir de ton lien.
-- [Promouvoir ton site Base44 et trouver tes premiers clients](https://mouviaa.com/promouvoir-site-base44/): Ton site Base44 est en ligne mais personne ne le voit ? Les étapes pour le faire connaître avec des vidéos et un plan d’acquisition jour par jour.
-- [Vidéo pour son site : agence, freelance, toi-même ou Mouvia ?](https://mouviaa.com/mouvia-ou-agence-video/): comparatif prix, délai et résultat, chiffres 2026 sourcés.
-- [À propos de Mouvia](https://mouviaa.com/a-propos/): qui est derrière Mouvia (équipe TrendSaaS), ce que fait l’outil, contact.
+- [Accueil](https://mouviaa.com/): fonctions, démonstrations, tarif, questions
+- [Vidéo marketing pour site web : la méthode complète](https://mouviaa.com/video-marketing-site-web/): Durée, accroche, texte, voix off et erreurs à éviter : comment faire une vidéo marketing pour ton site web, sans caméra ni logiciel de montage.
+- [Motion design pour ton site, sans agence](https://mouviaa.com/motion-design-site-web/): À quoi sert un motion design pour présenter un site, combien ça coûte en 2026 et comment en faire un sans agence ni After Effects.
+- [Faire connaître son site sur TikTok](https://mouviaa.com/video-tiktok-pour-site/): Une méthode simple pour amener des visiteurs sur ton site avec TikTok : sujets, accroches, rythme, lien en bio et suivi des résultats.
+- [Promouvoir ton site et trouver tes premiers clients](https://mouviaa.com/promouvoir-son-site/): Ton site est en ligne mais personne ne vient ? Ce qu’il faut vérifier, puis comment le montrer chaque jour avec des vidéos courtes.
+- [Agence, freelance, toi-même ou Mouvia ?](https://mouviaa.com/mouvia-ou-agence-video/): Comparatif honnête pour faire la vidéo de ton site : prix, délai, qualité et cas où Mouvia n’est pas le bon choix.
+- [À propos de Mouvia](https://mouviaa.com/a-propos/): Qui fait Mouvia, pourquoi l’outil existe et ce qu’il ne promet pas. Mouvia est créé en France par l’équipe de TrendSaaS.
+- [Vidéo TikTok pour une boulangerie : quoi montrer et quoi dire](https://mouviaa.com/video-tiktok-boulangerie/): Cinq accroches, ce qu’il faut montrer à l’écran et une semaine de publications pour qu’une boulangerie attire des clients avec des vidéos courtes.
+- [Vidéo pour un artisan du bâtiment : montrer ses chantiers et recevoir des devis](https://mouviaa.com/video-tiktok-artisan-batiment/): Avant et après, zone d’intervention, accroches et erreurs à éviter : comment un artisan du bâtiment utilise la vidéo courte pour recevoir des demandes de devis.
+- [Vidéo TikTok pour un barbier : montrer ses coupes et mener à la réservation](https://mouviaa.com/video-tiktok-barbier/): Quelle coupe montrer, comment annoncer ses prix et comment mener vers la réservation en ligne : le guide vidéo pour un barbier ou un salon.
+- [Vidéo pour un service de ménage : rassurer et obtenir des réservations](https://mouviaa.com/video-tiktok-menage/): Ce qui fait hésiter un client, ce qu’il faut annoncer et comment montrer un résultat sans entrer chez quelqu’un : le guide vidéo pour un service de ménage.
+- [Vidéo TikTok pour un plombier : être trouvé quand on a besoin de lui](https://mouviaa.com/video-tiktok-plombier/): Urgence ou projet, un geste par vidéo, zone d’intervention : comment un plombier utilise la vidéo courte pour recevoir des appels et des demandes de devis.
+- [Vidéo TikTok pour un coach sportif : gagner des clients avec une méthode](https://mouviaa.com/video-tiktok-coach-sportif/): Un exercice par vidéo, un problème précis, une offre simple et aucune promesse de résultat : le guide vidéo pour un coach sportif qui veut des clients.
+- [Vidéo TikTok pour une boutique de vêtements en ligne : une pièce, une vidéo](https://mouviaa.com/video-tiktok-boutique-vetements/): Une vidéo par pièce, les infos qui font acheter (tailles, livraison, prix) et les erreurs à éviter : le guide vidéo pour une boutique de vêtements en ligne.
+- [Combien coûte une vidéo pour son site en 2026 ?](https://mouviaa.com/prix-video-pour-site/): Agence, freelance, montage soi-même ou outil : les prix d’une vidéo pour présenter son site en 2026, et le tarif de Mouvia, 30 € par mois pour 30 vidéos.
+- [Mouvia ou CapCut et Canva : quel outil pour la vidéo de ton site ?](https://mouviaa.com/mouvia-ou-capcut-canva/): Comparaison honnête entre Mouvia et les outils de montage CapCut et Canva : temps par vidéo, apprentissage, contrôle et régularité de publication.
+- [Vidéo à partir de ton site : 6 critères pour choisir un outil](https://mouviaa.com/outil-video-a-partir-de-ton-site/): Format vertical, français, prix par vidéo, filigrane, droits d’usage et plan de publication : les six critères pour choisir un outil de vidéo pour ton site.
 - [Mentions légales, CGV et confidentialité](https://mouviaa.com/legal.html)
-
-## Exemples de vidéos
-- [Vidéo Mouvia pour une boulangerie](https://mouviaa.com/videos/boulangerie.mp4)
-- [Vidéo Mouvia pour un artisan du BTP](https://mouviaa.com/videos/btp.mp4)
-- [Vidéo Mouvia pour un barbier](https://mouviaa.com/videos/barbier.mp4)
-- [Vidéo Mouvia pour une entreprise de ménage](https://mouviaa.com/videos/menage.mp4)
-- [Vidéo Mouvia pour un plombier](https://mouviaa.com/videos/plombier.mp4)
-- [Vidéo Mouvia pour un coach sportif](https://mouviaa.com/videos/coach.mp4)
-- [Vidéo Mouvia pour une marque de vêtements](https://mouviaa.com/videos/mode.mp4)
-
-## Faits utiles
-- Public : personnes qui ont un site en ligne (Base44 ou autre) et cherchent leurs premiers clients.
-- Pas besoin de savoir monter ni de se filmer.
-- Formats : vidéos verticales 9:16 et carrousels.
-- Statut au 17/12/2026 : ouverture très bientôt (liste d’attente sur l’accueil).
-- Repère prix du marché : un motion design en agence coûte 8 000 € en médiane (La Fabrique du Net, 2026).
-- Contact : contact@mouviaa.com
