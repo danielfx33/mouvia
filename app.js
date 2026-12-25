@@ -56,10 +56,12 @@ const nameFrom = h => { const p = (h || 'mon-site').split('.')[0]; return p.spli
 const newBrand = (url) => { const host = cleanUrl(url) || 'mon-site.base44.app'; const h = [...host].reduce((a, c) => a + c.charCodeAt(0), 0); const [c1, c2] = PAL[h % PAL.length]; return { url: host, name: nameFrom(host), what: '', who: '', pb: '', c1, c2, tone: 'tu', ban: '' }; };
 const DEMO_BRAND = { url: 'devis-express.base44.app', name: 'Devis Express', what: 'un outil pour faire un devis propre en 3 clics', who: 'artisans du bâtiment', pb: 'perdre tes soirées sur tes devis', c1: '#1F3A5F', c2: '#F2A33A', tone: 'tu', ban: '' };
 
+/* « de » devient « d’ » devant une voyelle : « marre d’attendre » */
+const de = x => (/^[aeiouyhàâéèêëîïôûœ]/i.test(x) ? 'd’' : 'de ') + x;
 const HOOKS = [
-  [['Question', b => `Toi aussi, tu en as marre de ${b.pb} ?`], ['Erreur', b => `L’erreur que font presque tous les ${b.who}.`], ['Chiffre', b => `3 clics, et c’est réglé. Regarde.`], ['Curiosité', b => `Ce que les ${b.who} ne savent pas encore.`], ['Démo', b => `Regarde comment marche ${b.name}, en 20 secondes.`], ['Contre-pied', b => `Arrête de ${b.pb}. Fais plutôt ça.`]],
-  [['Douleur', b => `${cap(b.pb)} ? Il y a plus simple.`], ['Preuve', b => `J’ai testé ${b.name} pendant une semaine.`], ['Conseil', b => `${cap(b.who)} : ne faites plus jamais ça.`], ['Histoire', b => `Avant, je passais mon temps à ${b.pb}.`], ['Question', b => `Pourquoi les ${b.who} perdent des clients sans le savoir.`], ['Liste', b => `3 raisons d’essayer ${b.name} ce soir.`]],
-  [['Défi', b => `Je te parie que tu vas ${b.pb} encore ce soir.`], ['Secret', b => `Le détail qui change tout pour les ${b.who}.`], ['Avant / après', b => `Avant ${b.name}, et après.`], ['Question', b => `Et si tu arrêtais de ${b.pb} ?`], ['Démo', b => `Un clic, et ${b.name} fait le reste.`], ['Urgence', b => `Si tu es ${b.who.replace(/s\b/g, '')}, regarde jusqu’à la fin.`]]
+  [['Question', b => `Tu en as marre ${de(b.pb)} ?`], ['Appel', b => `${cap(b.who)}, regardez ça.`], ['Contre-pied', b => `Arrête ${de(b.pb)}. Fais plutôt ça.`], ['Démo', b => `Regarde comment marche ${b.name}.`], ['Promesse', b => `Ne plus ${b.pb}, c’est possible.`], ['Pari', b => `Je te parie que tu vas ${b.pb} encore ce soir.`]],
+  [['Douleur', b => `${cap(b.pb)} ? Il y a plus simple.`], ['Miroir', b => `Tu passes encore ton temps à ${b.pb} ?`], ['Conseil', b => `${cap(b.who)}, gardez cette vidéo de côté.`], ['Liste', b => `3 raisons d’essayer ${b.name} ce soir.`], ['Offre', b => `${cap(b.what)}. Oui, ça existe.`], ['Partage', b => `Envoie ça à quelqu’un qui doit encore ${b.pb}.`]],
+  [['Et si', b => `Et si tu arrêtais ${de(b.pb)} ?`], ['Avant / après', b => `Avant ${b.name}, et après.`], ['Défi', b => `Une semaine sans ${b.pb}. Tu tiens ?`], ['Recherche', b => `Tu cherches ${b.what} ?`], ['Vérité', b => `Le pire, pour les ${b.who} : ${b.pb}.`], ['Urgence', b => `Avant ${de(b.pb)} encore une fois, regarde ça.`]]
 ];
 const STYLES = [['demo', 'Démo produit', 'Ton site, écran par écran.'], ['pb', 'Problème → solution', 'Une accroche, puis ton site.'], ['aa', 'Avant / après', 'Sans ton outil, puis avec.'], ['r3', '3 raisons', '3 arguments, un par écran.'], ['qr', 'Question / réponse', 'Tu réponds à un doute.'], ['new', 'Nouveauté', 'Tu annonces une fonction.']];
 const VOICES = [['Lucas', 'homme, posé'], ['Léa', 'femme, douce'], ['Hugo', 'homme, dynamique'], ['Inès', 'femme, claire']];
@@ -73,7 +75,7 @@ const MIDS = {
   new: b => `Nouveau sur ${b.name} : ${b.what}.`
 };
 /* « Vouvoiement » dans Ma marque : les phrases écrites par Mouvia passent au vous (jamais celles du client) */
-const VOUS = [['Toi aussi, tu en as marre', 'Vous aussi, vous en avez marre'], ['Je te parie que tu vas', 'Je vous parie que vous allez'], ['Et si tu arrêtais', 'Et si vous arrêtiez'], ['Si tu es ', 'Si vous êtes '], ['Arrête de ', 'Arrêtez de '], ['Fais plutôt', 'Faites plutôt'], ['Regarde', 'Regardez'], ['regarde', 'regardez'], ['Tu ouvres', 'Vous ouvrez'], ['tu remplis', 'vous remplissez'], ['Tu remplis', 'Vous remplissez'], ['Tu te poses', 'Vous vous posez'], ['Essaie', 'Essayez']];
+const VOUS = [['Tu en as marre', 'Vous en avez marre'], ['tu en as marre', 'vous en avez marre'], ['Je te parie que tu vas', 'Je vous parie que vous allez'], ['Tu passes encore ton', 'Vous passez encore votre'], ['Et si tu arrêtais', 'Et si vous arrêtiez'], ['Arrête', 'Arrêtez'], ['Fais plutôt', 'Faites plutôt'], ['Regarde', 'Regardez'], ['regarde', 'regardez'], ['Envoie', 'Envoyez'], ['Tu tiens', 'Vous tenez'], ['Tu cherches', 'Vous cherchez'], ['Tu ouvres', 'Vous ouvrez'], ['tu remplis', 'vous remplissez'], ['tu fais partie', 'vous faites partie'], ['tu cherches', 'vous cherchez'], ['Tu te retrouves', 'Vous vous retrouvez'], ['tu te retrouves', 'vous vous retrouvez'], ['ferais-tu', 'feriez-vous'], ['à te poser', 'à vous poser'], ['pour toi', 'pour vous'], ['ça te parle', 'ça vous parle'], ['Essaie', 'Essayez']];
 const parler = (b, t) => b.tone === 'vous' ? VOUS.reduce((s, [a, z]) => s.replace(new RegExp(a + '(?![a-zà-ÿ])', 'g'), z), t) : t;
 const makeScript = (b, hook, st, dur) => { let s = `${hook} ${parler(b, MIDS[st](b))}`; if (dur >= 25) s += ` Fait pour les ${b.who}.`; if (dur >= 40) s += ` Plus besoin de ${b.pb}.`; s += ' Le lien est en bio.'; if (b.ban) b.ban.split(',').map(w => w.trim()).filter(Boolean).forEach(w => { s = s.replace(new RegExp(w, 'gi'), '…'); }); return s.slice(0, 600); };
 const tags = b => ['#' + (b.who.split(' ')[0] || 'business').normalize('NFD').replace(/[^\w]/g, ''), '#' + b.name.replace(/\s/g, '').toLowerCase(), '#astuce', '#entrepreneur'].join(' ');
@@ -369,7 +371,7 @@ async function renderAdmin() {
 }
 function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement Mouvia · 30 €/mois'; }
 
-function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)) })); }
+function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
 function currentHook() { return cur.own || hookList()[cur.hook].text; }
 function draft() { const b = B(); const hook = currentHook(); return { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; }
 async function lien(body) {
@@ -408,8 +410,9 @@ function renderCreer() {
   $('#siteOk').textContent = 'Site reconnu';
   $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><b>${n}</b><span>${d}</span></button>`).join('');
   $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; renderCreer(); }));
-  $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
+  $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
   $$('#hooks .hk').forEach(x => x.addEventListener('click', () => { const i = +x.dataset.i; if (i >= 0) { cur.hook = i; cur.own = ''; } renderCreer(); }));
+  { const m = me().brand, vide = !m.what || !m.who || !m.pb, box = $('#manque'); box.hidden = !vide; if (vide && !box.dataset.pret) { box.dataset.pret = 1; $('#mqWhat').value = m.what; $('#mqWho').value = m.who; $('#mqPb').value = m.pb; } }
   $('#voices').innerHTML = VOICES.map(([n, d]) => `<button class="chip ${n === cur.voice ? 'on' : ''}" data-v="${n}" aria-pressed="${n === cur.voice}">${n} · ${d}</button>`).join('');
   $$('#voices .chip').forEach(x => x.addEventListener('click', () => { cur.voice = x.dataset.v; renderCreer(); }));
   $('#durs').innerHTML = DURS.map(n => `<button class="chip ${n === cur.dur ? 'on' : ''}" data-d="${n}" aria-pressed="${n === cur.dur}">${n} s</button>`).join('');
@@ -418,6 +421,9 @@ function renderCreer() {
   $('#gen').disabled = left <= 0; $('#gen').textContent = left > 0 ? 'Générer ma vidéo · 1 crédit' : 'Plus de crédit ce mois';
   if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Aperçu de ta vidéo. Touche pour lire.'; }
 }
+$('#manque').addEventListener('submit', e => { e.preventDefault(); const d = me(), v = id => $(id).value.trim().replace(/[.!]+$/, '');
+  if (!v('#mqWhat') || !v('#mqWho') || !v('#mqPb')) return toast('Remplis les trois lignes.');
+  Object.assign(d.brand, { what: v('#mqWhat'), who: v('#mqWho').replace(/^(les|des|aux) /i, ''), pb: v('#mqPb').replace(/^(de |d’|d')/i, '') }); save(); $('#manque').dataset.pret = ''; cur.last = null; cur.own = ''; renderCreer(); toast('C’est noté. Tes accroches parlent de ton site.'); });
 $('#moreHooks').addEventListener('click', () => { cur.hookSet = (cur.hookSet + 1) % HOOKS.length; cur.hook = 0; cur.own = ''; cur.last = null; renderCreer(); });
 $('#ownHook').addEventListener('click', () => { $('#ownTxt').value = cur.own; $('#hookModal').classList.add('on'); $('#ownTxt').focus(); });
 $('#ownNo').addEventListener('click', () => $('#hookModal').classList.remove('on'));
@@ -476,48 +482,68 @@ function renderVideos() {
     if (a === 'del') { d.videos = d.videos.filter(x => x.id !== id); save(); renderVideos(); toast('Vidéo supprimée.'); } }));
 }
 
+const CARS = b => [
+  { nom: 'Le problème', s: [['titre', `${cap(b.pb)}, encore ?`], ['texte', `Si tu fais partie des ${b.who}, ça te parle.`], ['texte', 'Et si c’était fini ?'], ['site', cap(b.what)], ['fin']] },
+  { nom: 'Avant / après', s: [['titre', `Avant et après ${b.name}`], ['avant', cap(b.pb)], ['apres', cap(b.what)], ['fin']] },
+  { nom: '3 questions', s: [['titre', '3 questions à te poser ce soir'], ['num', `Combien de fois par semaine tu te retrouves à ${b.pb} ?`, 1], ['num', 'Que ferais-tu de ce temps en plus ?', 2], ['num', 'Et si la solution existait déjà ?', 3], ['site', cap(b.what)], ['fin']] },
+  { nom: 'C’est pour toi si', s: [['titre', 'C’est pour toi si…'], ['coche', `tu fais partie des ${b.who}`], ['coche', `tu en as marre ${de(b.pb)}`], ['coche', `tu cherches ${b.what}`], ['fin']] }
+].map(c => ({ nom: parler(b, c.nom), s: c.s.map(([t, x, n]) => [t, x && parler(b, x), n]) }));
+const CW = 1080, CH = 1350;
+function dessinerSlide(x, b, sl, k) {
+  const [type, txt, num] = sl[k], n = sl.length, sur = h => isDark(h) ? '#FFFFFF' : '#1D1D1F', F = f => `800 ${f}px Inter, system-ui, sans-serif`;
+  const fond = type === 'titre' || type === 'apres' ? b.c1 : type === 'fin' ? b.c2 : type === 'avant' ? '#E6E6EC' : '#FFFFFF', enc = sur(fond);
+  x.save(); x.beginPath(); x.rect(0, 0, CW, CH); x.clip(); x.fillStyle = fond; x.fillRect(0, 0, CW, CH);
+  /* un ruban qui continue d'une image à l'autre, avec un rond à cheval sur le bord : il donne envie de glisser */
+  const rond = (cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+  { const c = fond.toLowerCase() === b.c2.toLowerCase() ? b.c1 : b.c2, yr = X => 1140 + 34 * Math.sin(X / CW * Math.PI * 2), g = k * CW; x.strokeStyle = c; x.lineWidth = 22; x.lineCap = 'round'; x.beginPath(); for (let X = k ? -20 : 96; X <= (k === n - 1 ? 420 : CW + 20); X += 10) x.lineTo(X, yr(X + g)); x.stroke(); if (k < n - 1) rond(CW, yr(0), 62, c); if (k) rond(0, yr(0), 62, c); }
+  const lignes = (t, f, w) => { x.font = F(f); const o = []; let l = ''; for (const m of t.replace(/ ([?!:;])/g, '\u00a0$1').split(' ')) { const e = l ? l + ' ' + m : m; if (x.measureText(e).width > w && l) { o.push(l); l = m; } else l = e; } o.push(l); return o; };
+  const ecrire = (t, f, y, w, hmax, bas) => { let L = lignes(t, f, w); while ((L.length * f * 1.04 > hmax || L.some(l => x.measureText(l).width > w)) && f > 46) { f -= 4; L = lignes(t, f, w); } x.letterSpacing = -f * .035 + 'px'; x.font = F(f); const y0 = bas ? y - (L.length - 1) * f * 1.04 : y + f * .8; L.forEach((l, i) => x.fillText(l, 84, y0 + i * f * 1.04)); x.letterSpacing = '0px'; return y0 + (L.length - 1) * f * 1.04; };
+  x.textBaseline = 'alphabetic'; x.fillStyle = enc;
+  if (type === 'titre') ecrire(txt, 158, 190, CW - 168, 700);
+  if (type === 'texte') ecrire(txt, 138, 300, CW - 180, 700);
+  if (type === 'num') { x.fillStyle = b.c1 === '#FFFFFF' ? '#1D1D1F' : b.c1; x.font = F(330); x.fillText(num, 72, 500); x.fillStyle = enc; ecrire(txt, 104, 570, CW - 190, 470); }
+  if (type === 'coche') { rond(160, 400, 76, b.c1); x.strokeStyle = sur(b.c1); x.lineWidth = 20; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(126, 402); x.lineTo(152, 428); x.lineTo(198, 374); x.stroke(); x.fillStyle = enc; ecrire(txt, 116, 560, CW - 190, 460); }
+  if (type === 'avant' || type === 'apres') { const l = type === 'avant' ? 'Avant' : 'Après'; x.globalAlpha = .62; x.font = F(64); x.fillText(l, 84, 330); x.globalAlpha = 1; ecrire(txt, 132, 390, CW - 190, 520); }
+  if (type === 'site') { const y = ecrire(txt, 96, 170, CW - 168, 400) + 90, w = CW - 168, h = 1050 - y; x.save(); x.shadowColor = 'rgba(20,16,60,.28)'; x.shadowBlur = 70; x.shadowOffsetY = 34; x.fillStyle = '#fff'; rr(x, 84, y, w, h, 36); x.fill(); x.restore(); x.save(); rr(x, 84, y, w, h, 36); x.clip(); x.fillStyle = '#F1F1F6'; x.fillRect(84, y, w, 78); ['#D3D3DE', '#D3D3DE', '#D3D3DE'].forEach((c, i) => rond(130 + i * 36, y + 39, 11, c)); x.fillStyle = '#55555E'; x.font = '600 30px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.fillText(b.url, 84 + w / 2, y + 50); x.textAlign = 'left'; x.fillStyle = b.c1; x.fillRect(84, y + 78, w, h); x.fillStyle = sur(b.c1); const ty = y + 78 + (h - 78) / 2; let f = 92; x.font = F(f); while (x.measureText(b.name).width > w - 120 && f > 40) x.font = F(f -= 4); x.fillText(b.name, 140, ty); x.fillStyle = b.c2; rr(x, 140, ty + 44, 290, 92, 24); x.fill(); x.fillStyle = sur(b.c2); x.font = '700 38px Inter, system-ui, sans-serif'; x.fillText(parler(b, 'Essaie'), 190, ty + 103); x.restore(); }
+  if (type === 'fin') { ecrire(b.name, 190, 330, CW - 168, 420); x.font = '600 50px Inter, system-ui, sans-serif'; x.fillText(b.url, 88, 800); x.fillStyle = b.c1; const t = 'Lien en bio'; x.font = '700 50px Inter, system-ui, sans-serif'; const w = x.measureText(t).width + 110; rr(x, 84, 870, w, 116, 58); x.fill(); x.fillStyle = sur(b.c1); x.fillText(t, 139, 945); }
+  /* en bas : la marque et où on en est */
+  if (type !== 'fin') { x.fillStyle = enc; x.font = '700 36px Inter, system-ui, sans-serif'; x.fillText(b.name, 84, CH - 84); }
+  for (let j = 0; j < n; j++) { x.globalAlpha = j === k ? 1 : .28; x.fillStyle = enc; rr(x, CW - 84 - (n - j) * 30 + 14, CH - 104, j === k ? 16 : 16, 16, 8); x.fill(); } x.globalAlpha = 1;
+  x.restore();
+}
 function renderCarr() {
-  const b = B(), dk = isDark(b.c1) ? '#fff' : '#1D1D1F', ak = isDark(b.c2) ? '#fff' : '#1D1D1F';
-  const raw = [];
-  const s = (t, bg, fg) => { t = parler(b, t); raw.push([t, bg, fg]); return `<div style="background:${bg};color:${fg}">${esc(t)}</div>`; };
-  const L = '#F2F2F5', LK = '#1D1D1F';
-  const C = [
-    [`3 erreurs des ${b.who}`, [s(`3 erreurs des ${b.who}`, b.c1, dk), s('1. Tout faire à la main', L, LK), s(`2. ${cap(b.pb)}`, L, LK), s(`La solution : ${b.name}`, b.c2, ak)]],
-    ['Avant / après', [s('Avant', '#1D1D1F', '#fff'), s(cap(b.pb), L, LK), s(`Après : ${b.what}`, L, LK), s('Lien en bio', b.c2, ak)]],
-    ['Comment ça marche', [s(`${b.name} en 3 étapes`, b.c1, dk), s('1. Tu ouvres le site', L, LK), s('2. Tu remplis deux infos', L, LK), s('3. C’est prêt', b.c2, ak)]],
-    ['Questions fréquentes', [s('Tu te poses la question ?', b.c1, dk), s('C’est compliqué ? Non.', L, LK), s(`C’est pour qui ? Les ${b.who}.`, L, LK), s('Essaie ce soir', b.c2, ak)]]
-  ];
-  $('#carr').innerHTML = C.map(([t, sl], i) => `<div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px"><div class="slides">${sl.join('')}</div><b>${esc(t)}</b><div class="note">4 images · semaine ${1 + (i % 4)}</div><div class="carbtns"><button class="btn cta" data-d="${i}">Télécharger les 4 images</button><button class="btn ghost" data-t="${i}">Copier la légende</button></div></div>`).join('');
-  $$('#carr [data-d]').forEach(x => x.addEventListener('click', () => dlCarr(raw.slice(+x.dataset.d * 4, +x.dataset.d * 4 + 4), C[+x.dataset.d][0], b)));
-  $$('#carr [data-t]').forEach(x => x.addEventListener('click', () => copy(`${C[+x.dataset.t][0]} 👉 ${cap(b.what)}. Lien en bio. ${tags(b)}`, 'Légende copiée.')));
+  const b = B(), C = CARS(b), m = me().brand;
+  $('#carrInfo').hidden = !!(m.what && m.who && m.pb);
+  $('#carr').innerHTML = C.map((c, i) => `<article class="card car"><div class="bande" tabindex="0" role="group" aria-label="${esc(c.nom)}, ${c.s.length} images à faire glisser">${c.s.map((_, k) => `<canvas width="540" height="675" data-c="${i}" data-k="${k}"></canvas>`).join('')}</div><div class="car-b"><div><b>${esc(c.nom)}</b><span class="note">${c.s.length} images</span></div><button class="btn cta" data-d="${i}">Télécharger</button><button class="btn ghost" data-t="${i}">Copier la légende</button></div></article>`).join('');
+  const peindre = () => $$('#carr canvas').forEach(cv => { const x = cv.getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[+cv.dataset.c].s, +cv.dataset.k); }); peindre(); document.fonts && document.fonts.ready.then(peindre);
+  $$('#carr [data-d]').forEach(x => x.addEventListener('click', () => dlCarr(C[+x.dataset.d], b)));
+  $$('#carr [data-t]').forEach(x => x.addEventListener('click', () => copy(`${C[+x.dataset.t].s[0][1]} ${cap(b.what)}. Lien en bio. ${tags(b)}`, 'Légende copiée.')));
+}
+function dlCarr(c, b) {
+  const slug = c.nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  c.s.forEach((_, k) => setTimeout(() => { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; dessinerSlide(cv.getContext('2d'), b, c.s, k);
+    cv.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `${slug}-${k + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); }, k * 350));
+  toast(`${c.s.length} images téléchargées, prêtes à poster.`);
 }
 
-function dlCarr(sl, titre, b) {
-  const W = 1080, H = 1350, slug = titre.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  sl.forEach(([t, bg, fg], k) => setTimeout(() => {
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-    x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    let fs = 104; const font = f => `800 ${f}px Inter, system-ui, -apple-system, sans-serif`;
-    const wrap = f => { x.font = font(f); const out = []; let l = ''; for (const w of t.split(' ')) { const tr = l ? l + ' ' + w : w; if (x.measureText(tr).width > W - 180 && l) { out.push(l); l = w; } else l = tr; } out.push(l); return out; };
-    let lines = wrap(fs); while (lines.length * fs * 1.15 > H - 420 && fs > 48) { fs -= 6; lines = wrap(fs); }
-    x.fillStyle = fg; x.textBaseline = 'alphabetic'; x.font = font(fs);
-    const y0 = H - 210 - (lines.length - 1) * fs * 1.15;
-    lines.forEach((l, i) => x.fillText(l, 90, y0 + i * fs * 1.15));
-    x.globalAlpha = .7; x.font = '600 34px Inter, system-ui, sans-serif'; x.fillText(b.name || '', 90, 130); x.textAlign = 'right'; x.fillText(`${k + 1}/4`, W - 90, 130);
-    cv.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `${slug}-${k + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
-  }, k * 350));
-  toast('4 images téléchargées, format 4:5 (1080 × 1350).');
+const lireMarque = () => ({ ...me().brand, url: cleanUrl($('#bUrl').value) || me().brand.url, name: $('#bName').value.trim() || me().brand.name, what: $('#bWhat').value.trim(), who: $('#bWho').value.trim().replace(/^(les|des|aux) /i, ''), pb: $('#bPb').value.trim().replace(/[.!?]+$/, '').replace(/^(de |d’|d')/i, ''), c1: $('#bC1').value, c2: $('#bC2').value, ban: $('#bBan').value.trim(), tone: ($('#tone .chip.on') || {}).dataset?.v || 'tu' });
+function apercuMarque() {
+  const m = lireMarque(), b = { ...m, what: m.what || FB.what, who: m.who || FB.who, pb: m.pb || FB.pb }, hook = parler(b, HOOKS[0][0][1](b)), C = CARS(b);
+  draw($('#mqVideo').getContext('2d'), { brand: b, style: 'pb', hook, dur: 20, script: makeScript(b, hook, 'pb', 20) }, 5);
+  [['#mqCar1', 0, 0], ['#mqCar2', 0, 3]].forEach(([id, c, k]) => { const x = $(id).getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[c].s, k); });
+  $$('#pals button').forEach(p => p.classList.toggle('on', p.dataset.a.toLowerCase() === m.c1.toLowerCase() && p.dataset.z.toLowerCase() === m.c2.toLowerCase()));
 }
-
 function renderMarque() {
   const b = me().brand; $('#bUrl').value = b.url; $('#bName').value = b.name; $('#bWhat').value = b.what; $('#bWho').value = b.who; $('#bPb').value = b.pb; $('#bC1').value = b.c1; $('#bC2').value = b.c2; $('#bBan').value = b.ban || '';
-  $$('#tone .chip').forEach(c => c.classList.toggle('on', c.dataset.v === b.tone));
+  $$('#tone .chip').forEach(c => c.classList.toggle('on', c.dataset.v === (b.tone || 'tu')));
+  $('#pals').innerHTML = PAL.map(([a, z]) => `<button type="button" data-a="${a}" data-z="${z}" aria-label="Couleurs ${a} et ${z}"><i style="background:${a}"></i><i style="background:${z}"></i></button>`).join('');
+  $$('#pals button').forEach(p => p.addEventListener('click', () => { $('#bC1').value = p.dataset.a; $('#bC2').value = p.dataset.z; apercuMarque(); }));
+  apercuMarque(); document.fonts && document.fonts.ready.then(apercuMarque);
 }
-$$('#tone .chip').forEach(c => c.addEventListener('click', () => { $$('#tone .chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); }));
-$('#brandForm').addEventListener('submit', e => { e.preventDefault(); const d = me();
-  Object.assign(d.brand, { url: cleanUrl($('#bUrl').value) || d.brand.url, name: $('#bName').value.trim() || d.brand.name, what: $('#bWhat').value.trim(), who: $('#bWho').value.trim(), pb: $('#bPb').value.trim(), c1: $('#bC1').value, c2: $('#bC2').value, ban: $('#bBan').value.trim(), tone: ($('#tone .chip.on') || {}).dataset?.v || 'tu' });
-  save(); cur.last = null; toast('Marque enregistrée. Tes hooks et ton plan sont à jour.'); });
-$('#reanalyse').addEventListener('click', () => { const d = me(); const nb = newBrand($('#bUrl').value); d.brand.url = nb.url; d.brand.name = nb.name; save(); renderMarque(); toast('Site analysé à nouveau.'); });
+$$('#tone .chip').forEach(c => c.addEventListener('click', () => { $$('#tone .chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); apercuMarque(); }));
+$('#brandForm').addEventListener('input', apercuMarque);
+$('#brandForm').addEventListener('submit', e => { e.preventDefault(); Object.assign(me().brand, lireMarque()); save(); cur.last = null; renderMarque(); toast('Marque enregistrée. Tes accroches, ton plan et tes carrousels sont à jour.'); });
+$('#reanalyse').addEventListener('click', () => { const h = cleanUrl($('#bUrl').value); if (!h) return toast('Écris d’abord ton lien.'); $('#bName').value = nameFrom(h); apercuMarque(); });
 
 function renderCompte() {
   const d = me(), u = usedNow(d), ts = d.origin === 'trendsaas';

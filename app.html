@@ -14,7 +14,7 @@
 <meta name="description" content="Colle le lien de ton site : Mouvia crée tes vidéos marketing animées (motion design, voix off française, sous-titres) pour TikTok, Reels et Shorts, et te donne ton plan d’acquisition jour par jour.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css?v=2512d">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css?v=2512e">
 </head>
 <body>
 
@@ -255,8 +255,9 @@
 <div class="card" style="display:flex;flex-direction:column;gap:12px"><b class="stp"><i>2</i>Le style</b><div class="opts" id="styles"></div></div>
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><b class="stp"><i>3</i>Ton accroche</b><span class="note">Écrit à partir de ta cible</span></div>
-<div id="hooks" style="display:flex;flex-direction:column;gap:8px"></div>
-<div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="moreHooks">Proposer 6 autres hooks</button><button class="btn ghost" id="ownHook">Écrire le mien</button></div>
+<form id="manque" class="manque" hidden><b>Trois lignes, et tes accroches parlent de ton site</b><label>Ce que tu vends<input class="in" id="mqWhat" maxlength="90" placeholder="un outil pour faire un devis propre en 3 clics"></label><label>À qui, au pluriel<input class="in" id="mqWho" maxlength="50" placeholder="artisans du bâtiment"></label><label>Le problème que tu règles, avec un verbe<input class="in" id="mqPb" maxlength="70" placeholder="perdre tes soirées sur tes devis"></label><button class="btn cta" type="submit">Écrire mes accroches</button></form>
+<div id="hooks"></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="moreHooks">Voir 6 autres accroches</button><button class="btn ghost" id="ownHook">Écrire la mienne</button></div>
 </div>
 <div class="card" hidden style="display:none">
 <b style="font-size:17px">La voix</b><div class="chips" id="voices"></div>
@@ -299,30 +300,25 @@
 </section>
 
 <section class="pane" id="p-carrousels">
-<div><h1>Mes carrousels</h1><p class="soft">4 images par carrousel, à tes couleurs, prêts à poster en photos sur TikTok et Instagram.</p></div>
+<div><h1>Mes carrousels</h1><p class="soft">Fais glisser pour voir chaque image. À poster en photos sur TikTok et Instagram.</p></div>
+<p class="card" id="carrInfo" hidden>Ces textes sont encore généraux. Remplis <a href="#espace-marque">Ma marque</a> et ils parleront de ton site.</p>
 <div class="carr" id="carr"></div>
 </section>
 
 <section class="pane" id="p-marque">
-<div><h1>Ma marque</h1><p class="soft">Ce que Mouvia a compris de ton site. Tout se corrige, et tes prochains hooks, vidéos et ton plan suivent.</p></div>
-<form class="grid3" style="margin-top:0" id="brandForm">
-<div class="card" style="display:flex;flex-direction:column;gap:14px">
-<div class="field"><label for="bUrl">Le lien de ton site</label><input class="in" id="bUrl" type="text" inputmode="url" autocapitalize="off"></div>
-<div class="field"><label for="bName">Le nom de ton site</label><input class="in" id="bName"></div>
-<button class="btn ghost" type="button" id="reanalyse">Analyser à nouveau</button>
-</div>
-<div class="card" style="display:flex;flex-direction:column;gap:14px">
-<div class="field"><label for="bWhat">Ce que tu vends, en une phrase</label><textarea class="in" id="bWhat" rows="2"></textarea></div>
-<div class="field"><label for="bWho">Ta cible (au pluriel)</label><input class="in" id="bWho" placeholder="artisans du bâtiment"></div>
-<div class="field"><label for="bPb">Le problème que tu règles (commence par un verbe)</label><input class="in" id="bPb" placeholder="perdre tes soirées sur tes devis"></div>
-</div>
-<div class="card" style="display:flex;flex-direction:column;gap:14px">
-<div class="field"><label>Tes couleurs</label><div class="swatch"><input type="color" id="bC1" aria-label="Couleur principale"><input type="color" id="bC2" aria-label="Couleur d'accent"><span class="note">Utilisées dans toutes tes vidéos et tes carrousels.</span></div></div>
-<div class="field"><label>Ta façon de parler</label><div class="chips" id="tone"><button type="button" class="chip" data-v="tu">Tutoiement</button><button type="button" class="chip" data-v="vous">Vouvoiement</button></div></div>
+<div><h1>Ma marque</h1><p class="soft">Écris, choisis tes couleurs, et regarde tes vidéos changer à côté.</p></div>
+<div class="mrq"><form class="card" id="brandForm">
+<div class="deux"><div class="field"><label for="bUrl">Le lien de ton site</label><input class="in" id="bUrl" type="text" inputmode="url" autocapitalize="off"></div>
+<div class="field"><label for="bName">Son nom</label><input class="in" id="bName" maxlength="28"><button class="lien-b" type="button" id="reanalyse">Reprendre le nom du lien</button></div></div>
+<div class="field"><label for="bWhat">Ce que tu vends, en une phrase</label><input class="in" id="bWhat" maxlength="90" placeholder="un outil pour faire un devis propre en 3 clics"></div>
+<div class="field"><label for="bWho">À qui, au pluriel</label><input class="in" id="bWho" maxlength="50" placeholder="artisans du bâtiment"></div>
+<div class="field"><label for="bPb">Le problème que tu règles, avec un verbe</label><input class="in" id="bPb" maxlength="70" placeholder="perdre tes soirées sur tes devis"></div>
+<div class="field"><label>Tes couleurs</label><div class="pals" id="pals"></div><div class="swatch"><input type="color" id="bC1" aria-label="Couleur principale"><input type="color" id="bC2" aria-label="Deuxième couleur"><span class="note">Ou mets les tiennes ici.</span></div></div>
+<div class="field"><label>Tu parles à tes clients en</label><div class="chips" id="tone"><button type="button" class="chip" data-v="tu">Tu</button><button type="button" class="chip" data-v="vous">Vous</button></div></div>
 <div class="field"><label for="bBan">Mots à ne jamais utiliser</label><input class="in" id="bBan" placeholder="gratuit, pas cher"></div>
-<button class="btn" type="submit">Enregistrer</button>
-</div>
+<button class="btn big cta" type="submit">Enregistrer</button>
 </form>
+<div class="mrq-v" aria-label="Aperçu avec ta marque"><canvas id="mqVideo" width="540" height="960"></canvas><div><canvas id="mqCar1" width="540" height="675"></canvas><canvas id="mqCar2" width="540" height="675"></canvas></div></div></div>
 </section>
 
 <section class="pane" id="p-compte">
@@ -364,6 +360,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="app.js?v=2512c"></script>
+<script src="app.js?v=2512e"></script>
 <script src="/mesure.js" defer></script></body>
 </html>
