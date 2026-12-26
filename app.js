@@ -82,98 +82,91 @@ const tags = b => ['#' + (b.who.split(' ')[0] || 'business').normalize('NFD').re
 const makeCaption = (b, hook) => `${hook} ${cap(b.what)}. Lien en bio. ${tags(b)}`;
 
 const WEEKS = ['Te faire connaître', 'Montrer ton produit', 'Donner confiance', 'Convertir'];
-const ACTIONS = ['mets le lien de ton site en bio.', 'réponds à tous tes commentaires dans l’heure.', 'commente 10 vidéos de ta niche.', 'épingle ta meilleure vidéo en haut de ton profil.', 'écris à 5 personnes qui ont commenté.', 'refais ta vidéo la plus vue avec un autre hook.', 'note tes vues, tes clics et tes inscrits.'];
+const ACTIONS = ['mets le lien de ton site en bio.', 'réponds à tous tes commentaires dans l’heure.', 'commente 10 vidéos de ta niche.', 'épingle ta meilleure vidéo en haut de ton profil.', 'écris à 5 personnes qui ont commenté.', 'refais ta vidéo la plus vue avec une autre accroche.', 'note tes vues, tes clics et tes inscrits.'];
 const HOURS = ['18 h', '19 h', '12 h 30', '18 h', '20 h', '11 h', '19 h'];
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const WEEK_STYLE = [['pb', 'aa', 'pb', 'qr', 'pb', 'r3', 'aa'], ['demo', 'demo', 'aa', 'new', 'demo', 'r3', 'demo'], ['qr', 'qr', 'r3', 'qr', 'aa', 'qr', 'pb'], ['demo', 'new', 'r3', 'aa', 'pb', 'demo', 'qr']];
-const planHook = (b, w, d) => { const set = HOOKS[(w + d) % 3]; return parler(b, set[(d + w * 2) % 6][1](b)); };
+const colle = t => t.replace(/ ([?!:;])/g, '\u00a0$1');
+const planHook = (b, w, d) => { return parler(b, HOOKS[(w + d) % 3][(d + (d > 5 ? 1 : 0) + w * 2) % 6][1](b)); };
 
 /* ---------- rendu canvas des vidéos ---------- */
 const W = 540, H = 960;
-const words = (script, D) => { const ws = script.split(/\s+/).filter(Boolean); const tot = ws.reduce((a, w) => a + w.length + 3, 0); let t = 0.25; const span = D - 2.8; return ws.map(w => { const d = (w.length + 3) / tot * span; const o = { w, t }; t += d; return o; }); };
+const mots = s => s.replace(/\s+([?!:;»])/g, '\u00a0$1').split(/[ \n\t]+/).filter(Boolean);
+const words = (script, D) => { const ws = mots(script); const tot = ws.reduce((a, w) => a + w.length + 3, 0); let t = 0.25; const span = D - 2.8; return ws.map(w => { const d = (w.length + 3) / tot * span; const o = { w, t }; t += d; return o; }); };
 const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x, 0), 1), 3);
 const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
 const wrap = (c, text, x, y, maxW, lh) => { const ws = text.split(' '); let line = '', lines = []; ws.forEach(w => { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }); lines.push(line); lines.forEach((l, i) => c.fillText(l, x, y + i * lh)); return lines.length; };
 const isDark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
-function draw(c, v, t) {
-  const b = v.brand, D = v.dur, st = v.style;
-  const lightBg = ['demo', 'qr'].includes(st);
-  const bg = lightBg ? '#F5F5F7' : st === 'new' || st === 'r3' ? b.c1 : '#111114';
-  const fg = lightBg ? '#1D1D1F' : '#FFFFFF';
-  c.textBaseline = 'top'; c.fillStyle = bg; c.fillRect(0, 0, W, H);
-  // halo discret
-  { const hx = W * .5 + Math.sin(t * .6) * 60, g = c.createRadialGradient(hx, H * .45, 0, hx, H * .45, 340); g.addColorStop(0, b.c2 + '55'); g.addColorStop(1, b.c2 + '00'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  // barre de progression
-  c.fillStyle = lightBg ? '#0000001a' : '#ffffff33'; rr(c, 28, 24, W - 56, 5, 3); c.fill();
-  c.fillStyle = fg; rr(c, 28, 24, (W - 56) * Math.min(t / D, 1), 5, 3); c.fill();
-  const endT = D - 2.4;
-  if (t < endT) {
-    // hook en haut
-    const hk = Math.min(t / .5, 1);
-    c.save(); c.globalAlpha = ease(hk); c.translate(0, (1 - ease(hk)) * 30);
-    c.fillStyle = fg; c.font = '700 40px Inter, system-ui, sans-serif'; c.textBaseline = 'top';
-    wrap(c, v.hook, 36, 62, W - 72, 46);
-    c.restore();
-    // le site
-    const s0 = 1.6, k = ease((t - s0) / .7);
-    if (t > s0) {
-      const zoom = 1 + Math.max(0, t - s0) * .012, cx = W / 2, cy = 520;
-      c.save(); c.globalAlpha = k; c.translate(cx, cy + (1 - k) * 120); c.scale(zoom, zoom); c.rotate((1 - k) * -.05); c.translate(-cx, -cy);
-      const x = 46, y = 300, w = W - 92, h = 450;
-      c.shadowColor = '#00000040'; c.shadowBlur = 40; c.shadowOffsetY = 18;
-      c.fillStyle = '#FFFFFF'; rr(c, x, y, w, h, 22); c.fill(); c.shadowColor = 'transparent';
-      c.fillStyle = '#F2F2F5'; rr(c, x, y, w, 40, [22, 22, 0, 0]); c.fill();
-      ['#FF5F57', '#FEBC2E', '#28C840'].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(x + 22 + i * 16, y + 20, 5, 0, 7); c.fill(); });
-      c.fillStyle = '#6E6E73'; c.font = '500 14px Inter, system-ui'; c.fillText(b.url, x + 82, y + 13);
-      c.fillStyle = b.c1; rr(c, x + 20, y + 58, 24, 24, 6); c.fill();
-      c.fillStyle = '#1D1D1F'; c.font = '700 18px Inter, system-ui'; c.fillText(b.name, x + 54, y + 60);
-      c.fillStyle = b.c1; rr(c, x + 20, y + 100, w - 40, 170, 16); c.fill();
-      c.fillStyle = isDark(b.c1) ? '#fff' : '#1D1D1F'; c.font = '700 24px Inter, system-ui'; wrap(c, cap(b.what || b.name), x + 40, y + 122, w - 80, 30);
-      const bx = x + 40, by = y + 216; c.fillStyle = b.c2; rr(c, bx, by, 150, 38, 10); c.fill();
-      c.fillStyle = isDark(b.c2) ? '#fff' : '#1D1D1F'; c.font = '700 15px Inter, system-ui'; c.fillText('Essayer', bx + 44, by + 10);
-      [0, 1, 2].forEach(i => { c.fillStyle = '#F2F2F5'; rr(c, x + 20 + i * ((w - 40) / 3), y + 290, (w - 40) / 3 - 10, 130, 12); c.fill(); c.fillStyle = b.c2; rr(c, x + 34 + i * ((w - 40) / 3), y + 306, 34, 34, 9); c.fill(); c.fillStyle = '#D2D2D7'; rr(c, x + 34 + i * ((w - 40) / 3), y + 356, (w - 40) / 3 - 40, 9, 4); c.fill(); });
-      // curseur qui clique
-      const ct = (t - s0 - 1.2) / 1.4;
-      if (ct > 0) { const p = ease(ct); const mx = x + w - 40 + (bx + 90 - (x + w - 40)) * p, my = y + h - 30 + (by + 22 - (y + h - 30)) * p;
-        if (ct > 1 && ct < 1.6) { c.strokeStyle = b.c2; c.lineWidth = 3; c.globalAlpha = 1 - (ct - 1) / .6; c.beginPath(); c.arc(mx, my, 10 + (ct - 1) * 60, 0, 7); c.stroke(); c.globalAlpha = k; }
-        c.fillStyle = '#1D1D1F'; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx, my + 26); c.lineTo(mx + 7, my + 19); c.lineTo(mx + 18, my + 19); c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
-      c.restore();
-      // surcouches par style
-      c.font = '700 22px Inter, system-ui';
-      if (st === 'aa') { const after = t > s0 + (endT - s0) / 2; const lab = after ? 'APRÈS' : 'AVANT'; c.fillStyle = after ? b.c2 : '#FF453A'; rr(c, 36, 250, 120, 40, 10); c.fill(); c.fillStyle = after && !isDark(b.c2) ? '#1D1D1F' : '#fff'; c.fillText(lab, 52, 258); }
-      if (st === 'r3') { const n = Math.min(3, 1 + Math.floor((t - s0) / ((endT - s0) / 3))); c.fillStyle = b.c2; c.beginPath(); c.arc(W - 70, 270, 34, 0, 7); c.fill(); c.fillStyle = isDark(b.c2) ? '#fff' : '#1D1D1F'; c.font = '700 34px Inter'; c.fillText(n, W - 81, 252); }
-      if (st === 'new') { c.fillStyle = b.c2; rr(c, 36, 250, 150, 40, 20); c.fill(); c.fillStyle = isDark(b.c2) ? '#fff' : '#1D1D1F'; c.fillText('NOUVEAU', 54, 258); }
-      if (st === 'qr') { c.fillStyle = '#fff'; c.shadowColor = '#00000030'; c.shadowBlur = 20; rr(c, W - 250, 240, 210, 50, 16); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#1D1D1F'; c.font = '600 17px Inter'; c.fillText('C’est compliqué ?', W - 232, 255); }
-    }
-  } else {
-    // carte de fin
-    const k = ease((t - endT) / .5);
-    c.save(); c.globalAlpha = k; c.translate(0, (1 - k) * 40);
-    c.fillStyle = b.c1; rr(c, W / 2 - 46, 330, 92, 92, 24); c.fill();
-    c.fillStyle = fg; c.font = '700 50px Inter, system-ui'; c.textAlign = 'center'; c.fillText(b.name, W / 2, 440);
-    c.font = '500 22px Inter, system-ui'; c.globalAlpha = k * .75; c.fillText(b.url, W / 2, 512);
-    c.globalAlpha = k; c.fillStyle = b.c2; rr(c, W / 2 - 120, 600, 240, 64, 18); c.fill();
-    c.fillStyle = isDark(b.c2) ? '#fff' : '#1D1D1F'; c.font = '700 24px Inter'; c.fillText('Lien en bio', W / 2, 619);
-    c.textAlign = 'left'; c.restore();
-  }
-  // sous-titres mot par mot
-  const ws = v._w || (v._w = words(v.script, D));
-  let i = ws.findIndex((w, j) => t >= w.t && (j === ws.length - 1 || t < ws[j + 1].t));
-  if (i >= 0 && t < endT) {
-    const g0 = Math.floor(i / 3) * 3, grp = ws.slice(g0, g0 + 3);
-    c.font = '800 34px Inter, system-ui'; c.textBaseline = 'top';
-    const widths = grp.map(g => c.measureText(g.w).width), total = widths.reduce((a, x) => a + x, 0) + (grp.length - 1) * 12;
-    let x = (W - total) / 2; const y = 820;
-    grp.forEach((g, j) => { const on = g0 + j === i; const pop = on ? 1 + .12 * (1 - ease((t - g.t) / .15)) : 1;
-      if (on) { c.fillStyle = b.c2; rr(c, x - 8, y - 6, widths[j] + 16, 48, 10); c.fill(); }
-      c.save(); c.translate(x + widths[j] / 2, y + 18); c.scale(pop, pop); c.fillStyle = on ? (isDark(b.c2) ? '#fff' : '#1D1D1F') : '#fff';
-      if (!on) { c.lineWidth = 6; c.strokeStyle = '#000'; c.strokeText(g.w, -widths[j] / 2, -18); }
-      c.fillText(g.w, -widths[j] / 2, -18); c.restore(); x += widths[j] + 12; });
-  }
-  c.textBaseline = 'alphabetic';
+/* Six styles, six histoires (26/12). Tout part des mots et des couleurs du client. Les scènes suivent la voix :
+   l'accroche se pose mot par mot, puis une couleur recouvre l'écran et la suite arrive. */
+const mel = (h, k, z = 255) => { const n = parseInt(h.slice(1), 16), f = s => Math.round(((n >> s) & 255) * (1 - k) + z * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
+const sur = h => isDark(h) ? '#FFFFFF' : '#1D1D1F';
+const pose = (t, d = .55) => { const x = Math.min(Math.max(t / d, 0), 1); return x === 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * 5.2); };
+const POLICE = 'Inter, system-ui, sans-serif';
+const decouper = (c, txt, f, w, gras = 800) => { c.font = `${gras} ${f}px ${POLICE}`; const L = [[]]; let l = 0; for (const m of txt.replace(/ ([?!:;»])/g, '\u00a0$1').split(' ')) { const k = c.measureText(m + ' ').width; if (l + k > w + f * .25 && L[L.length - 1].length) { L.push([]); l = 0; } L[L.length - 1].push(m); l += k; } return L; };
+const ajuster = (c, txt, f, w, h, gras) => { let L = decouper(c, txt, f, w, gras); while (f > 22 && (L.length * f * 1.08 > h || L.some(l => c.measureText(l.join(' ')).width > w))) { f -= 2; L = decouper(c, txt, f, w, gras); } return [f, L]; };
+/* un texte qui se pose mot par mot ; quand[i] = l'instant du mot i. Renvoie le bas du texte. */
+function poserTexte(c, t, txt, o) {
+  const [f, L] = ajuster(c, txt, o.f, o.w || W - 88, o.h || 400, o.gras); c.save(); c.textBaseline = 'alphabetic'; c.letterSpacing = -f * .035 + 'px'; c.font = `${o.gras || 800} ${f}px ${POLICE}`;
+  const x0 = o.x ?? 44, y0 = o.milieu ? o.y - (L.length - 1) * f * .54 + f * .34 : o.y + f * .8; let i = 0; const n = L.reduce((a, l) => a + l.length, 0);
+  L.forEach((l, j) => { let x = o.centre ? W / 2 - c.measureText(l.join(' ')).width / 2 : x0; l.forEach(m => { const q = o.quand ? o.quand(i) : (o.t0 || 0) + i * .07, k = pose(t - q), w = c.measureText(m + ' ').width;
+    if (t > q) { c.save(); c.globalAlpha *= Math.min(1, (t - q) / .16); c.translate(x, y0 + j * f * 1.08 + (1 - k) * f * .9); c.rotate((1 - k) * .1); c.fillStyle = o.fin && i >= n - o.fin ? o.fort : o.col; c.fillText(m, 0, 0); c.restore(); } x += w; i++; }); });
+  c.restore(); return y0 + (L.length - 1) * f * 1.08 + f * .25;
 }
+const boite = (c, x, y, w, h, r, col, ombre) => { c.save(); if (ombre) { c.shadowColor = 'rgba(16,14,40,.24)'; c.shadowBlur = 44; c.shadowOffsetY = 20; } c.fillStyle = col; rr(c, x, y, w, h, r); c.fill(); c.restore(); };
+/* la page du client : son nom, sa phrase, ses couleurs. clic = instant où le bouton s'enfonce */
+function page(c, b, x, y, w, h, t, clic) {
+  boite(c, x, y, w, h, 26, '#fff', 1); c.save(); rr(c, x, y, w, h, 26); c.clip(); c.textBaseline = 'alphabetic';
+  c.fillStyle = '#F1F1F6'; c.fillRect(x, y, w, 42); [0, 1, 2].forEach(i => { c.fillStyle = '#D0D0DB'; c.beginPath(); c.arc(x + 24 + i * 17, y + 21, 5, 0, 7); c.fill(); });
+  c.fillStyle = '#6A6A74'; c.font = `600 14px ${POLICE}`; c.textAlign = 'center'; c.fillText(b.url.length > 34 ? b.url.slice(0, 33) + '…' : b.url, x + w / 2 + 20, y + 26); c.textAlign = 'left';
+  const hh = h * .62; c.fillStyle = b.c1; c.fillRect(x, y + 42, w, hh); c.fillStyle = mel(b.c1, .12, isDark(b.c1) ? 255 : 0); c.beginPath(); c.arc(x + w * .92, y + 42 + hh * .75, hh * .62, 0, 7); c.fill();
+  const e = sur(b.c1); c.fillStyle = b.c2; c.beginPath(); c.arc(x + 38, y + 80, 11, 0, 7); c.fill(); c.fillStyle = e; c.font = `700 20px ${POLICE}`; c.fillText(b.name, x + 58, y + 87);
+  const [f, L] = ajuster(c, cap(b.what), 38, w - 60, hh - 170); c.save(); c.letterSpacing = -f * .03 + 'px'; c.font = `800 ${f}px ${POLICE}`; L.forEach((l, i) => c.fillText(l.join(' '), x + 28, y + 140 + i * f * 1.1)); c.restore();
+  const by = y + hh - 34, k = clic && t > clic ? 1 - .08 * Math.max(0, 1 - (t - clic) / .25) : 1; c.save(); c.translate(x + 28 + 85, by + 25); c.scale(k, k); boite(c, -85, -25, 170, 50, 14, b.c2); c.fillStyle = sur(b.c2); c.font = `700 18px ${POLICE}`; c.textAlign = 'center'; c.fillText(parler(b, 'Essaie'), 0, 6); c.restore();
+  const py = y + 42 + hh + 18, pw = (w - 56 - 24) / 3, ph = h - hh - 42 - 36; [0, 1, 2].forEach(i => { boite(c, x + 28 + i * (pw + 12), py, pw, ph, 14, '#F2F2F7'); boite(c, x + 42 + i * (pw + 12), py + 14, 26, 26, 8, i === 1 ? b.c1 : b.c2); boite(c, x + 42 + i * (pw + 12), py + ph - 26, pw - 44, 8, 4, '#D3D3DE'); });
+  c.restore(); return [x + 28 + 96, by + 30];
+}
+function souris(c, t, t0, de0, vers) { const k = ease((t - t0) / .8); if (t < t0) return; const x = de0[0] + (vers[0] - de0[0]) * k, y = de0[1] + (vers[1] - de0[1]) * k - Math.sin(k * Math.PI) * 40, a = (t - t0 - .85) / .5; if (a > 0 && a < 1) { c.save(); c.globalAlpha *= 1 - a; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 8 + a * 46, 0, 7); c.stroke(); c.restore(); } c.save(); c.translate(x, y); c.scale(1.5, 1.5); c.fillStyle = '#16161A'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 24); c.lineTo(6, 18.5); c.lineTo(10.5, 28); c.lineTo(15, 26); c.lineTo(10.5, 17); c.lineTo(18, 17); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+const coche = (c, x, y, r, col, enc, k) => { if (k <= 0) return; c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = col; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.strokeStyle = enc; c.lineWidth = r * .24; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r * .42, r * .03); c.lineTo(-r * .1, r * .34); c.lineTo(r * .45, -r * .3); c.stroke(); c.restore(); };
+/* les scènes d'une vidéo : [début, couleur de fond, dessin(t depuis le début de la scène)] */
+function scenes(v) {
+  const b = v.brand, D = v.dur, st = v.style, ws = words(v.script, D), clair = mel(b.c1, .93), encre = '#1D1D1F', fort = isDark(b.c1) ? b.c1 : encre, nh = mots(v.hook).length;
+  const fin = D - 2.6, A = Math.min(Math.max((ws[nh] || { t: 2.4 }).t, 1.7), D * .36), reste = fin - A;
+  const mot = (re, sec) => { const w = ws.find(x => x.t >= A - .05 && re.test(x.w)); return w && w.t < fin - 1 ? w.t : sec; };
+  const accroche = (fond, col, acc, decor) => [0, fond, (c, t) => { decor && decor(c, t); poserTexte(c, t, v.hook, { f: 92, h: 470, y: 400, milieu: 1, col, fort: acc, fin: 2, quand: i => Math.max(0, (ws[i] ? ws[i].t : i * .2) - .25) }); }];
+  const site = (d, fond, haut) => [d, fond, (c, t) => { const e = fond === clair ? encre : sur(fond), k = pose(t - .1, .8), f = Math.sin(t * 1.3) * 5, z = 1 + Math.max(0, t - 1.6) * .012; if (haut) poserTexte(c, t, haut, { f: 60, h: 140, y: 78, col: e, fort: e, t0: .15 }); c.save(); c.translate(W / 2, 478 + (1 - k) * 620 + f); c.rotate((1 - k) * -.16); c.scale(z, z); const p = page(c, b, -226, -230, 452, 470, t, 2.15); souris(c, t, 1.3, [230, 330], p); c.restore(); }];
+  const S = [];
+  if (st === 'demo') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const m = A + reste * .5; S.push(site(A, clair, b.name)); S.push([m, b.c2, (c, t) => { const e = sur(b.c2); poserTexte(c, t, 'Deux infos,', { f: 76, h: 90, y: 150, col: e, t0: .1 }); poserTexte(c, t, 'et c’est prêt.', { f: 76, h: 90, y: 236, col: e, t0: 1.7 }); [0, 1].forEach(i => { const k = pose(t - .3 - i * .22, .7); c.save(); c.translate((1 - k) * (i ? -560 : 560), 0); boite(c, 44, 390 + i * 116, W - 88, 92, 22, '#fff', 1); const l = Math.min(1, Math.max(0, (t - .8 - i * .5) / .5)); boite(c, 74, 426 + i * 116, 300 * l + 1, 20, 10, fort === encre ? '#8C8C98' : mel(b.c1, .25)); coche(c, W - 92, 436 + i * 116, 20, fort, '#fff', pose(t - 1.35 - i * .5)); c.restore(); }); }]); }
+  if (st === 'pb') { S.push(accroche('#17171C', '#fff', isDark(b.c2) ? '#fff' : b.c2)); const m = mot(new RegExp('^' + b.name.split(' ')[0].replace(/[^\wÀ-ÿ]/g, '.')), A + reste * .42); if (m > A + 1.2) S.push([A, '#E9E9EF', (c, t) => { poserTexte(c, t, cap(b.pb), { f: 74, h: 260, y: 120, col: encre, t0: .1 }); for (let i = 0; i < 7; i++) { const k = pose(t - .35 - i * .16, .5), y = 668 - i * 36; if (t > .35 + i * .16) { c.save(); c.translate(W / 2 + [0, 26, -20, 14, -30, 18, -8][i], y - (1 - k) * 560); c.rotate([.02, -.05, .06, -.03, .05, -.06, .03][i]); boite(c, -170, -42, 340, 84, 16, '#fff', 1); boite(c, -146, -20, 40, 40, 10, '#D9D9E2'); boite(c, -88, -16, 190 - (i % 3) * 34, 12, 6, '#C9C9D4'); boite(c, -88, 8, 120 + (i % 2) * 40, 10, 5, '#DEDEE6'); c.restore(); } } }]); S.push(site(m > A + 1.2 ? m : A, b.c1, `Avec ${b.name}`)); }
+  if (st === 'aa') { S.push(accroche(clair, encre, fort)); const m = mot(/^Après/, A + reste * .45); S.push([A, '#DADAE2', (c, t) => { poserTexte(c, t, 'Avant', { f: 128, h: 150, y: 120, col: encre }); poserTexte(c, t, cap(b.pb), { f: 66, h: 330, y: 300, col: '#5C5C68', t0: .35 }); const k = pose(t - .5); c.save(); c.translate(W / 2, 642); c.scale(k, k); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.fill(); c.strokeStyle = encre; c.lineWidth = 9; c.lineCap = 'round'; [[t * 5, 48], [t * .8, 32]].forEach(([a, l]) => { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * l, -Math.cos(a) * l); c.stroke(); }); c.restore(); }]); S.push(site(m, b.c1, 'Après')); }
+  if (st === 'r3') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const T = [mot(/^Un$/, A), mot(/^Deux$/, A + reste * .25), mot(/^Trois$/, A + reste * .5)], X = ['C’est simple', 'C’est rapide', `Fait pour les ${b.who}`], C = [clair, b.c2, clair]; T.forEach((q, i) => S.push([i ? q : A, C[i], (c, t) => { const e = C[i] === clair ? encre : sur(C[i]), k = pose(t, .7); c.save(); c.translate(W / 2, 330); c.rotate((1 - k) * -.5); c.scale(k, k); c.fillStyle = C[i] === clair ? fort : e; c.font = `800 430px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(i + 1, 0, 150); c.restore(); poserTexte(c, t, X[i], { f: 80, h: 190, y: 540, col: e, t0: .25 }); }])); const m = T[2] + Math.max(1.5, (fin - T[2]) * .45); if (fin - m > 1.6) S.push(site(m, b.c1, b.name)); }
+  if (st === 'qr') { S.push(accroche(clair, encre, fort)); const m = mot(/^Non/, A + reste * .3), n = m + 1.3; const bulle = (c, t, txt, x, y, w, col, enc, droite) => { const k = pose(t, .5); if (t <= 0) return; c.save(); c.translate(droite ? x + w : x, y + 110); c.scale(k, k); boite(c, droite ? -w : 0, -110, w, 110, 34, col, 1); c.fillStyle = enc; c.font = `800 42px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(txt, droite ? -w / 2 : w / 2, -40); c.restore(); }; S.push([A, mel(b.c1, .8), (c, t) => { bulle(c, t - .1, 'C’est compliqué ?', 44, 270, 410, '#fff', encre, 0); const q = m - A; if (t < q) [0, 1, 2].forEach(i => { const a = pose(t - .5); c.fillStyle = fort; c.globalAlpha = Math.min(1, Math.max(0, a)); c.beginPath(); c.arc(W - 150 + i * 32, 470 + Math.sin(t * 7 - i) * 7, 9, 0, 7); c.fill(); c.globalAlpha = 1; }); bulle(c, t - q, 'Non.', W - 234, 420, 190, b.c1, sur(b.c1), 1); }]); S.push(site(n, b.c2, b.name)); }
+  if (st === 'new') { S.push(accroche(b.c2, sur(b.c2), sur(b.c2))); const m = A + Math.min(2.4, reste * .45); S.push([A, b.c1, (c, t) => { const e = sur(b.c1), k = pose(t - .05, .6); c.save(); c.translate(W / 2, 300); c.rotate(-.07 * k + (1 - k)); c.scale(k, k); boite(c, -190, -56, 380, 112, 56, b.c2); c.fillStyle = sur(b.c2); c.font = `800 62px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('Nouveau', 0, 21); c.restore(); poserTexte(c, t, b.name, { f: 120, h: 300, y: 520, milieu: 1, centre: 1, col: e, t0: .35 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = 210 + 170 * ease((t - .2) / .7), q = 1 - (t - .2) / 1.1; if (t > .2 && q > 0 && Math.sin(a) < .5) { c.save(); c.globalAlpha = q; c.translate(W / 2 + Math.cos(a) * d, 300 + Math.sin(a) * d * .8); c.rotate(a + t * 3); boite(c, -9, -9, 18, 18, 5, i % 2 ? b.c2 : e); c.restore(); } } }]); S.push(site(m, clair, parler(b, 'Regarde ça'))); }
+  /* la page ne reste pas trop longtemps : ce que vend le client reprend tout l'écran */
+  { const [d, fond] = S[S.length - 1], q = fin - d; if (q > 5) { const g = fond === b.c2 ? clair : b.c2, e = g === clair ? encre : sur(g); S.push([d + Math.max(3.4, q * .56), g, (c, t) => { const z = 1 + t * .012; c.save(); c.translate(W / 2, 400); c.scale(z, z); c.translate(-W / 2, -400); poserTexte(c, t, cap(b.what) + '.', { f: 96, h: 520, y: 400, milieu: 1, col: e, fort: e, t0: .12 }); c.restore(); }]); } }
+  S.push([fin, b.c1, (c, t) => { const e = sur(b.c1), k = pose(t - .1, .7); c.save(); c.translate(W / 2, 270); c.scale(k, k); boite(c, -56, -56, 112, 112, 32, b.c2); c.fillStyle = sur(b.c2); c.font = `800 68px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(cap(b.name)[0], 0, 24); c.restore(); const y = poserTexte(c, t, b.name, { f: 96, h: 220, y: 450, milieu: 1, centre: 1, col: e, t0: .25 }); c.save(); c.globalAlpha = Math.min(1, Math.max(0, (t - .6) / .3)); c.fillStyle = e; c.font = `600 25px ${POLICE}`; c.font = `600 ${Math.min(25, 25 * (W - 90) / c.measureText(b.url).width)}px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(b.url, W / 2, y + 34); c.restore(); const q = pose(t - .8, .5); if (t > .8) { c.save(); c.translate(W / 2, y + 128); c.scale(q, q); boite(c, -140, -39, 280, 78, 39, b.c2); c.fillStyle = sur(b.c2); c.font = `800 30px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('Lien en bio', 0, 10); c.restore(); } }]);
+  S.mots = ws; return S;
+}
+/* l'instant à montrer quand la vidéo est à l'arrêt : l'accroche entière, ou l'image propre au style */
+const MEMO = new WeakMap(), montage = v => { if (!MEMO.has(v)) MEMO.set(v, scenes(v)); return MEMO.get(v); }; /* gardé à part : une vidéo enregistrée ne contient que ses mots et ses couleurs */
+const affiche = (v, style) => { const S = montage(v); return style ? Math.min(S[1][0] + (v.style === 'qr' ? 2.4 : 1.9), S[2][0] - .02) : S[1][0] - .02; };
+function draw(c, v, t) {
+  const S = montage(v); let i = S.length - 1; while (i && t < S[i][0]) i--;
+  const peindre = (j, tt) => { c.fillStyle = S[j][1]; c.fillRect(0, 0, W, H); S[j][2](c, tt); };
+  c.save(); c.textAlign = 'left'; c.globalAlpha = 1;
+  const p = (t - S[i][0]) / .5;
+  if (i && p < 1) { const q = p < 0 ? 0 : p * p * (3 - 2 * p), ox = i % 2 ? W * .86 : W * .14, oy = i % 2 ? H * .8 : H * .2; c.save(); c.translate(0, -60 * q); peindre(i - 1, t - S[i - 1][0]); c.restore(); if (q) { c.fillStyle = S[i - 1][1]; } c.save(); c.beginPath(); c.arc(ox, oy, q * 1240, 0, 7); c.clip(); peindre(i, t - S[i][0]); c.restore(); }
+  else peindre(i, t - S[i][0]);
+  /* les mots de la voix, trois par trois, au-dessus des boutons de TikTok */
+  const ws = S.mots; let k = ws.length - 1; while (k > 0 && t < ws[k].t) k--;
+  if (i && i < S.length - 1 && ws[k] && t >= S[1][0]) { const nh = mots(v.hook).length, g = k < nh ? Math.floor(k / 3) * 3 : nh + Math.floor((k - nh) / 3) * 3, grp = ws.slice(g, k < nh ? Math.min(nh, g + 3) : g + 3), f = 34; c.font = `800 ${f}px ${POLICE}`; c.textBaseline = 'alphabetic'; const l = grp.map(x => c.measureText(x.w).width), e = 11, tot = l.reduce((a, x) => a + x, 0) + e * (grp.length - 1), z = Math.min(1, (W - 90) / tot); c.save(); c.translate(W / 2, 792); c.scale(z, z); boite(c, -tot / 2 - 24, -40, tot + 48, 62, 20, '#17171C'); let x = -tot / 2; grp.forEach((m, j) => { c.globalAlpha = g + j <= k ? 1 : .42; c.fillStyle = g + j === k && !isDark(v.brand.c2) ? v.brand.c2 : '#fff'; c.fillText(m.w, x, 3); x += l[j] + e; }); c.restore(); }
+  c.restore(); c.textBaseline = 'alphabetic';
+}
+/* petite image d'une vidéo, dessinée avec les mots et les couleurs du client */
+const vignette = (cv, v, style) => { const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); draw(c, v, affiche(v, style)); };
+const film = (b, style, hook, dur = 20) => ({ brand: b, style, hook, dur, script: makeScript(b, hook, style, dur) });
 class Player { constructor(cv) { this.c = cv.getContext('2d'); this.v = null; this.t = 0; this.on = false; }
-  load(v) { this.stop(); this.v = v; this.t = Math.min(4.2, v.dur - 3); draw(this.c, v, this.t); }
+  load(v) { this.stop(); this.v = v; this.t = affiche(v); draw(this.c, v, this.t); }
   play() { if (!this.v) return; this.on = true; let last = performance.now(); if (this.t >= this.v.dur) this.t = 0;
     const f = now => { if (!this.on) return; this.t += (now - last) / 1000; last = now; if (this.t >= this.v.dur) { this.t = this.v.dur; draw(this.c, this.v, this.t - .01); this.on = false; return; } draw(this.c, this.v, this.t); requestAnimationFrame(f); }; requestAnimationFrame(f); }
   stop() { this.on = false; } toggle() { this.on ? this.stop() : this.play(); } }
@@ -369,7 +362,7 @@ async function renderAdmin() {
   window.MouviaAdmin.ouvrir(async corps => { const c = await loadSb(); if (!c) return { erreur: 'reseau' };
     try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; return await (await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-admin', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })).json(); } catch (e) { return { erreur: 'reseau' }; } });
 }
-function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement Mouvia · 30 €/mois'; }
+function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement 30\u00a0€ par mois'; }
 
 function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
 function currentHook() { return cur.own || hookList()[cur.hook].text; }
@@ -408,7 +401,8 @@ function renderCreer() {
   const b = B();
   $('#siteUrl').textContent = b.url;
   $('#siteOk').textContent = 'Site reconnu';
-  $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><b>${n}</b><span>${d}</span></button>`).join('');
+  $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><canvas width="216" height="384" data-s="${id}" aria-hidden="true"></canvas><b>${n}</b><span>${d}</span></button>`).join('');
+  const vues = () => $$('#styles canvas').forEach(cv => vignette(cv, film(b, cv.dataset.s, currentHook()), 1)); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
   $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; renderCreer(); }));
   $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
   $$('#hooks .hk').forEach(x => x.addEventListener('click', () => { const i = +x.dataset.i; if (i >= 0) { cur.hook = i; cur.own = ''; } renderCreer(); }));
@@ -419,7 +413,7 @@ function renderCreer() {
   $$('#durs .chip').forEach(x => x.addEventListener('click', () => { cur.dur = +x.dataset.d; renderCreer(); }));
   const left = QUOTA - usedNow(me());
   $('#gen').disabled = left <= 0; $('#gen').textContent = left > 0 ? 'Générer ma vidéo · 1 crédit' : 'Plus de crédit ce mois';
-  if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Aperçu de ta vidéo. Touche pour lire.'; }
+  if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Touche la vidéo pour la lire.'; }
 }
 $('#manque').addEventListener('submit', e => { e.preventDefault(); const d = me(), v = id => $(id).value.trim().replace(/[.!]+$/, '');
   if (!v('#mqWhat') || !v('#mqWho') || !v('#mqPb')) return toast('Remplis les trois lignes.');
@@ -458,10 +452,11 @@ $('#dl').addEventListener('click', () => { if (cur.last) exportVideo(cur.last); 
 
 function renderPlan() {
   const b = B(), d = me(); cur.week = cur.week || 0; const w = cur.week;
-  $('#planHead').innerHTML = [['Ta niche', cap(b.who)], ['Le problème que tu règles', cap(b.pb)], ['Ton objectif du mois', 'Tes 10 premiers inscrits']].map(([k, v]) => `<div class="card" style="padding:20px"><div class="note" style="font-weight:600">${k}</div><b style="font-size:17px">${esc(v)}</b></div>`).join('');
+  $('#planHead').innerHTML = [['Tu parles à', cap(b.who)], ['Le problème que tu règles', cap(b.pb)], ['Ton objectif du mois', 'Tes 10 premiers inscrits']].map(([k, v]) => `<div class="card" style="padding:20px"><div class="note" style="font-weight:600">${k}</div><b style="font-size:17px">${esc(v)}</b></div>`).join('');
   $('#wtabs').innerHTML = WEEKS.map((g, i) => { const n = DAYS.filter((_, j) => d.done[i + '-' + j]).length; return `<button class="${i === w ? 'on' : ''}" data-w="${i}" aria-pressed="${i === w}"><b>Semaine ${i + 1} · ${n}/7</b><small>${g}</small></button>`; }).join('');
   $$('#wtabs button').forEach(x => x.addEventListener('click', () => { cur.week = +x.dataset.w; renderPlan(); }));
-  $('#days').innerHTML = DAYS.map((day, j) => { const k = w + '-' + j, on = !!d.done[k], st = STYLES.find(s => s[0] === WEEK_STYLE[w][j]); return `<div class="day"><button class="tick ${on ? 'on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Marquer comme pas fait' : 'Marquer comme fait'} : ${day}">${on ? '✓' : ''}</button><div class="bd"><div><b>${day}</b> <span class="note">${st[1]} · à tester vers ${HOURS[j]}</span></div><b style="font-size:16px">« ${esc(planHook(b, w, j))} »</b><span class="small soft">Action du jour : ${ACTIONS[j]}</span></div><button class="btn ghost" data-w="${w}" data-j="${j}">Créer</button></div>`; }).join('');
+  $('#days').innerHTML = DAYS.map((day, j) => { const k = w + '-' + j, on = !!d.done[k], st = STYLES.find(s => s[0] === WEEK_STYLE[w][j]); return `<div class="day ${on ? 'fait' : ''}"><button class="tick ${on ? 'on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Marquer comme pas fait' : 'Marquer comme fait'} : ${day}">${on ? '✓' : ''}</button><canvas width="162" height="288" data-j="${j}" aria-hidden="true"></canvas><div class="bd"><div><b>${day}</b> <span class="note">${st[1]} · à tester vers ${HOURS[j]}</span></div><b style="font-size:16px">«\u00a0${esc(colle(planHook(b, w, j)))}\u00a0»</b><span class="small soft">Action du jour : ${ACTIONS[j]}</span></div><button class="btn ghost" data-w="${w}" data-j="${j}">Créer</button></div>`; }).join('');
+  const vues = () => $$('#days canvas').forEach(cv => vignette(cv, film(b, WEEK_STYLE[w][+cv.dataset.j], colle(planHook(b, w, +cv.dataset.j))))); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
   $$('#days .tick').forEach(x => x.addEventListener('click', () => { d.done[x.dataset.k] = !d.done[x.dataset.k]; save(); renderPlan(); }));
   $$('#days .btn').forEach(x => x.addEventListener('click', () => { const ww = +x.dataset.w, j = +x.dataset.j; cur.own = planHook(b, ww, j); cur.style = WEEK_STYLE[ww][j]; cur.last = null; location.hash = 'espace-creer'; }));
   $('#bio').textContent = `${cap(b.what)}. Pour les ${b.who}. ${parler(b, 'Essaie')}, le lien est juste ici.`;
@@ -473,7 +468,11 @@ $('#copyBio').addEventListener('click', () => copy($('#bio').textContent, 'Bio c
 
 function renderVideos() {
   const d = me(); $('#vidCount').textContent = d.videos.length ? `${d.videos.length} vidéo${d.videos.length > 1 ? 's' : ''}. Touche une vidéo pour la lire.` : '';
-  if (!d.videos.length) { $('#vids').innerHTML = `<div class="empty" style="grid-column:1/-1"><b style="font-size:18px">Pas encore de vidéo</b><span>Ta première vidéo est à deux clics.</span><a class="btn" href="#espace-creer">Créer ma première vidéo</a></div>`; return; }
+  if (!d.videos.length) { const b = B(), I = [0, 1, 3, 5]; $('#vidCount').textContent = 'Pas encore de vidéo. En voilà quatre, déjà écrites pour ton site.';
+    $('#vids').innerHTML = I.map(j => `<div class="vid"><canvas width="540" height="960" data-j="${j}" aria-label="Lire l’aperçu"></canvas><div class="small"><b>${esc(colle(planHook(b, 0, j)))}</b></div><div class="r"><button class="btn cta" data-j="${j}">Créer celle-ci</button></div></div>`).join('');
+    const J = I.map((j, i) => { const p = new Player($$('#vids canvas')[i]); p.load(film(b, WEEK_STYLE[0][j], colle(planHook(b, 0, j)))); return p; });
+    $$('#vids canvas').forEach((cv, i) => cv.addEventListener('click', () => { J.forEach((p, k) => k !== i && p.stop()); J[i].toggle(); }));
+    $$('#vids button').forEach(x => x.addEventListener('click', () => { cur.own = planHook(b, 0, +x.dataset.j); cur.style = WEEK_STYLE[0][+x.dataset.j]; cur.last = null; location.hash = 'espace-creer'; })); return; }
   $('#vids').innerHTML = d.videos.map(v => `<div class="vid"><canvas width="540" height="960" data-id="${esc(v.id)}" aria-label="Lire la vidéo"></canvas><div class="small"><b>${esc(v.hook)}</b></div><div class="note">${esc(v.date)} · ${STYLES.find(s => s[0] === v.style)[1]} · ${v.dur} s</div><div class="r"><button class="btn dark" data-a="dl">Télécharger</button><button class="btn ghost" data-a="cap" data-id="${esc(v.id)}">Légende</button><button class="btn ghost" data-a="del" data-id="${esc(v.id)}" aria-label="Supprimer">✕</button></div></div>`).join('');
   const players = {};
   $$('#vids canvas').forEach(cv => { const v = d.videos.find(x => x.id === cv.dataset.id); const p = players[v.id] = new Player(cv); p.load(v); cv.addEventListener('click', () => { Object.values(players).forEach(o => o !== p && o.stop()); p.toggle(); }); });
@@ -529,7 +528,7 @@ function dlCarr(c, b) {
 const lireMarque = () => ({ ...me().brand, url: cleanUrl($('#bUrl').value) || me().brand.url, name: $('#bName').value.trim() || me().brand.name, what: $('#bWhat').value.trim(), who: $('#bWho').value.trim().replace(/^(les|des|aux) /i, ''), pb: $('#bPb').value.trim().replace(/[.!?]+$/, '').replace(/^(de |d’|d')/i, ''), c1: $('#bC1').value, c2: $('#bC2').value, ban: $('#bBan').value.trim(), tone: ($('#tone .chip.on') || {}).dataset?.v || 'tu' });
 function apercuMarque() {
   const m = lireMarque(), b = { ...m, what: m.what || FB.what, who: m.who || FB.who, pb: m.pb || FB.pb }, hook = parler(b, HOOKS[0][0][1](b)), C = CARS(b);
-  draw($('#mqVideo').getContext('2d'), { brand: b, style: 'pb', hook, dur: 20, script: makeScript(b, hook, 'pb', 20) }, 5);
+  draw($('#mqVideo').getContext('2d'), { brand: b, style: 'pb', hook, dur: 20, script: makeScript(b, hook, 'pb', 20) }, 7.4);
   [['#mqCar1', 0, 0], ['#mqCar2', 0, 3]].forEach(([id, c, k]) => { const x = $(id).getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[c].s, k); });
   $$('#pals button').forEach(p => p.classList.toggle('on', p.dataset.a.toLowerCase() === m.c1.toLowerCase() && p.dataset.z.toLowerCase() === m.c2.toLowerCase()));
 }
