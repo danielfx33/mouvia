@@ -347,12 +347,15 @@ async function synthesize(v,owner){
   if(!c||db.session!==owner)throw Error('session');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
   try{
-    const {data,error}=await c.functions.invoke('mouvia-voix',{body:{texte:v.script,voix:v.voice},signal:controller.signal});
-    if(error){
-      let detail;
-      try{detail=await error.context.json()}catch{}
-      throw Error(detail?.erreur || (controller.signal.aborted?'timeout':'serveur'));
-    }
+    const session=(await c.auth.getSession()).data.session;
+    if(!session || session.user.email?.toLowerCase()!==owner)throw Error('session');
+    const res=await fetch(CFG.supabaseUrl+'/functions/v1/mouvia-voix',{
+      method:'POST',signal:controller.signal,
+      headers:{'Content-Type':'application/json',apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+session.access_token},
+      body:JSON.stringify({texte:v.script,voix:v.voice})
+    });
+    const data=await res.json();
+    if(!res.ok)throw Error(data?.erreur || 'serveur');
     if(!data?.audio || data.type!=='audio/mpeg')throw Error(data?.erreur||'serveur');
     const buf=Uint8Array.from(atob(data.audio),x=>x.charCodeAt(0)).buffer;
     const voice=await audioEngine().decodeAudioData(buf.slice(0));
