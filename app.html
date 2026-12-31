@@ -261,15 +261,15 @@
 </div>
 <div class="card" hidden style="display:none">
 <b style="font-size:17px">La voix</b><div class="chips" id="voices"></div>
-<button class="btn ghost" id="listen" style="align-self:flex-start">Écouter un extrait</button>
+<button class="btn ghost" id="listen" style="align-self:flex-start">Aperçu avec la voix du navigateur</button>
 </div>
 <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b class="stp"><i>4</i>La durée</b><div class="chips" id="durs"></div></div>
-<div class="genbar"><button class="btn big cta" id="gen">Générer ma vidéo · 1 crédit</button></div>
+<p class="note">La création envoie le texte de la vidéo à ElevenLabs pour la voix. Télécharger à nouveau ce film sur ce navigateur ne consomme aucun crédit supplémentaire.</p><div class="genbar"><button class="btn big cta" id="gen">Générer ma vidéo · 1 crédit</button></div>
 </div>
 <div class="preview">
 <div class="stage"><canvas id="cv" width="540" height="960"></canvas><button class="play" id="cvPlay" aria-label="Lire ou mettre en pause l'aperçu"></button></div>
 <div class="prog" id="prog" hidden></div>
-<p class="small soft" id="cvStatus" style="text-align:center">Aperçu en direct. Touche la vidéo pour la lire.</p>
+<p class="small soft" aria-live="polite" id="cvStatus" style="text-align:center">Aperçu en direct. Touche la vidéo pour la lire.</p>
 <div id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:10px">
 <button class="btn big cta" id="dl">Télécharger en MP4</button>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" id="editTxt">Modifier le texte</button><button class="btn ghost" id="copyCap">Copier la légende</button></div>
@@ -360,6 +360,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="app.js?v=2612a"></script>
+<script src="app.js?v=3112audio1"></script>
 <script src="/mesure.js" defer></script></body>
 </html>
