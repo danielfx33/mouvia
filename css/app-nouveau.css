@@ -93,3 +93,4 @@
 @font-face{font-family:"Mouvia Titre";font-weight:600;font-display:block;src:url(../polices/titre-600.woff2) format("woff2")}
 @font-face{font-family:"Mouvia Titre";font-weight:700;font-display:block;src:url(../polices/titre-700.woff2) format("woff2")}
 .app .stage.large{max-width:520px;aspect-ratio:16/9;border-radius:20px}.app .stage.large canvas,.app .stage.large .play{border-radius:20px}.app .vid canvas.large{aspect-ratio:16/9}#formatBox[hidden],#dureeBox[hidden]{display:none!important}
+dialog .btn:not(.ghost),.modal .btn:not(.ghost),#onbGo{background:#5E5CE6;color:#fff;box-shadow:none}dialog .btn:not(.ghost):hover,.modal .btn:not(.ghost):hover,#onbGo:hover{background:#4543CF}
