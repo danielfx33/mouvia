@@ -87,3 +87,4 @@
 .app .chip.on,.modal .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 @media(max-width:860px){.main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
 @media(max-width:860px){.side-nav nav button.on{background:transparent;color:var(--accink)}}
+dialog .btn:not(.ghost),.modal .btn:not(.ghost),#onbGo{background:#5E5CE6;color:#fff;box-shadow:none}dialog .btn:not(.ghost):hover,.modal .btn:not(.ghost):hover,#onbGo:hover{background:#4543CF}
