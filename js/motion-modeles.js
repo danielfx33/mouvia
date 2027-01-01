@@ -68,28 +68,32 @@ MODELES.affiche = async function (f, format) {
     A.forEach((m, i) => { const t0 = i * d, u = T - t0; if (u < 0 || (i < A.length - 1 && T >= t0 + d + .22)) return;
       const k = res(u + .06, .72, 17), out = i < A.length - 1 ? ioE(pr(T, t0 + d - .06, .28)) : 0, e = 1 + .05 * u, h = (H - 2 * mg) * (.35 + .65 * k) * e;
       c.save(); if (i) { const v = ioE(pr(T, t0 - .06, .28)); c.beginPath(); c.rect(0, H * (1 - v), W, H); c.clip(); c.fillStyle = i % 2 ? K.b : K.a; c.fillRect(0, 0, W, H); }
-      bloc(c, m, mg, (i % 2 ? H - mg - h : mg) - out * H * .25, W - 2 * mg, h, i % 2 ? K.a : K.b); c.restore(); });
+      const co = i % 2 ? K.a : K.b, nat = taille(AFF, m, W - 2 * mg, 1e4, -.03) * AFF.cap, n = Math.max(1, Math.round((H - mg) / (nat * 1.45 + mg * .6)));
+      if (n < 2) bloc(c, m, mg, (i % 2 ? H - mg - h : mg) - out * H * .25, W - 2 * mg, h, co);
+      else { const e0 = mg * .6, hl = (H - 2 * mg - e0 * (n - 1)) / n; for (let j = 0; j < n; j++) { const q = res(u + .06 - j * .055, .7, 15); if (q > 0) bloc(c, m, mg, mg + j * (hl + e0) + (1 - q) * hl * .5 - out * H * .25, W - 2 * mg, hl * q, co); } }
+      c.restore(); });
   }
   /* 2 – 3,5 s : le plat roule à travers l'écran et tire la couleur suivante derrière lui */
   son(t1 - .12, 'whoosh', 1);
   const tP = t1 + .55, t3 = Math.ceil((tP + P.length * .14 + 1.3) / (2 * G)) * 2 * G;
+  const LP = P.length, nh = haut ? Math.ceil(LP / 2) : LP, accP = t => /[ÀÂÉÈÊËÎÏÔÙÛÇ]/.test(t), eP = mg * (accP(P.slice(1).join('')) ? 1 : .55), aP = haut && accP(P[0]) ? mg * .7 : 0, hP = haut ? Math.min(250, (H - 2 * rp - mg * 3.4 - aP - eP * Math.max(0, nh - 1)) / (nh + (LP > nh ? 1 : 0))) : (H - 2.4 * mg - eP * (LP - 1)) / LP;
+  const yPl = haut ? ((mg * 1.3 + aP + nh * hP + (nh - 1) * eP) + (H - mg * 1.3 - (LP - nh) * hP - Math.max(0, LP - nh - 1) * eP)) / 2 : CY;
   function s2(c, T) {
     const k = ioC(pr(T, t1 - .15, 1)), dist = (haut ? W : W) + rp * 2.4, XP = haut ? CX : W * .73, x = -rp * 1.2 + k * (XP + rp * 1.2), fin = ioQ(pr(T, t3 - .32, .5)), r = mix(rp, M * 1.15, fin);
     c.save(); c.beginPath(); c.rect(-10, 0, x + 10 + (k > .5 ? (k - .5) * 2 * W : 0), H); c.clip(); fond(c, K.c);
-    const LP = P.length, nh = Math.ceil(LP / 2), wt = haut ? W - 2 * mg : W * .44, acc = /[ÀÂÉÈÊËÎÏÔÙÛÇ]/.test(P.slice(1).join('')), zone = haut ? CY - rp - mg * 1.6 : H - 2.4 * mg;
-    P.forEach((m, i) => { const q = res(T - tP - i * .14, .72, 13), e = mg * (acc ? .95 : .5); if (q <= 0) return; let h, y; if (haut) { const n = i < nh ? nh : LP - nh, j = i < nh ? i : i - nh; h = Math.min(330, (zone - e * (n - 1)) / n); y = i < nh ? mg * 1.2 + j * (h + e) : H - mg * 1.2 - (n - j) * h - (n - 1 - j) * e; } else { h = (zone - e * (LP - 1)) / LP; y = mg * 1.4 + i * (h + e); } const hq = h * (.08 + .92 * q); bloc(c, m, mg, haut && i >= nh ? y + h - hq : y, wt, hq, K.d); });
+    const wt = haut ? W - 2 * mg : W * .44; P.forEach((m, i) => { const q = res(T - tP - i * .14, .72, 13); if (q <= 0) return; const hq = hP * (.08 + .92 * q), bas = haut && i >= nh, y = haut ? (bas ? H - mg * 1.3 - (LP - i) * hP - (LP - 1 - i) * eP : mg * 1.3 + aP + i * (hP + eP)) : mg * 1.4 + i * (hP + eP); bloc(c, m, mg, bas ? y + hP - hq : y, wt, hq, K.d); });
     c.restore();
-    plat(c, 0, mix(x, CX, fin), CY + Math.sin(k * Math.PI) * -M * .05, r, (x - XP) / rp + T * .12 + fin * 1.2, 1);
+    plat(c, 0, mix(x, CX, fin), mix(yPl, CY, fin) + Math.sin(k * Math.PI) * -M * .05, r, (x - XP) / rp + T * .12 + fin * 1.2, 1);
   }
   P.forEach((_, i) => son(tP + i * .14, 'tic', .9)); son(t3 - .3, 'whoosh', .9);
   /* les plats : un cercle de couleur s'ouvre, le nom tourne autour comme une étiquette */
   const dP = 2 * G, F3 = [[K.d, K.c, K.b], [K.a, K.b, K.c], [K.c, K.d, K.a]], t4 = t3 + f.plats.length * dP;
   const anneau = (c, t, r, a, s, coul) => { const u = HAUT(t) + '  •  '; let n = Math.max(1, Math.round(TAU * r / large(AFF, s, u, -.01))), txt = [...u.repeat(n)], tot = large(AFF, s, u.repeat(n)), ang = a; c.font = police(AFF, s); c.fillStyle = coul; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; if ('letterSpacing' in c) c.letterSpacing = '0px'; for (const l of txt) { const w = large(AFF, s, l) / tot * TAU; c.save(); c.rotate(ang + w / 2); c.translate(0, -r); c.fillText(l, 0, 0); c.restore(); ang += w; } };
   function s3(c, T) {
-    f.plats.forEach((p, i) => { const t0 = t3 + i * dP, u = T - t0; if (u < -.02 || (i < f.plats.length - 1 && u > dP + .5)) return; const [fo, te] = F3[i % 3], k = oE(pr(u, -.02, .75)), sens = i % 2 ? -1 : 1, e = res(u - .02, .62, 11), rr = M * .335, D = Math.hypot(W, H) / 2;
+    f.plats.forEach((p, i) => { const t0 = t3 + i * dP, u = T - t0; if (u < -.02 || (i < f.plats.length - 1 && u > dP + .5)) return; const [fo, te] = F3[i % 3], k = oE(pr(u, -.02, .75)), sens = i % 2 ? -1 : 1, e = res(u - .02, .62, 11), rr = M * (haut ? .36 : .335), D = Math.hypot(W, H) / 2;
       c.save(); c.beginPath(); c.arc(CX, CY, D * k, 0, 7); c.clip(); fond(c, fo); c.translate(CX, CY);
-      const tourne = sens * (T * .32 + 2.2 * (1 - oQ(pr(u, 0, 1)))), s = M * .115, pas = s * .98;
-      for (let j = 0; j < (haut ? 7 : 7); j++) { const q = res(u - .05 - j * .05, .75, 12); if (q <= 0) continue; const r = rr + M * .045 + j * pas; c.globalAlpha = 1; anneau(c, p.nom, r * (.5 + .5 * q), (j % 2 ? -1 : 1) * tourne + j * .7, s, j === 0 ? te : te); }
+      const tourne = sens * (T * .32 + 2.2 * (1 - oQ(pr(u, 0, 1)))), s = M * (haut ? .092 : .115), pas = s * 1.02;
+      for (let j = 0; j < (haut ? 9 : 7); j++) { const q = res(u - .05, .75, 11), al = pr(u, .1 + j * .045, .12); if (al <= 0) continue; const r = rr + M * (haut ? .032 : .045) + j * pas; c.globalAlpha = al; anneau(c, p.nom, r * (.6 + .4 * q), (j % 2 ? -1 : 1) * tourne + j * .7, s, te); } c.globalAlpha = 1;
       plat(c, i, 0, 0, rr * (.2 + .8 * e), sens * (-2.4 * (1 - oQ(pr(u, 0, .9))) + u * .35), 1); c.restore(); });
   }
   f.plats.forEach((_, i) => { son(t3 + i * dP, 'basse', .8); son(t3 + i * dP - .1, 'whoosh', .55); son(t3 + i * dP + .04, 'pop', .8); });
@@ -97,11 +101,11 @@ MODELES.affiche = async function (f, format) {
   const t5 = t4 + 4 * G, NP = 8;
   function s4(c, T) {
     const u = T - t4, k = oE(pr(u, -.02, .6)), D = Math.hypot(W, H) / 2; c.save(); c.beginPath(); c.arc(CX, CY, D * k, 0, 7); c.clip(); fond(c, K.b);
-    const e = res(u - .42, .58, 9), fin = iC(pr(T, t5 - .42, .42)), r = M * (haut ? .5 : .47), rot = u * .16 + .2 - .9 * (1 - oQ(pr(u, 0, .8)));
+    const e = res(u - .42, .58, 9), fin = iC(pr(T, t5 - .42, .42)), r = M * (haut ? .5 : .47), rot = haut ? -.9 * (1 - oQ(pr(u, 0, .42))) + u * .012 : u * .16 + .2 - .9 * (1 - oQ(pr(u, 0, .8)));
     const ec = (haut ? M * .36 : M * .36) * e + fin * H;
     /* la phrase */
-    { const wq = haut ? W * .6 : W * .36, tot = haut ? M * .44 : M * .4, e = M * .025, L = Q.map(m => taille(AFF, m, wq, 1e4, -.03) * AFF.cap), kh = Math.min(1.9, (tot - e * (Q.length - 1)) / L.reduce((a, b) => a + b, 0)), ht = L.reduce((a, b) => a + b * kh, 0) + e * (Q.length - 1); let y = CY - ht / 2; Q.forEach((m, i) => { const q = res(u - .46 - i * .1, .6, 13), h = L[i] * kh; if (q > 0) { c.save(); c.translate(CX, y + h / 2); c.scale(q * (1 - fin), q * (1 - fin)); bloc(c, m, -wq / 2, -h / 2, wq, h, K.a); c.restore(); } y += h + e; }); }
-    for (let i = 0; i < NP; i++) { const a = rot + (i + .5) * TAU / NP, x = CX + Math.cos(a) * ec * (haut ? 1 : 1.5), y = CY + Math.sin(a) * ec * (haut ? 1.5 : 1), da = TAU / NP / 2; c.save(); c.translate(x, y); c.rotate(rot + e * .1 * (i % 2 ? 1 : -1)); c.beginPath(); c.moveTo(0, 0); const m = (i + .5) * TAU / NP; c.arc(0, 0, r * 1.02, m - da - .004, m + da + .004); c.closePath(); c.clip(); c.drawImage(disque[0], -r, -r, r * 2, r * 2); c.restore(); }
+    { const wq = haut ? W - 2 * mg : W * .36, tot = haut ? H * .31 : M * .4, e = M * .025, L = Q.map(m => taille(AFF, m, wq, 1e4, -.03) * AFF.cap), kh = Math.min(1.9, (tot - e * (Q.length - 1)) / L.reduce((a, b) => a + b, 0)), ht = L.reduce((a, b) => a + b * kh, 0) + e * (Q.length - 1); let y = CY - ht / 2; Q.forEach((m, i) => { const q = res(u - .46 - i * .1, .6, 13), h = L[i] * kh; if (q > 0) { c.save(); c.translate(CX, y + h / 2); c.scale(q * (1 - fin), q * (1 - fin)); bloc(c, m, -wq / 2, -h / 2, wq, h, K.a); c.restore(); } y += h + e; }); }
+    for (let i = 0; i < NP; i++) { const a = rot + (i + .5) * TAU / NP, sg = Math.sin(a) > 0 ? 1 : -1, x = CX + Math.cos(a) * (haut ? M * .07 * e : ec * 1.5), y = CY + (haut ? sg * (H * .2 * e + fin * H * .6) + Math.sin(a) * M * .05 * e : Math.sin(a) * ec), da = TAU / NP / 2; c.save(); c.translate(x, y); c.rotate(rot + e * .1 * (i % 2 ? 1 : -1)); c.beginPath(); c.moveTo(0, 0); const m = (i + .5) * TAU / NP; c.arc(0, 0, r * 1.02, m - da - .004, m + da + .004); c.closePath(); c.clip(); c.drawImage(disque[0], -r, -r, r * 2, r * 2); c.restore(); }
     c.restore();
   }
   son(t4, 'whoosh', .6); son(t4 + .42, 'impact', .55); son(t4 + .5, 'pop', .9);
