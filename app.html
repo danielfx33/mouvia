@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><script>(()=>{const retour=/^#(access_token|error)/.test(location.hash)||/[?&](code|error)=/.test(location.search);const v=()=>{const h=location.hash;if(retour&&h.length<2)return;/* Google : Supabase vide l’adresse après avoir lu la session, on reste ici */if(!/^#(connexion|offre|paiement|bienvenue|espace|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v);window.MV_FILE=[];addEventListener('error',e=>{if((e.filename||'').startsWith(location.origin))MV_FILE.push(['probleme','erreur_page',e.message])})})()</script>
+<meta charset="utf-8"><script>(()=>{const retour=/^#(access_token|error)/.test(location.hash)||/[?&](code|error)=/.test(location.search);const v=()=>{const h=location.hash;if(retour&&h.length<2)return;/* Google : Supabase vide l’adresse après avoir lu la session, on reste ici */if(!/^#(connexion|offre|paiement|bienvenue|espace|nouveau-mdp|access_token|error)/.test(h)&&!/[?&](sid|code|error)=/.test(location.search))location.replace('/'+(h==='#accueil'?'':h))};v();addEventListener('hashchange',v);window.MV_FILE=[];addEventListener('error',e=>{if((e.filename||'').startsWith(location.origin))MV_FILE.push(['probleme','erreur_page',e.message])})})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="robots" content="noindex">
@@ -169,10 +169,25 @@
 <div class="field"><label for="lgPass">Mot de passe</label><input class="in" id="lgPass" type="password" autocomplete="current-password"></div>
 <button class="btn big" type="submit">Se connecter</button>
 <button class="btn ghost" type="button" id="forgot">Mot de passe oublié ?</button>
+<p class="soft" id="lgInfo" role="status" hidden></p>
 </form>
 <p class="note">Pas encore de compte ? <a href="#offre">Commencer pour 30 € par mois</a></p>
 </div></div>
 </div>
+</div>
+
+<!-- ============ NOUVEAU MOT DE PASSE ============ -->
+<div class="view" id="v-mdp">
+<div class="auth solo"><div class="form"><div class="box">
+<a class="logo wm neuf" href="/" aria-label="Mouvia"><svg class="mot" viewBox="100 -1510 6970 1540" aria-hidden="true"><g fill="currentColor"><path transform="translate(0 0)" d="M104 0H399V-623C399 -759 483 -835 588 -835C691 -835 763 -764 763 -654V0H1047V-636C1047 -754 1118 -835 1232 -835C1333 -835 1411 -773 1411 -646V0H1705V-700C1705 -942 1554 -1078 1351 -1078C1198 -1078 1068 -1001 1013 -872C969 -1001 850 -1078 708 -1078C574 -1078 451 -1009 388 -866V-1056H104Z"/><path transform="translate(3304 0)" d="M475 22C627 22 734 -46 805 -166V0H1094V-1056H800V-469C800 -305 715 -232 593 -232C470 -232 399 -307 399 -449V-1056H104V-395C104 -128 250 22 475 22Z"/><path transform="translate(4457 0)" d="M403 0H731L1123 -1056H817L645 -534C620 -451 595 -367 571 -284C547 -367 522 -451 495 -534L321 -1056H12Z"/><path transform="translate(5545 0)" d="M104 0H399V-1056H104ZM251 -1189C348 -1189 419 -1256 419 -1346C419 -1436 348 -1503 251 -1503C154 -1503 83 -1436 83 -1346C83 -1256 154 -1189 251 -1189Z"/><path transform="translate(6002 0)" d="M427 18C589 18 680 -46 736 -149H740V0H1028V-716C1028 -942 862 -1078 573 -1078C283 -1078 111 -940 98 -722H375C382 -803 454 -859 564 -859C672 -859 737 -805 737 -727V-720C737 -652 669 -643 476 -624C256 -604 64 -536 64 -298C64 -87 216 18 427 18ZM509 -187C410 -187 346 -231 346 -306C346 -390 426 -429 527 -444C622 -459 705 -473 739 -492V-386C739 -272 651 -187 509 -187Z"/></g><g class="o"><path d="M2251.3 -1072.5A552 552 0 0 0 2251.3 16.5A622 622 0 0 1 2251.3 -1072.5Z" opacity="0.22"/><path d="M2461.3 -1072.5A552 552 0 0 0 2461.3 16.5A622 622 0 0 1 2461.3 -1072.5Z" opacity="0.5"/><circle cx="2762" cy="-528" r="552"/></g></svg></a>
+<div><h1>Ton nouveau mot de passe</h1><p class="soft" style="margin-top:8px">Choisis-le, et tu entres directement dans ton espace.</p></div>
+<div class="err" id="nmErr"></div>
+<form id="nmForm" novalidate style="display:flex;flex-direction:column;gap:14px">
+<div class="field"><label for="nmPass">Nouveau mot de passe (8 caractères minimum)</label><input class="in" id="nmPass" type="password" autocomplete="new-password"></div>
+<button class="btn big" type="submit">Enregistrer et entrer</button>
+</form>
+<p class="note"><a href="#connexion">Retour à la connexion</a></p>
+</div></div></div>
 </div>
 
 <!-- ============ PAIEMENT ============ -->
@@ -249,7 +264,9 @@
 <div style="display:flex;flex-direction:column;gap:16px">
 <div class="card" style="display:flex;flex-direction:column;gap:10px">
 <b class="stp"><i>1</i>Ton site</b>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span id="siteUrl" style="font-weight:600"></span><span class="pill" id="siteOk">Site analysé</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span id="siteUrl" style="font-weight:600"></span><span class="pill" id="siteOk" role="status"></span><button class="lien-b" type="button" id="siteRefaire" hidden>Lire mon site</button></div>
+<form id="siteForm" hidden style="display:flex;flex-wrap:wrap;gap:10px"><input class="in" id="siteNeuf" type="text" inputmode="url" autocapitalize="off" aria-label="Le lien de ton site" placeholder="ton-site.base44.app" style="flex:1 1 220px"><button class="btn cta" type="submit">Lire mon site</button></form>
+<p class="note" id="siteNote"></p>
 <p class="note">Pour changer de site ou corriger ce que Mouvia a compris : <a href="#espace-marque">Ma marque</a>.</p>
 </div>
 <div class="card" style="display:flex;flex-direction:column;gap:12px"><b class="stp"><i>2</i>Le style</b><div class="opts" id="styles"></div></div>
@@ -308,8 +325,8 @@
 <section class="pane" id="p-marque">
 <div><h1>Ma marque</h1><p class="soft">Écris, choisis tes couleurs, et regarde tes vidéos changer à côté.</p></div>
 <div class="mrq"><form class="card" id="brandForm">
-<div class="deux"><div class="field"><label for="bUrl">Le lien de ton site</label><input class="in" id="bUrl" type="text" inputmode="url" autocapitalize="off"></div>
-<div class="field"><label for="bName">Son nom</label><input class="in" id="bName" maxlength="28"><button class="lien-b" type="button" id="reanalyse">Reprendre le nom du lien</button></div></div>
+<div class="deux"><div class="field"><label for="bUrl">Le lien de ton site</label><input class="in" id="bUrl" type="text" inputmode="url" autocapitalize="off"><button class="lien-b" type="button" id="reanalyse">Relire mon site</button></div>
+<div class="field"><label for="bName">Son nom</label><input class="in" id="bName" maxlength="40"></div></div>
 <div class="field"><label for="bWhat">Ce que tu vends, en une phrase</label><input class="in" id="bWhat" maxlength="90" placeholder="un outil pour faire un devis propre en 3 clics"></div>
 <div class="field"><label for="bWho">À qui, au pluriel</label><input class="in" id="bWho" maxlength="50" placeholder="artisans du bâtiment"></div>
 <div class="field"><label for="bPb">Le problème que tu règles, avec un verbe</label><input class="in" id="bPb" maxlength="70" placeholder="perdre tes soirées sur tes devis"></div>
@@ -339,12 +356,9 @@
 
 <div class="modal" id="onb"><div class="card">
 <b style="font-size:24px;letter-spacing:-.01em">Bienvenue sur Mouvia</b>
-<p class="soft">Colle le lien du site que tu as fait avec TrendSaaS : Mouvia l’analyse et prépare tes accroches et ton plan.</p>
+<p class="soft">Colle le lien de ton site, c’est tout. Mouvia le lit et prépare tes vidéos avec tes mots, tes couleurs et tes photos.</p>
 <form id="onbForm" style="display:flex;flex-direction:column;gap:14px">
 <div class="field"><label for="oUrl">Le lien de ton site Base44</label><input class="in" id="oUrl" type="text" inputmode="url" autocapitalize="off" placeholder="ton-site.base44.app"></div>
-<div class="field"><label for="oWhat">Ce que tu vends, en une phrase</label><input class="in" id="oWhat" placeholder="un outil pour faire un devis propre en 3 clics"></div>
-<div class="field"><label for="oWho">À qui (au pluriel)</label><input class="in" id="oWho" placeholder="artisans du bâtiment"></div>
-<div class="field"><label for="oPb">Le problème que tu règles (commence par un verbe)</label><input class="in" id="oPb" placeholder="perdre tes soirées sur tes devis"></div>
 <div class="err" id="onbErr"></div>
 <div class="analyse" id="anal" hidden></div>
 <button class="btn big cta" type="submit" id="onbGo">C’est parti</button>
@@ -360,6 +374,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="app.js?v=3112audio2"></script>
+<script src="app.js?v=0101a"></script>
 <script src="/mesure.js" defer></script></body>
 </html>

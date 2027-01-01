@@ -58,6 +58,20 @@ const DEMO_BRAND = { url: 'devis-express.base44.app', name: 'Devis Express', wha
 
 /* « de » devient « d’ » devant une voyelle : « marre d’attendre » */
 const de = x => (/^[aeiouyhàâéèêëîïôûœ]/i.test(x) ? 'd’' : 'de ') + x;
+/* ce qui a été lu sur le vrai site du client. Au « vous », on ne garde que les phrases qui ne tutoient pas. */
+const dispo = (b, x) => x && !(b.tone === 'vous' && /(^|[^a-zà-ÿ])(tu|te|toi|ton|ta|tes|t[’'])([^a-zà-ÿ]|$)/i.test(x)) ? x : '';
+const sesAccroches = b => (b.accroches || []).filter(x => dispo(b, x)).slice(0, 6);
+const sesPhotos = new Map(); /* adresse → image prête pour la vidéo, null si elle ne peut pas servir */
+function photo(u, pret) {
+  if (!u) return null; const q = sesPhotos.get(u);
+  if (q) { if (q.im === undefined && pret) q.suite.push(pret); return q.im || null; }
+  const f = { im: undefined, suite: pret ? [pret] : [] }, im = new Image(); sesPhotos.set(u, f); im.crossOrigin = 'anonymous';
+  const fin = x => { if (f.im !== undefined) return; f.im = x; f.suite.splice(0).forEach(g => g()); };
+  im.onload = () => fin(im.naturalWidth ? im : null); im.onerror = () => fin(null); setTimeout(() => fin(null), 9000); im.src = u; return null;
+}
+const photosPretes = b => Promise.all([b.logo, ...(b.photos || []).slice(0, 4)].filter(Boolean).map(u => new Promise(ok => { if (photo(u, ok) || sesPhotos.get(u).im === null) ok(); })));
+/* une image qui remplit son cadre sans être déformée */
+const remplir = (c, im, x, y, w, h, r, entier) => { const k = (entier ? Math.min : Math.max)(w / im.naturalWidth, h / im.naturalHeight), a = im.naturalWidth * k, z = im.naturalHeight * k; c.save(); rr(c, x, y, w, h, r); c.clip(); c.drawImage(im, x + (w - a) / 2, y + (h - z) * (entier ? .5 : .3), a, z); c.restore(); };
 const HOOKS = [
   [['Question', b => `Tu en as marre ${de(b.pb)} ?`], ['Appel', b => `${cap(b.who)}, regardez ça.`], ['Contre-pied', b => `Arrête ${de(b.pb)}. Fais plutôt ça.`], ['Démo', b => `Regarde comment marche ${b.name}.`], ['Promesse', b => `Ne plus ${b.pb}, c’est possible.`], ['Pari', b => `Je te parie que tu vas ${b.pb} encore ce soir.`]],
   [['Douleur', b => `${cap(b.pb)} ? Il y a plus simple.`], ['Miroir', b => `Tu passes encore ton temps à ${b.pb} ?`], ['Conseil', b => `${cap(b.who)}, gardez cette vidéo de côté.`], ['Liste', b => `3 raisons d’essayer ${b.name} ce soir.`], ['Offre', b => `${cap(b.what)}. Oui, ça existe.`], ['Partage', b => `Envoie ça à quelqu’un qui doit encore ${b.pb}.`]],
@@ -148,14 +162,15 @@ return {styles,draw}
 STYLES.push(...MouviaMotion.styles);
 const styleMouvia = (v) => MouviaMotion.styles.some(([id])=>v.style===id);
 const DURS = [15, 20, 30];
+const bas = x => /^[A-ZÀ-Ý][a-zà-ÿ’' ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x;
 const MIDS = {
   orbit: b => b.what,
   folio: b => b.what,
   deck: b => b.what,
-  demo: b => `Tu ouvres ${b.name}, tu remplis deux infos, et c’est prêt.`,
-  pb: b => `Le problème, c’est que tout le monde le fait à la main. ${b.name}, c’est ${b.what}.`,
-  aa: b => `Avant : des heures perdues. Après : ${b.what}.`,
-  r3: b => `Un : c’est simple. Deux : c’est rapide. Trois : c’est fait pour les ${b.who}.`,
+  demo: b => dispo(b, b.phrase) || (b.lu ? `${b.name}, c’est ${b.what}.` : `Tu ouvres ${b.name}, tu remplis deux infos, et c’est prêt.`),
+  pb: b => b.lu ? `Il y a plus simple. ${b.name}, c’est ${b.what}.` : `Le problème, c’est que tout le monde le fait à la main. ${b.name}, c’est ${b.what}.`,
+  aa: b => b.lu ? `Avant : ${b.pb}. Après : ${b.what}.` : `Avant : des heures perdues. Après : ${b.what}.`,
+  r3: b => (b.args || []).length > 2 ? `Un : ${bas(b.args[0])}. Deux : ${bas(b.args[1])}. Trois : ${bas(b.args[2])}.` : `Un : c’est simple. Deux : c’est rapide. Trois : c’est fait pour les ${b.who}.`,
   qr: b => `Est-ce que c’est compliqué ? Non. ${b.name}, c’est ${b.what}.`,
   new: b => `Nouveau sur ${b.name} : ${b.what}.`
 };
@@ -172,7 +187,7 @@ const HOURS = ['18 h', '19 h', '12 h 30', '18 h', '20 h', '11 h', '19 h'];
 const DAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const WEEK_STYLE = [['pb', 'aa', 'pb', 'qr', 'pb', 'r3', 'aa'], ['demo', 'demo', 'aa', 'new', 'demo', 'r3', 'demo'], ['qr', 'qr', 'r3', 'qr', 'aa', 'qr', 'pb'], ['demo', 'new', 'r3', 'aa', 'pb', 'demo', 'qr']];
 const colle = t => t.replace(/ ([?!:;])/g, '\u00a0$1');
-const planHook = (b, w, d) => { return parler(b, HOOKS[(w + d) % 3][(d + (d > 5 ? 1 : 0) + w * 2) % 6][1](b)); };
+const planHook = (b, w, d) => { const A = sesAccroches(b), n = Math.floor((w * 7 + d) / 2); /* un jour sur deux tant qu'il y en a : une phrase écrite d'après son site */ if (!((w * 7 + d) % 2) && A[n]) return A[n]; return parler(b, HOOKS[(w + d) % 3][(d + (d > 5 ? 1 : 0) + w * 2) % 6][1](b)); };
 
 /* ---------- rendu canvas des vidéos ---------- */
 const W = 540, H = 960;
@@ -205,10 +220,11 @@ function page(c, b, x, y, w, h, t, clic) {
   c.fillStyle = '#F1F1F6'; c.fillRect(x, y, w, 42); [0, 1, 2].forEach(i => { c.fillStyle = '#D0D0DB'; c.beginPath(); c.arc(x + 24 + i * 17, y + 21, 5, 0, 7); c.fill(); });
   c.fillStyle = '#6A6A74'; c.font = `600 14px ${POLICE}`; c.textAlign = 'center'; c.fillText(b.url.length > 34 ? b.url.slice(0, 33) + '…' : b.url, x + w / 2 + 20, y + 26); c.textAlign = 'left';
   const hh = h * .62; c.fillStyle = b.c1; c.fillRect(x, y + 42, w, hh); c.fillStyle = mel(b.c1, .12, isDark(b.c1) ? 255 : 0); c.beginPath(); c.arc(x + w * .92, y + 42 + hh * .75, hh * .62, 0, 7); c.fill();
-  const e = sur(b.c1); c.fillStyle = b.c2; c.beginPath(); c.arc(x + 38, y + 80, 11, 0, 7); c.fill(); c.fillStyle = e; c.font = `700 20px ${POLICE}`; c.fillText(b.name, x + 58, y + 87);
-  const [f, L] = ajuster(c, cap(b.what), 38, w - 60, hh - 170); c.save(); c.letterSpacing = -f * .03 + 'px'; c.font = `800 ${f}px ${POLICE}`; L.forEach((l, i) => c.fillText(l.join(' '), x + 28, y + 140 + i * f * 1.1)); c.restore();
-  const by = y + hh - 34, k = clic && t > clic ? 1 - .08 * Math.max(0, 1 - (t - clic) / .25) : 1; c.save(); c.translate(x + 28 + 85, by + 25); c.scale(k, k); boite(c, -85, -25, 170, 50, 14, b.c2); c.fillStyle = sur(b.c2); c.font = `700 18px ${POLICE}`; c.textAlign = 'center'; c.fillText(parler(b, 'Essaie'), 0, 6); c.restore();
-  const py = y + 42 + hh + 18, pw = (w - 56 - 24) / 3, ph = h - hh - 42 - 36; [0, 1, 2].forEach(i => { boite(c, x + 28 + i * (pw + 12), py, pw, ph, 14, '#F2F2F7'); boite(c, x + 42 + i * (pw + 12), py + 14, 26, 26, 8, i === 1 ? b.c1 : b.c2); boite(c, x + 42 + i * (pw + 12), py + ph - 26, pw - 44, 8, 4, '#D3D3DE'); });
+  const e = sur(b.c1); const lg = photo(b.logo); if (lg) { boite(c, x + 22, y + 64, 32, 32, 9, '#fff'); remplir(c, lg, x + 24, y + 66, 28, 28, 7, 1); } else { c.fillStyle = b.c2; c.beginPath(); c.arc(x + 38, y + 80, 11, 0, 7); c.fill(); } c.fillStyle = e; c.font = `700 20px ${POLICE}`; c.fillText(b.name, x + 58, y + 87);
+  const [f, L] = ajuster(c, cap(b.titre || b.what), 38, w - 60, hh - 170); c.save(); c.letterSpacing = -f * .03 + 'px'; c.font = `800 ${f}px ${POLICE}`; L.forEach((l, i) => c.fillText(l.join(' '), x + 28, y + 140 + i * f * 1.1)); c.restore();
+  const by = y + hh - 34, k = clic && t > clic ? 1 - .08 * Math.max(0, 1 - (t - clic) / .25) : 1; c.save(); c.translate(x + 28 + 85, by + 25); c.scale(k, k); boite(c, -85, -25, 170, 50, 14, b.c2); c.fillStyle = sur(b.c2); c.font = `700 18px ${POLICE}`; c.textAlign = 'center'; c.fillText(b.bouton && c.measureText(b.bouton).width < 156 ? b.bouton : parler(b, 'Essaie'), 0, 6); c.restore();
+  const ph3 = (b.photos || []).slice(0, 4).map(u => photo(u)).filter(Boolean).slice(0, 3);
+  const py = y + 42 + hh + 18, pw = (w - 56 - 24) / 3, ph = h - hh - 42 - 36; if (ph3.length) { const lw = (w - 56 - 12 * (ph3.length - 1)) / ph3.length; ph3.forEach((im, i) => remplir(c, im, x + 28 + i * (lw + 12), py, lw, ph, 14)); } else [0, 1, 2].forEach(i => { boite(c, x + 28 + i * (pw + 12), py, pw, ph, 14, '#F2F2F7'); boite(c, x + 42 + i * (pw + 12), py + 14, 26, 26, 8, i === 1 ? b.c1 : b.c2); boite(c, x + 42 + i * (pw + 12), py + ph - 26, pw - 44, 8, 4, '#D3D3DE'); });
   c.restore(); return [x + 28 + 96, by + 30];
 }
 function souris(c, t, t0, de0, vers) { const k = ease((t - t0) / .8); if (t < t0) return; const x = de0[0] + (vers[0] - de0[0]) * k, y = de0[1] + (vers[1] - de0[1]) * k - Math.sin(k * Math.PI) * 40, a = (t - t0 - .85) / .5; if (a > 0 && a < 1) { c.save(); c.globalAlpha *= 1 - a; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 8 + a * 46, 0, 7); c.stroke(); c.restore(); } c.save(); c.translate(x, y); c.scale(1.5, 1.5); c.fillStyle = '#16161A'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 24); c.lineTo(6, 18.5); c.lineTo(10.5, 28); c.lineTo(15, 26); c.lineTo(10.5, 17); c.lineTo(18, 17); c.closePath(); c.fill(); c.stroke(); c.restore(); }
@@ -221,10 +237,10 @@ function scenes(v) {
   const accroche = (fond, col, acc, decor) => [0, fond, (c, t) => { decor && decor(c, t); poserTexte(c, t, v.hook, { f: 92, h: 470, y: 400, milieu: 1, col, fort: acc, fin: 2, quand: i => Math.max(0, (ws[i] ? ws[i].t : i * .2) - .25) }); }];
   const site = (d, fond, haut) => [d, fond, (c, t) => { const e = fond === clair ? encre : sur(fond), k = pose(t - .1, .8), f = Math.sin(t * 1.3) * 5, z = 1 + Math.max(0, t - 1.6) * .012; if (haut) poserTexte(c, t, haut, { f: 60, h: 140, y: 78, col: e, fort: e, t0: .15 }); c.save(); c.translate(W / 2, 478 + (1 - k) * 620 + f); c.rotate((1 - k) * -.16); c.scale(z, z); const p = page(c, b, -226, -230, 452, 470, t, 2.15); souris(c, t, 1.3, [230, 330], p); c.restore(); }];
   const S = [];
-  if (st === 'demo') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const m = A + reste * .5; S.push(site(A, clair, b.name)); S.push([m, b.c2, (c, t) => { const e = sur(b.c2); poserTexte(c, t, 'Deux infos,', { f: 76, h: 90, y: 150, col: e, t0: .1 }); poserTexte(c, t, 'et c’est prêt.', { f: 76, h: 90, y: 236, col: e, t0: 1.7 }); [0, 1].forEach(i => { const k = pose(t - .3 - i * .22, .7); c.save(); c.translate((1 - k) * (i ? -560 : 560), 0); boite(c, 44, 390 + i * 116, W - 88, 92, 22, '#fff', 1); const l = Math.min(1, Math.max(0, (t - .8 - i * .5) / .5)); boite(c, 74, 426 + i * 116, 300 * l + 1, 20, 10, fort === encre ? '#8C8C98' : mel(b.c1, .25)); coche(c, W - 92, 436 + i * 116, 20, fort, '#fff', pose(t - 1.35 - i * .5)); c.restore(); }); }]); }
+  if (st === 'demo') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const m = A + reste * .5; S.push(site(A, clair, b.name)); if (b.lu) { if ((b.args || []).length > 1) S.push([m, b.c2, (c, t) => { const e = sur(b.c2); poserTexte(c, t, 'Au programme', { f: 76, h: 180, y: 150, col: e, t0: .1 }); b.args.forEach((a, i) => { const k = pose(t - .3 - i * .3, .7); c.save(); c.translate((1 - k) * (i ? -560 : 560), 0); boite(c, 44, 350 + i * 116, W - 88, 92, 22, '#fff', 1); const [f, L] = ajuster(c, cap(a), 30, W - 210, 74, 700); c.fillStyle = encre; c.font = `700 ${f}px ${POLICE}`; c.textBaseline = 'alphabetic'; L.forEach((l, j) => c.fillText(l.join(' '), 72, 396 + i * 116 + f * .35 + (j - (L.length - 1) / 2) * f * 1.1)); coche(c, W - 92, 396 + i * 116, 20, fort, '#fff', pose(t - .8 - i * .3)); c.restore(); }); }]); } else S.push([m, b.c2, (c, t) => { const e = sur(b.c2); poserTexte(c, t, 'Deux infos,', { f: 76, h: 90, y: 150, col: e, t0: .1 }); poserTexte(c, t, 'et c’est prêt.', { f: 76, h: 90, y: 236, col: e, t0: 1.7 }); [0, 1].forEach(i => { const k = pose(t - .3 - i * .22, .7); c.save(); c.translate((1 - k) * (i ? -560 : 560), 0); boite(c, 44, 390 + i * 116, W - 88, 92, 22, '#fff', 1); const l = Math.min(1, Math.max(0, (t - .8 - i * .5) / .5)); boite(c, 74, 426 + i * 116, 300 * l + 1, 20, 10, fort === encre ? '#8C8C98' : mel(b.c1, .25)); coche(c, W - 92, 436 + i * 116, 20, fort, '#fff', pose(t - 1.35 - i * .5)); c.restore(); }); }]); }
   if (st === 'pb') { S.push(accroche('#17171C', '#fff', isDark(b.c2) ? '#fff' : b.c2)); const m = mot(new RegExp('^' + b.name.split(' ')[0].replace(/[^\wÀ-ÿ]/g, '.')), A + reste * .42); if (m > A + 1.2) S.push([A, '#E9E9EF', (c, t) => { poserTexte(c, t, cap(b.pb), { f: 74, h: 260, y: 120, col: encre, t0: .1 }); for (let i = 0; i < 7; i++) { const k = pose(t - .35 - i * .16, .5), y = 668 - i * 36; if (t > .35 + i * .16) { c.save(); c.translate(W / 2 + [0, 26, -20, 14, -30, 18, -8][i], y - (1 - k) * 560); c.rotate([.02, -.05, .06, -.03, .05, -.06, .03][i]); boite(c, -170, -42, 340, 84, 16, '#fff', 1); boite(c, -146, -20, 40, 40, 10, '#D9D9E2'); boite(c, -88, -16, 190 - (i % 3) * 34, 12, 6, '#C9C9D4'); boite(c, -88, 8, 120 + (i % 2) * 40, 10, 5, '#DEDEE6'); c.restore(); } } }]); S.push(site(m > A + 1.2 ? m : A, b.c1, `Avec ${b.name}`)); }
-  if (st === 'aa') { S.push(accroche(clair, encre, fort)); const m = mot(/^Après/, A + reste * .45); S.push([A, '#DADAE2', (c, t) => { poserTexte(c, t, 'Avant', { f: 128, h: 150, y: 120, col: encre }); poserTexte(c, t, cap(b.pb), { f: 66, h: 330, y: 300, col: '#5C5C68', t0: .35 }); const k = pose(t - .5); c.save(); c.translate(W / 2, 642); c.scale(k, k); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.fill(); c.strokeStyle = encre; c.lineWidth = 9; c.lineCap = 'round'; [[t * 5, 48], [t * .8, 32]].forEach(([a, l]) => { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * l, -Math.cos(a) * l); c.stroke(); }); c.restore(); }]); S.push(site(m, b.c1, 'Après')); }
-  if (st === 'r3') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const T = [mot(/^Un$/, A), mot(/^Deux$/, A + reste * .25), mot(/^Trois$/, A + reste * .5)], X = ['C’est simple', 'C’est rapide', `Fait pour les ${b.who}`], C = [clair, b.c2, clair]; T.forEach((q, i) => S.push([i ? q : A, C[i], (c, t) => { const e = C[i] === clair ? encre : sur(C[i]), k = pose(t, .7); c.save(); c.translate(W / 2, 330); c.rotate((1 - k) * -.5); c.scale(k, k); c.fillStyle = C[i] === clair ? fort : e; c.font = `800 430px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(i + 1, 0, 150); c.restore(); poserTexte(c, t, X[i], { f: 80, h: 190, y: 540, col: e, t0: .25 }); }])); const m = T[2] + Math.max(1.5, (fin - T[2]) * .45); if (fin - m > 1.6) S.push(site(m, b.c1, b.name)); }
+  if (st === 'aa') { S.push(accroche(clair, encre, fort)); const m = mot(/^Après/, A + reste * .45); S.push([A, '#DADAE2', (c, t) => { poserTexte(c, t, 'Avant', { f: 128, h: 150, y: 120, col: encre }); poserTexte(c, t, cap(b.pb), { f: 66, h: 250, y: 300, col: '#5C5C68', t0: .35 }); const k = pose(t - .5); c.save(); c.translate(W / 2, 642); c.scale(k, k); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.fill(); c.strokeStyle = encre; c.lineWidth = 9; c.lineCap = 'round'; [[t * 5, 48], [t * .8, 32]].forEach(([a, l]) => { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(a) * l, -Math.cos(a) * l); c.stroke(); }); c.restore(); }]); S.push(site(m, b.c1, 'Après')); }
+  if (st === 'r3') { S.push(accroche(b.c1, sur(b.c1), sur(b.c1))); const T = [mot(/^Un$/, A), mot(/^Deux$/, A + reste * .25), mot(/^Trois$/, A + reste * .5)], X = (b.args || []).length > 2 ? b.args.map(cap) : ['C’est simple', 'C’est rapide', `Fait pour les ${b.who}`], C = [clair, b.c2, clair]; T.forEach((q, i) => S.push([i ? q : A, C[i], (c, t) => { const e = C[i] === clair ? encre : sur(C[i]), k = pose(t, .7); c.save(); c.translate(W / 2, 330); c.rotate((1 - k) * -.5); c.scale(k, k); c.fillStyle = C[i] === clair ? fort : e; c.font = `800 430px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(i + 1, 0, 150); c.restore(); poserTexte(c, t, X[i], { f: 80, h: 190, y: 540, col: e, t0: .25 }); }])); const m = T[2] + Math.max(1.5, (fin - T[2]) * .45); if (fin - m > 1.6) S.push(site(m, b.c1, b.name)); }
   if (st === 'qr') { S.push(accroche(clair, encre, fort)); const m = mot(/^Non/, A + reste * .3), n = m + 1.3; const bulle = (c, t, txt, x, y, w, col, enc, droite) => { const k = pose(t, .5); if (t <= 0) return; c.save(); c.translate(droite ? x + w : x, y + 110); c.scale(k, k); boite(c, droite ? -w : 0, -110, w, 110, 34, col, 1); c.fillStyle = enc; c.font = `800 42px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(txt, droite ? -w / 2 : w / 2, -40); c.restore(); }; S.push([A, mel(b.c1, .8), (c, t) => { bulle(c, t - .1, 'C’est compliqué ?', 44, 270, 410, '#fff', encre, 0); const q = m - A; if (t < q) [0, 1, 2].forEach(i => { const a = pose(t - .5); c.fillStyle = fort; c.globalAlpha = Math.min(1, Math.max(0, a)); c.beginPath(); c.arc(W - 150 + i * 32, 470 + Math.sin(t * 7 - i) * 7, 9, 0, 7); c.fill(); c.globalAlpha = 1; }); bulle(c, t - q, 'Non.', W - 234, 420, 190, b.c1, sur(b.c1), 1); }]); S.push(site(n, b.c2, b.name)); }
   if (st === 'new') { S.push(accroche(b.c2, sur(b.c2), sur(b.c2))); const m = A + Math.min(2.4, reste * .45); S.push([A, b.c1, (c, t) => { const e = sur(b.c1), k = pose(t - .05, .6); c.save(); c.translate(W / 2, 300); c.rotate(-.07 * k + (1 - k)); c.scale(k, k); boite(c, -190, -56, 380, 112, 56, b.c2); c.fillStyle = sur(b.c2); c.font = `800 62px ${POLICE}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText('Nouveau', 0, 21); c.restore(); poserTexte(c, t, b.name, { f: 120, h: 300, y: 520, milieu: 1, centre: 1, col: e, t0: .35 }); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, d = 210 + 170 * ease((t - .2) / .7), q = 1 - (t - .2) / 1.1; if (t > .2 && q > 0 && Math.sin(a) < .5) { c.save(); c.globalAlpha = q; c.translate(W / 2 + Math.cos(a) * d, 300 + Math.sin(a) * d * .8); c.rotate(a + t * 3); boite(c, -9, -9, 18, 18, 5, i % 2 ? b.c2 : e); c.restore(); } } }]); S.push(site(m, clair, parler(b, 'Regarde ça'))); }
   /* la page ne reste pas trop longtemps : ce que vend le client reprend tout l'écran */
@@ -242,7 +258,7 @@ function draw(c, v, t) {
     const brand={...v.brand};
     const originalScript=makeScript(brand,v.hook,v.style,v.motionDuration||v.dur);
     if(v.script && v.script!==originalScript) brand.what=v.script.slice(0,110);
-    MouviaMotion.draw(c,{...v,brand},t);
+    MouviaMotion.draw(c,{...v,brand},t,(brand.photos||[]).slice(0,4).map(u=>photo(u)).find(Boolean));
     const line=v.voiceTimes;
     if(line?.length && t>=line[0].t && t<line[line.length-1].t+1.25){
       let j=line.length-1;while(j>0 && line[j].t>t)j--;
@@ -361,6 +377,7 @@ async function synthesize(v,owner){
     const voice=await audioEngine().decodeAudioData(buf.slice(0));
     if(!Number.isFinite(voice.duration)||voice.duration<.15||!voice.getChannelData(0).some(x=>Math.abs(x)>.002))throw Error('silent');
     if(db.session!==owner)throw Error('session');
+    if(Number.isFinite(data.reste)&&sesVoix(me()))me().voix.reste=data.reste;
     v.narration=crypto.randomUUID();
     v.motionDuration=v.dur;
     v.dur=Math.max(v.dur,Math.ceil(voice.duration+.5));
@@ -385,6 +402,7 @@ async function exportVideo(v){
     if(v.narration)await audioEngine().resume();
     if(!await verifierAcces()||!me()?.videos.includes(v))throw Error('session');
     main.stop();speaking?.stop();
+    await photosPretes(v.brand);
     const sound=await loadSound(v);
     cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
     const ctx=cv.getContext('2d');ctx.scale(2,2);draw(ctx,v,0);
@@ -443,7 +461,15 @@ $('#cvPlay').addEventListener('click', () => main.toggle());
 const CFG = window.MOUVIA_CONFIG || {};
 const me = () => db.session && db.data[db.session];
 const ensureData = (email, brand, origin) => { if (!db.data[email]) db.data[email] = { brand, origin, videos: [], done: {}, kpi: {}, used: {}, carSeed: 0 }; };
-const usedNow = d => d.used[monthKey()] || 0;
+/* voix du mois : c'est le serveur qui compte. Sans réponse de lui, on garde le compte de l'appareil. */
+const sesVoix = d => d.voix && d.voix.mois === monthKey() ? d.voix : null, maxi = d => sesVoix(d) ? d.voix.max : QUOTA;
+const usedNow = d => sesVoix(d) ? d.voix.max - d.voix.reste : d.used[monthKey()] || 0;
+async function compterVoix() { const d = me(); if (!d) return; const j = await appeler('mouvia-voix', { action: 'etat' }); if (!Number.isFinite(j.max) || me() !== d) return; const avant = JSON.stringify(sesVoix(d)); d.voix = { mois: monthKey(), max: j.max, reste: j.reste }; save(); if (JSON.stringify(d.voix) !== avant) { quota(); if (location.hash === '#espace-compte') renderCompte(); if (/^#espace(-creer)?$/.test(location.hash) && !rendering) boutonGen(); } }
+/* appel d'une fonction du serveur avec la session du client */
+async function appeler(nom, corps) {
+  const c = await loadSb(); if (!c) return { erreur: 'reseau' };
+  try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; return await (await fetch(CFG.supabaseUrl + '/functions/v1/' + nom, { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })).json(); } catch (e) { return { erreur: 'reseau' }; }
+}
 if (!db.accounts[DEMO]) { db.accounts[DEMO] = { pass: 'demo', origin: 'trendsaas' }; }
 ensureData(DEMO, { ...DEMO_BRAND }, 'trendsaas');
 save();
@@ -454,6 +480,8 @@ const poserAdmin = (d, oui) => { const avant = !!d.admin; d.admin = !!oui; if (o
 const SHORT = { creer: 'Créer', plan: 'Plan', videos: 'Vidéos', carrousels: 'Posts', marque: 'Marque', compte: 'Compte', admin: 'Admin' };
 const PANES = [['creer', 'Créer une vidéo', IC.video], ['plan', 'Mon plan', IC.cal], ['videos', 'Mes vidéos', '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'], ['carrousels', 'Mes carrousels', IC.grid], ['marque', 'Ma marque', '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10" r="1.3"/><circle cx="14.5" cy="9" r="1.3"/><circle cx="15.5" cy="14" r="1.3"/>'], ['compte', 'Mon compte', '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/>']];
 /* retour de Google : la session arrive dans l'adresse, puis Supabase vide l'adresse. Pendant ce temps on montre « Connexion en cours », jamais l'accueil. */
+/* lien reçu par e-mail : le jeton quitte l'adresse tout de suite */
+let jetonMdp = (location.hash.match(/^#nouveau-mdp-([0-9a-f]{64})$/) || [])[1] || ''; if (/^#nouveau-mdp-/.test(location.hash)) history.replaceState(null, '', '#nouveau-mdp');
 let retourGoogle = !!(CFG.ouvert && CFG.supabaseUrl) && /access_token=|code=|error=/.test(location.hash + location.search);
 /* l'onglet Admin n'existe que pour le compte admin ; les chiffres, eux, sont protégés par le serveur */
 const ADMIN = ['admin', 'Admin', '<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>'];
@@ -463,6 +491,7 @@ function route() {
   if (h === 'paiement') { loadSb().then(async c => { const u = c && (await c.auth.getUser()).data.user; toCheckout(u ? u.email : ''); }); location.hash = 'offre'; return; }
   let view = 'accueil', pane = null;
   if (retourGoogle && (h === 'accueil' || /^(access_token|error)/.test(h))) view = 'retour';
+  else if (h.startsWith('nouveau-mdp')) { const q = h.match(/^nouveau-mdp-([0-9a-f]{64})$/); if (q) { jetonMdp = q[1]; history.replaceState(null, '', '#nouveau-mdp'); } view = 'mdp'; }
   else if (h === 'connexion' || h === 'offre' || h === 'bienvenue') view = h;
   else if (h.startsWith('espace')) { if (!me()) { location.hash = 'connexion'; return; } view = 'espace'; pane = h.split('-')[1] || 'creer'; if (!panes().some(p => p[0] === pane)) pane = 'creer'; }
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
@@ -471,6 +500,7 @@ function route() {
   else scrollTo(0, 0);
   if (view === 'espace') { openPane(pane); verifierAcces(); }
   if (view === 'bienvenue') bienvenue();
+  if (view === 'mdp') nouveauMdp();
   if (view !== 'accueil') { const vid = $('#motion'); if (vid && !vid.paused) vid.pause(); }
 }
 addEventListener('hashchange', route);
@@ -483,7 +513,19 @@ $('#loginForm').addEventListener('submit', e => { e.preventDefault();
   if (!m || !p) return showErr($('#loginErr'), 'Entre ton e-mail et ton mot de passe.');
   loadSb().then(async c => { if (!c) return soon($('#loginErr')); const { error } = await c.auth.signInWithPassword({ email: m, password: p }); if (error) return showErr($('#loginErr'), 'E-mail ou mot de passe incorrect.'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#loginErr'), r); }); });
 
-$('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(); if (!m) return showErr($('#loginErr'), 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); const c = await loadSb(); if (!c) return soon($('#loginErr')); await c.auth.resetPasswordForEmail(m, { redirectTo: location.origin + '/#connexion' }); toast('Un lien pour choisir un nouveau mot de passe vient de partir par e-mail.'); });
+/* mot de passe oublié : mail Mouvia, lien vers mouviaa.com (le mail de Supabase est celui de LumiaAI) */
+$('#forgot').addEventListener('click', async () => { const m = $('#lgMail').value.trim().toLowerCase(), er = $('#loginErr'), bt = $('#forgot'), inf = $('#lgInfo'); inf.hidden = true;
+  if (!/^\S+@\S+\.\S+$/.test(m)) return showErr(er, 'Entre ton e-mail, puis clique sur « Mot de passe oublié ».'); if (!CFG.supabaseUrl || !CFG.ouvert) return soon(er);
+  showErr(er, ''); bt.disabled = true; const j = await publique('mouvia-mdp', { action: 'demander', email: m }); bt.disabled = false;
+  if (!j.ok) return showErr(er, 'L’envoi n’a pas marché. Réessaie dans un instant.');
+  inf.hidden = false; inf.textContent = TS_RE.test(m) ? 'Ton mot de passe TrendSaaS est affiché dans ton espace TrendSaaS, à côté de ton identifiant. On te le rappelle aussi par e-mail.' : `Si un compte Mouvia existe avec ${m}, un e-mail vient de partir. Il arrive en une minute : regarde aussi dans les spams.`; });
+const publique = async (nom, corps) => { try { return await (await fetch(CFG.supabaseUrl + '/functions/v1/' + nom, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey }, body: JSON.stringify(corps) })).json(); } catch (e) { return { erreur: 'reseau' }; } };
+function nouveauMdp() { showErr($('#nmErr'), jetonMdp ? '' : 'Ce lien n’est plus bon. Demande un nouvel e-mail depuis la page de connexion.'); $('#nmForm').hidden = !jetonMdp; if (jetonMdp) $('#nmPass').focus(); }
+$('#nmForm').addEventListener('submit', async e => { e.preventDefault(); const p = $('#nmPass').value, er = $('#nmErr'), bt = $('#nmForm button'); if (p.length < 8) return showErr(er, '8 caractères minimum.');
+  showErr(er, ''); bt.disabled = true; const j = await publique('mouvia-mdp', { action: 'changer', jeton: jetonMdp, mdp: p }); bt.disabled = false;
+  if (!j.email) { if (j.erreur === 'lien') { jetonMdp = ''; return nouveauMdp(); } return showErr(er, j.erreur === 'mdp' ? 'Choisis un mot de passe de 8 à 72 caractères.' : 'Ça n’a pas marché. Réessaie dans un instant.'); }
+  jetonMdp = ''; $('#nmPass').value = ''; db.session = null; save(); const c = await loadSb(), q = c && await c.auth.signInWithPassword({ email: j.email, password: p }), r = !c || q.error ? 'Mot de passe changé. Connecte-toi avec le nouveau.' : await entrer(c, (await c.auth.getUser()).data.user);
+  if (r) { $('#lgMail').value = j.email; location.hash = 'connexion'; $('#lgInfo').hidden = false; $('#lgInfo').textContent = r; } else toast('Mot de passe changé. Te revoilà.'); });
 let sb = null;
 const loadSb = () => new Promise(ok => { if (sb || !CFG.supabaseUrl || !CFG.ouvert) return ok(sb); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; sc.onload = () => { sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); ok(sb); }; sc.onerror = () => { noter('probleme', 'hors_ligne', 'La connexion au serveur n’a pas démarré.'); ok(null); }; document.head.appendChild(sc); });
 /* accès revérifié auprès du serveur à chaque ouverture de l'espace et avant chaque vidéo : un abonnement résilié ne garde plus l'accès.
@@ -513,7 +555,7 @@ async function entrer(c, u) {
     origin = 'mouvia'; admin = !!acc.admin;
   }
   accesLe = Date.now(); db.accounts[email] = { origin }; let site = ''; try { site = localStorage.getItem('mouvia.site') || ''; } catch (e) {}
-  ensureData(email, newBrand(site), origin); db.data[email].vuLe = Date.now(); poserAdmin(db.data[email], admin); login(email);
+  if (!db.data[email]) { ensureData(email, newBrand(site), origin); if (cleanUrl(site)) db.data[email].brand.lien = site; } else if (cleanUrl(site) && db.data[email].brand.url === SANS_SITE) { db.session = email; changerSite(site); } db.data[email].vuLe = Date.now(); poserAdmin(db.data[email], admin); login(email);
   if (origin === 'trendsaas') lien({ action: 'lire' }).then(r => { if (r && r.fiche && db.data[email]) { appliquerIdee(db.data[email], r.fiche); if (location.hash === '#espace-creer') renderCreer(); } });
   return '';
 }
@@ -588,7 +630,7 @@ function openPane(p) {
   $$('.pane').forEach(x => x.classList.toggle('on', x.id === 'p-' + p));
   quota();
   ({ creer: renderCreer, plan: renderPlan, videos: renderVideos, carrousels: renderCarr, marque: renderMarque, compte: renderCompte, admin: renderAdmin })[p]();
-  const d0 = me(), b0 = d0.brand; if (!d0.onbSkip && d0.origin === 'trendsaas' && (!b0.what || !b0.who || !b0.pb)) openOnb();
+  compterVoix(); const d0 = me(); if (lireSiFaut()) { if (p === 'creer') renderCreer(); } else if (!d0.onbSkip && !d0.admin && d0.brand.url === SANS_SITE) openOnb();
 }
 /* chiffres du site, pour le compte admin seulement (fichier admin.js chargé à la demande) */
 async function renderAdmin() {
@@ -597,10 +639,12 @@ async function renderAdmin() {
   window.MouviaAdmin.ouvrir(async corps => { const c = await loadSb(); if (!c) return { erreur: 'reseau' };
     try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; return await (await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-admin', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })).json(); } catch (e) { return { erreur: 'reseau' }; } });
 }
-function quota() { const d = me(), u = usedNow(d); $('#qText').textContent = `${u} / ${QUOTA} vidéos ce mois`; $('#mq').textContent = `${QUOTA - u} crédits`; $('#qBar').style.width = Math.min(100, u / QUOTA * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement 30\u00a0€ par mois'; }
+function quota() { const d = me(), u = usedNow(d), m = maxi(d); $('#qText').textContent = `${u} / ${m} vidéos ce mois`; $('#mq').textContent = `${Math.max(0, m - u)} crédits`; $('#qBar').style.width = Math.min(100, u / m * 100) + '%'; $('#qOrigin').textContent = d.admin ? 'Compte admin, accès complet' : d.origin === 'trendsaas' ? 'Accès compris avec TrendSaaS' : 'Abonnement 30\u00a0€ par mois'; }
+function boutonGen() { const d = me(), left = maxi(d) - usedNow(d); $('#gen').disabled = rendering || left <= 0; $('#gen').textContent = left > 0 ? 'Générer ma vidéo · 1 crédit' : 'Plus de crédit ce mois'; }
 
-function hookList() { const b = B(); return HOOKS[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
-function currentHook() { return cur.own || hookList()[cur.hook].text; }
+const jeux = b => { const A = sesAccroches(b); return A.length > 2 ? [A.map(x => ['Ton site', () => x]), ...HOOKS] : HOOKS; };
+function hookList() { const b = B(), J = jeux(b); if (cur.hookSet >= J.length) { cur.hookSet = 0; cur.hook = 0; } return J[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
+function currentHook() { if (cur.own) return cur.own; const L = hookList(); return (L[cur.hook] || L[cur.hook = 0]).text; }
 function draft() { const b = B(); const hook = currentHook(); return { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; }
 async function lien(body) {
   const c = await loadSb(); if (!c) return { erreur: 'hors ligne' };
@@ -631,29 +675,70 @@ $('#tsForm') && $('#tsForm').addEventListener('submit', async e => {
   appliquerIdee(me(), res.fiche); $('#tsLink').dataset.edit = ''; toast('Idée reliée. Tes accroches sont mises à jour.'); renderCreer();
 });
 
+/* ---------- lecture du vrai site du client ---------- */
+const SANS_SITE = 'mon-site.base44.app';
+const SOUCIS = { lien: 'Ce lien ne marche pas. Vérifie l’adresse.', injoignable: 'Ton site ne répond pas. Vérifie qu’il est bien en ligne et public.', limite: 'Trop de lectures aujourd’hui. Réessaie demain.', acces: 'Ton abonnement n’est pas actif.', session: 'Reconnecte-toi.', jeton: 'Reconnecte-toi.' };
+let lecture = null; /* { url, p } : une seule lecture à la fois */
+const redessiner = () => { const h = location.hash; cur.last = rendering ? cur.last : null; if (rendering || exporting) return; if (/^#espace(-creer)?$/.test(h)) renderCreer(); else if (h === '#espace-plan') renderPlan(); else if (h === '#espace-carrousels') renderCarr(); else if (h === '#espace-marque') renderMarque(); else if (h === '#espace-videos') renderVideos(); };
+/* range ce qui a été lu. Ce que le client a écrit lui-même n'est jamais remplacé, sauf s'il le demande (force). */
+function rangerSite(b, r, force) {
+  const s = r.site, k = r.compris || {}, neuf = newBrand(b.url), a = b.auto || {}, libre = n => force || !b[n] || b[n] === a[n] || (n === 'what' && b.what === b.whatFromTs), auto = {};
+  const court = (x, n) => { x = String(x || '').trim(); return x.length <= n ? x : x.slice(0, n + 1).replace(/\s+\S*$/, ''); }, mettre = (n, v, ok) => { if (v && ok) { b[n] = v; auto[n] = v; } else if (a[n]) auto[n] = a[n]; };
+  mettre('name', court(s.nom, 40), libre('name') || b.name === neuf.name);
+  mettre('what', court(k.offre, 90), libre('what')); mettre('who', court(k.cible, 50), libre('who')); mettre('pb', court(k.probleme, 70), libre('pb'));
+  const hex = x => /^#[0-9a-f]{6}$/i.test(x || ''), coul = hex(s.c1) && hex(s.c2) && (force || (b.c1 === neuf.c1 && b.c2 === neuf.c2) || (b.c1 === a.c1 && b.c2 === a.c2)); mettre('c1', s.c1, coul); mettre('c2', s.c2, coul);
+  const fr = !k.anglais; /* site en anglais : ses phrases ne vont pas dans une vidéo en français */
+  Object.assign(b, { auto, lu: Date.now(), anglais: !fr, titre: fr ? court(s.titre, 90) : '', sous: fr ? s.sous || '' : '', bouton: fr ? court(s.bouton, 22) : '', textes: fr ? [...(s.titres || []), ...(s.phrases || [])].slice(0, 16) : [], metier: k.metier || '', slogan: k.slogan || '', phrase: k.phrase || '', args: k.arguments || [], accroches: k.accroches || [], logo: '', photos: [] });
+}
+/** Lit le site et remplit la marque. Renvoie '' si tout va bien, sinon ce qu'il faut dire au client. */
+function lireSite(url, { force = false, relire = false } = {}) {
+  const d = me(), host = cleanUrl(url); if (!d || !host || host === SANS_SITE) return Promise.resolve(SOUCIS.lien);
+  if (lecture && lecture.url === url && lecture.d === d) return lecture.p;
+  const p = (async () => {
+    const r = await appeler('mouvia-site', { url, relire }), b = d.brand; if (me() !== d || cleanUrl(b.lien || b.url) !== host) return '';
+    if (!r.site) { b.luErr = SOUCIS[r.erreur] || 'La lecture n’a pas marché. Réessaie dans un instant.'; b.luEssai = Date.now(); save(); noter('probleme', 'lecture_site', r.erreur || 'serveur'); return b.luErr; }
+    const ims = [...new Set(r.site.photos || [])].slice(0, 10), lg = r.site.logo || ''; rangerSite(b, r, force); b.luErr = ''; cur.hookSet = 0; cur.hook = 0; save();
+    /* on ne garde que les images qu'une vidéo a le droit d'utiliser, assez grandes */
+    await Promise.all([lg, ...ims].filter(Boolean).map(u => new Promise(ok => { if (photo(u, ok) || sesPhotos.get(u).im === null) ok(); })));
+    if (me() !== d || d.brand !== b) return ''; b.photos = ims.filter(u => { const im = photo(u); return im && im.naturalWidth >= 300 && im.naturalHeight >= 200; }).slice(0, 6); b.logo = photo(lg) ? lg : ''; save(); noter('etape', 'site_lu'); return '';
+  })().finally(() => { if (lecture && lecture.p === p) lecture = null; if (me() === d) redessiner(); });
+  lecture = { url, d, p }; return p;
+}
+/* première ouverture (ou ancien client) : le site est lu tout seul, une fois ; après un échec, pas avant une heure */
+function lireSiFaut() { const b = me().brand; if (!b.lu && b.url !== SANS_SITE && !lecture && db.session !== DEMO && Date.now() - (b.luEssai || 0) > 36e5) { lireSite(b.lien || b.url); return true; } }
+/* l'état vrai de la lecture, jamais « reconnu » sans l'avoir lu */
+function etatSite() {
+  const b = me().brand, el = $('#siteOk'), rf = $('#siteRefaire'), sans = b.url === SANS_SITE, lit = !!lecture;
+  $('#siteUrl').textContent = sans ? 'Aucun site pour l’instant' : b.url; $('#siteForm').hidden = !sans; rf.hidden = sans || lit || !!(b.lu && !b.luErr);
+  el.hidden = sans; el.textContent = lit ? 'Lecture de ton site…' : b.lu ? 'Site lu le ' + new Date(b.lu).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Pas encore lu'; el.classList.toggle('gris', !b.lu);
+  $('#siteNote').textContent = b.luErr && !lit ? b.luErr : b.lu && b.anglais && !b.accroches.length ? 'Ton site est en anglais : écris les trois lignes plus bas en français.' : b.lu ? `Repris de ton site : ${[b.titre && 'tes mots', 'tes couleurs', b.logo && 'ton logo', b.photos && b.photos.length && `${b.photos.length} photo${b.photos.length > 1 ? 's' : ''}`].filter(Boolean).join(', ')}.` : '';
+}
+$('#siteRefaire').addEventListener('click', () => { const b = me().brand; lireSite(b.lien || b.url); etatSite(); });
+$('#siteForm').addEventListener('submit', async e => { e.preventDefault(); const u = $('#siteNeuf').value.trim(); if (!changerSite(u)) return toast(SOUCIS.lien); lireSite(u); etatSite(); });
+/* nouveau lien : la marque repart de ce site, le ton et les mots interdits restent */
+function changerSite(u) { const h = cleanUrl(u); if (!h || !h.includes('.')) return false; const d = me(), v = d.brand; if (h !== v.url) { d.brand = { ...newBrand(u), tone: v.tone, ban: v.ban }; if (v.url === SANS_SITE) ['what', 'who', 'pb', 'whatFromTs'].forEach(k => { if (v[k]) d.brand[k] = v[k]; }); } d.brand.lien = u; d.brand.luEssai = 0; save(); return true; }
+
 function renderCreer() {
   renderTsLink();
   const b = B();
-  $('#siteUrl').textContent = b.url;
-  $('#siteOk').textContent = 'Site reconnu';
+  etatSite();
   $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><canvas width="216" height="384" data-s="${id}" aria-hidden="true"></canvas><b>${n}</b><span>${d}</span></button>`).join('');
   const vues = () => $$('#styles canvas').forEach(cv => vignette(cv, film(b, cv.dataset.s, currentHook()), 1)); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
   $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; renderCreer(); }));
   $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
   $$('#hooks .hk').forEach(x => x.addEventListener('click', () => { const i = +x.dataset.i; if (i >= 0) { cur.hook = i; cur.own = ''; } renderCreer(); }));
-  { const m = me().brand, vide = !m.what || !m.who || !m.pb, box = $('#manque'); box.hidden = !vide; if (vide && !box.dataset.pret) { box.dataset.pret = 1; $('#mqWhat').value = m.what; $('#mqWho').value = m.who; $('#mqPb').value = m.pb; } }
+  { const m = me().brand, vide = !lecture && (!m.what || !m.who || !m.pb), box = $('#manque'); box.hidden = !vide; if (vide && !box.dataset.pret) { box.dataset.pret = 1; $('#mqWhat').value = m.what; $('#mqWho').value = m.who; $('#mqPb').value = m.pb; } }
   $('#voices').innerHTML = VOICES.map(([n, d]) => `<button class="chip ${n === cur.voice ? 'on' : ''}" data-v="${n}" aria-pressed="${n === cur.voice}">${n} · ${d}</button>`).join('');
   $$('#voices .chip').forEach(x => x.addEventListener('click', () => { cur.voice = x.dataset.v; renderCreer(); }));
   $('#durs').innerHTML = DURS.map(n => `<button class="chip ${n === cur.dur ? 'on' : ''}" data-d="${n}" aria-pressed="${n === cur.dur}">${n} s</button>`).join('');
   $$('#durs .chip').forEach(x => x.addEventListener('click', () => { cur.dur = +x.dataset.d; renderCreer(); }));
-  const left = QUOTA - usedNow(me());
-  $('#gen').disabled = rendering || left <= 0; $('#gen').textContent = left > 0 ? 'Générer ma vidéo · 1 crédit' : 'Plus de crédit ce mois';
+  boutonGen();
   if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Touche la vidéo pour la lire.'; }
 }
 $('#manque').addEventListener('submit', e => { e.preventDefault(); const d = me(), v = id => $(id).value.trim().replace(/[.!]+$/, '');
   if (!v('#mqWhat') || !v('#mqWho') || !v('#mqPb')) return toast('Remplis les trois lignes.');
   Object.assign(d.brand, { what: v('#mqWhat'), who: v('#mqWho').replace(/^(les|des|aux) /i, ''), pb: v('#mqPb').replace(/^(de |d’|d')/i, '') }); save(); $('#manque').dataset.pret = ''; cur.last = null; cur.own = ''; renderCreer(); toast('C’est noté. Tes accroches parlent de ton site.'); });
-$('#moreHooks').addEventListener('click', () => { cur.hookSet = (cur.hookSet + 1) % HOOKS.length; cur.hook = 0; cur.own = ''; cur.last = null; renderCreer(); });
+$('#moreHooks').addEventListener('click', () => { cur.hookSet = (cur.hookSet + 1) % jeux(B()).length; cur.hook = 0; cur.own = ''; cur.last = null; renderCreer(); });
 $('#ownHook').addEventListener('click', () => { $('#ownTxt').value = cur.own; $('#hookModal').classList.add('on'); $('#ownTxt').focus(); });
 $('#ownNo').addEventListener('click', () => $('#hookModal').classList.remove('on'));
 $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(); if (v) { cur.own = v; cur.last = null; } $('#hookModal').classList.remove('on'); renderCreer(); });
@@ -662,7 +747,7 @@ $('#listen').addEventListener('click', () => { try { const s = speechSynthesis; 
 async function generate(fromScript){
   if(rendering||exporting)return;
   const d=me(),owner=db.session;if(!d)return;
-  if(usedNow(d)>=QUOTA)return toast('Plus de crédit ce mois.');
+  if(usedNow(d)>=maxi(d))return toast('Plus de crédit ce mois.');
   const btn=$('#gen'),pg=$('#prog'),status=$('#cvStatus');
   rendering=true;btn.disabled=true;$('#redo').disabled=true;
   const task=async lock=>{
@@ -678,7 +763,7 @@ async function generate(fromScript){
     pg.hidden=false;pg.textContent='Création de la voix française…';status.textContent='Synthèse ElevenLabs en cours.';
     const durable=await synthesize(v,owner);
     if(owner!==db.session||me()!==d)return;
-    d.used[monthKey()]=usedNow(d)+1;d.videos.unshift(v);
+    d.used[monthKey()]=(d.used[monthKey()]||0)+1;d.videos.unshift(v);
     let persisted=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{persisted=false}
     quota();cur.last=v;
     $('#done').hidden=false;$('#cap').textContent=v.caption;$('#script').value=v.script;$('#scriptN').textContent=v.script.length;$('#editBox').hidden=true;
@@ -694,7 +779,7 @@ async function generate(fromScript){
     const msg=e.message==='busy'?'Une création est en cours dans un autre onglet.':voiceErrors[e.message]||'Création interrompue. Vérifie ta connexion et ton solde de voix.';
     status.textContent=msg;toast(msg);
   }finally{
-    pg.hidden=true;rendering=false;btn.disabled=usedNow(d)>=QUOTA;$('#redo').disabled=false;
+    pg.hidden=true;rendering=false;btn.disabled=usedNow(d)>=maxi(d);$('#redo').disabled=false;
     btn.textContent=btn.disabled?'Plus de crédit ce mois':cur.last?'Créer une autre vidéo · 1 crédit':'Générer ma vidéo · 1 crédit'
   }
 }
@@ -788,8 +873,9 @@ function apercuMarque() {
   [['#mqCar1', 0, 0], ['#mqCar2', 0, 3]].forEach(([id, c, k]) => { const x = $(id).getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[c].s, k); });
   $$('#pals button').forEach(p => p.classList.toggle('on', p.dataset.a.toLowerCase() === m.c1.toLowerCase() && p.dataset.z.toLowerCase() === m.c2.toLowerCase()));
 }
+let avantMarque = {};
 function renderMarque() {
-  const b = me().brand; $('#bUrl').value = b.url; $('#bName').value = b.name; $('#bWhat').value = b.what; $('#bWho').value = b.who; $('#bPb').value = b.pb; $('#bC1').value = b.c1; $('#bC2').value = b.c2; $('#bBan').value = b.ban || '';
+  const b = me().brand; avantMarque = { ...b }; $('#bUrl').placeholder = 'ton-site.base44.app'; $('#bUrl').value = b.url === SANS_SITE ? '' : b.url; $('#bName').value = b.name; $('#bWhat').value = b.what; $('#bWho').value = b.who; $('#bPb').value = b.pb; $('#bC1').value = b.c1; $('#bC2').value = b.c2; $('#bBan').value = b.ban || '';
   $$('#tone .chip').forEach(c => c.classList.toggle('on', c.dataset.v === (b.tone || 'tu')));
   $('#pals').innerHTML = PAL.map(([a, z]) => `<button type="button" data-a="${a}" data-z="${z}" aria-label="Couleurs ${a} et ${z}"><i style="background:${a}"></i><i style="background:${z}"></i></button>`).join('');
   $$('#pals button').forEach(p => p.addEventListener('click', () => { $('#bC1').value = p.dataset.a; $('#bC2').value = p.dataset.z; apercuMarque(); }));
@@ -797,31 +883,32 @@ function renderMarque() {
 }
 $$('#tone .chip').forEach(c => c.addEventListener('click', () => { $$('#tone .chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); apercuMarque(); }));
 $('#brandForm').addEventListener('input', apercuMarque);
-$('#brandForm').addEventListener('submit', e => { e.preventDefault(); Object.assign(me().brand, lireMarque()); save(); cur.last = null; renderMarque(); toast('Marque enregistrée. Tes accroches, ton plan et tes carrousels sont à jour.'); });
-$('#reanalyse').addEventListener('click', () => { const h = cleanUrl($('#bUrl').value); if (!h) return toast('Écris d’abord ton lien.'); $('#bName').value = nameFrom(h); apercuMarque(); });
+$('#brandForm').addEventListener('submit', e => { e.preventDefault(); const m = lireMarque(), autre = m.url !== me().brand.url; if (autre) { const u = $('#bUrl').value.trim(); changerSite(u); ['what', 'who', 'pb', 'c1', 'c2'].forEach(k => { if (m[k] !== avantMarque[k]) me().brand[k] = m[k]; }); if (m.name !== avantMarque.name) me().brand.name = m.name; Object.assign(me().brand, { tone: m.tone, ban: m.ban }); save(); lireSite(u); cur.last = null; renderMarque(); return toast('Nouveau lien enregistré. Mouvia lit ton site.'); }
+  Object.assign(me().brand, m); save(); cur.last = null; renderMarque(); toast('Marque enregistrée. Tes accroches, ton plan et tes carrousels sont à jour.'); });
+$('#reanalyse').addEventListener('click', async () => { const u = $('#bUrl').value.trim(), bt = $('#reanalyse'), vieux = cleanUrl(u) === me().brand.url; if (!changerSite(u)) return toast('Écris d’abord ton lien.');
+  bt.disabled = true; bt.textContent = 'Lecture de ton site…'; const m = await lireSite(u, { force: true, relire: vieux }); bt.disabled = false; bt.textContent = 'Relire mon site'; if (location.hash === '#espace-marque') renderMarque(); toast(m || 'Ton site est lu. Vérifie, puis corrige ce que tu veux.'); });
 
 function renderCompte() {
   const d = me(), u = usedNow(d), ts = d.origin === 'trendsaas';
   $('#accLine').textContent = `${db.session} · ${d.admin ? 'compte admin, accès complet sans paiement' : ts ? 'accès compris avec ton abonnement TrendSaaS' : 'abonnement Mouvia, 30 € par mois'}`;
-  $('#usage').innerHTML = [['Vidéos ce mois', `${u} / ${QUOTA}`, u / QUOTA], ['Vidéos créées au total', d.videos.length, Math.min(1, d.videos.length / QUOTA)], ['Jours du plan cochés', `${Object.values(d.done).filter(Boolean).length} / 28`, Object.values(d.done).filter(Boolean).length / 28]].map(([l, v, p]) => `<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="soft">${l}</span><b>${v}</b></div><div class="meter"><i style="width:${Math.round(p * 100)}%"></i></div></div>`).join('');
-  $('#accBox').innerHTML = d.admin ? `<b style="font-size:17px">Ton accès</b><p class="soft">Compte admin : tout est ouvert, comme pour un client qui paie, mais rien ne t’est facturé.</p>` : ts ? `<b style="font-size:17px">Ton accès</b><p class="soft">Mouvia est compris dans ton abonnement TrendSaaS. Tu le gères depuis ton espace TrendSaaS : si tu arrêtes TrendSaaS, ton accès Mouvia s'arrête à la fin de la période payée.</p>` : `<b style="font-size:17px">Ton abonnement</b><p class="soft">30 € par mois, sans engagement. Prochain paiement dans 1 mois.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="stopSub">Arrêter mon abonnement</button></div>`;
+  $('#usage').innerHTML = [['Vidéos ce mois', `${u} / ${maxi(d)}`, u / maxi(d)], ['Vidéos créées au total', d.videos.length, Math.min(1, d.videos.length / maxi(d))], ['Jours du plan cochés', `${Object.values(d.done).filter(Boolean).length} / 28`, Object.values(d.done).filter(Boolean).length / 28]].map(([l, v, p]) => `<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:10px"><span class="soft">${l}</span><b>${v}</b></div><div class="meter"><i style="width:${Math.round(p * 100)}%"></i></div></div>`).join('');
+  $('#accBox').innerHTML = d.admin ? `<b style="font-size:17px">Ton accès</b><p class="soft">Compte admin : tout est ouvert, comme pour un client qui paie, mais rien ne t’est facturé.</p>` : ts ? `<b style="font-size:17px">Ton accès</b><p class="soft">Mouvia est compris dans ton abonnement TrendSaaS. Tu le gères depuis ton espace TrendSaaS : si tu arrêtes TrendSaaS, ton accès Mouvia s'arrête à la fin de la période payée.</p>` : `<b style="font-size:17px">Ton abonnement</b><p class="soft">30 € par mois, sans engagement. Ta prochaine date de paiement et tes factures sont sur la page de paiement Stripe, avec le bouton ci-dessous.</p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="stopSub">Gérer ou arrêter mon abonnement</button></div>`;
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => { if (!CFG.portalUrl) return toast('Écris-nous à contact@mouviaa.com pour arrêter.'); const u = new URL(CFG.portalUrl); u.searchParams.set('prefilled_email', db.session || ''); window.open(u.toString(), '_blank', 'noopener'); });
 }
 $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); const c = await loadSb(); if (!c) return toast('Réessaie dans un instant.'); const { error } = await c.auth.updateUser({ password: p }); if (error) return toast('Mot de passe non changé : reconnecte-toi puis réessaie.'); $('#np1').value = ''; toast('Mot de passe changé.'); });
 ['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
-function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#oWhat').value = b.what; $('#oWho').value = b.who; $('#oPb').value = b.pb; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
+function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
 function skipOnb() { const d = me(); d.onbSkip = true; save(); $('#onb').classList.remove('on'); toast('Tu pourras compléter ta marque quand tu veux, dans « Ma marque ».'); }
 $('#onbLater').addEventListener('click', skipOnb);
 $('#onbForm').addEventListener('submit', e => { e.preventDefault();
-  const url = cleanUrl($('#oUrl').value), what = $('#oWhat').value.trim(), who = $('#oWho').value.trim(), pb = $('#oPb').value.trim();
-  if (!url && !what && !who && !pb) return skipOnb();
-  showErr($('#onbErr'), ''); $('#onbGo').disabled = true;
-  const st = ['Ton site enregistré', 'Tes couleurs choisies', 'Ton offre comprise', 'Ta cible comprise', 'Plan de 4 semaines prêt'];
-  const an = $('#anal'); an.hidden = false; an.innerHTML = `<div class="prog">${st.map(s => `<div><i></i>${s}</div>`).join('')}</div>` + '';
-  st.forEach((_, i) => setTimeout(() => an.querySelectorAll('.prog div')[i].classList.add('ok'), 450 * (i + 1)));
-  setTimeout(() => { const d = me(); d.onbSkip = true; const nb = url && url !== d.brand.url ? newBrand(url) : d.brand; d.brand = { ...nb, what, who, pb }; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast('Ton site est analysé. Crée ta première vidéo.'); }, 450 * st.length + 400);
+  const url = cleanUrl($('#oUrl').value);
+  if (!url) return showErr($('#onbErr'), 'Colle le lien de ton site, par exemple ton-site.base44.app');
+  showErr($('#onbErr'), ''); const bt = $('#onbGo'), an = $('#anal'), d = me(), brut = $('#oUrl').value.trim(); if (!changerSite(brut)) return showErr($('#onbErr'), SOUCIS.lien);
+  bt.disabled = true; bt.textContent = 'Lecture de ton site…'; an.hidden = false; an.innerHTML = '<div class="prog"><div><i></i>Mouvia ouvre ton site et lit tes mots, tes couleurs et tes photos</div></div>';
+  lireSite(brut).then(m => { bt.disabled = false; bt.textContent = 'C’est parti'; an.hidden = true; if (me() !== d) return; if (m) return showErr($('#onbErr'), m);
+    d.onbSkip = true; save(); $('#onb').classList.remove('on'); cur.last = null; route(); toast(d.brand.accroches.length ? 'Ton site est lu. Crée ta première vidéo.' : 'Ton site est lu. Complète les trois lignes, et c’est prêt.'); });
 });
 
 /* déjà connecté sur cet appareil : « Se connecter » et « Commencer » ouvrent directement l'espace (l'accès est revérifié par le serveur) */
