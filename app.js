@@ -78,7 +78,7 @@ const HOOKS = [
   [['Et si', b => `Et si tu arrêtais ${de(b.pb)} ?`], ['Avant / après', b => `Avant ${b.name}, et après.`], ['Défi', b => `Une semaine sans ${b.pb}. Tu tiens ?`], ['Recherche', b => `Tu cherches ${b.what} ?`], ['Vérité', b => `Le pire, pour les ${b.who} : ${b.pb}.`], ['Urgence', b => `Avant ${de(b.pb)} encore une fois, regarde ça.`]]
 ];
 const STYLES = [['demo', 'Démo produit', 'Ton site, écran par écran.'], ['pb', 'Problème → solution', 'Une accroche, puis ton site.'], ['aa', 'Avant / après', 'Sans ton outil, puis avec.'], ['r3', '3 raisons', '3 arguments, un par écran.'], ['qr', 'Question / réponse', 'Tu réponds à un doute.'], ['new', 'Nouveauté', 'Tu annonces une fonction.']];
-const VOICES = [['Lucas', 'homme, posé'], ['Léa', 'femme, douce'], ['Hugo', 'homme, dynamique'], ['Inès', 'femme, claire']];
+const VOICES = [['Nicolas', 'homme, posé'], ['Adina', 'femme, claire'], ['Audrey', 'femme, énergique'], ['Guillaume', 'homme, narrateur']];
 /* Mouvia · moteur autonome. Temps en secondes, coordonnées 540 × 960. */
 const MouviaMotion=(()=>{
 const styles=[['orbit','Orbites','Un lancement produit en trois temps.'],['folio','Édition','Une couverture et un visuel pleine page.'],['deck','Parcours','Une démonstration guidée sur le site.']]
@@ -619,7 +619,7 @@ $('#bvForm').addEventListener('submit', async e => { e.preventDefault(); const p
   history.replaceState(null, '', location.pathname + '#bienvenue'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#bvErr'), r); });
 
 /* ---------- espace ---------- */
-let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
+let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null };
 /* valeurs de secours tant que le client n'a pas rempli sa marque (rien n'est bloquant) */
 const FB = { what: 'ton offre', who: 'entrepreneurs', pb: 'perdre du temps chaque semaine' };
 const B = () => { const b = me().brand; return { ...b, what: b.what || FB.what, who: b.who || FB.who, pb: b.pb || FB.pb }; };
@@ -742,7 +742,7 @@ $('#moreHooks').addEventListener('click', () => { cur.hookSet = (cur.hookSet + 1
 $('#ownHook').addEventListener('click', () => { $('#ownTxt').value = cur.own; $('#hookModal').classList.add('on'); $('#ownTxt').focus(); });
 $('#ownNo').addEventListener('click', () => $('#hookModal').classList.remove('on'));
 $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(); if (v) { cur.own = v; cur.last = null; } $('#hookModal').classList.remove('on'); renderCreer(); });
-$('#listen').addEventListener('click', () => { try { const s = speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(currentHook()); u.lang = 'fr-FR'; const fr = s.getVoices().filter(v => v.lang.startsWith('fr')); const i = VOICES.findIndex(v => v[0] === cur.voice); if (fr.length) u.voice = fr[i % fr.length]; u.rate = cur.voice === 'Hugo' ? 1.12 : 1; s.speak(u); toast('Extrait lu par la voix de ton navigateur. La vidéo finale utilise ElevenLabs.'); } catch (e) { toast('La lecture de voix n’est pas disponible ici.'); } });
+let extrait = null; $('#listen').addEventListener('click', () => { if (extrait) extrait.pause(); extrait = new Audio(`video/voix-${cur.voice.toLowerCase()}.mp3`); extrait.play().then(() => toast(`Extrait de la voix de ${cur.voice}.`)).catch(() => toast('L’extrait ne s’ouvre pas ici.')); });
 ['#styles', '#voices', '#durs', '#hooks'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
 async function generate(fromScript){
   if(rendering||exporting)return;
@@ -871,7 +871,7 @@ function renderCompte() {
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => { if (!CFG.portalUrl) return toast('Écris-nous à contact@mouviaa.com pour arrêter.'); const u = new URL(CFG.portalUrl); u.searchParams.set('prefilled_email', db.session || ''); window.open(u.toString(), '_blank', 'noopener'); });
 }
 $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); const c = await loadSb(); if (!c) return toast('Réessaie dans un instant.'); const { error } = await c.auth.updateUser({ password: p }); if (error) return toast('Mot de passe non changé : reconnecte-toi puis réessaie.'); $('#np1').value = ''; toast('Mot de passe changé.'); });
-['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
+['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
 function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
