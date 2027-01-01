@@ -5,8 +5,8 @@
 (() => {
   const L = 1080, H = 1350, N = 7, M = 76;
   const BANQUE = {
-    barbier: ['b21', 'b23', 'b29', 'b22', 'b26', 'b24', 'b27', 'b28', 'b25'], coach: ['c2', 'c5', 'c6', 'c4', 'c3', 'c7'],
-    renovation: ['r8', 'r11', 'r13', 'r5', 'r4', 'r7'], mode: ['m1', 'm11', 'm9', 'm8', 'm4', 'm13', 'm12', 'm7'],
+    barbier: ['b21', 'b23', 'b12', 'b22', 'b24', 'b26', 'b28', 'b25'], coach: ['c20', 'c21', 'c22', 'c23', 'c3', 'c7'],
+    renovation: ['r8', 'r11', 'r13', 'r5', 'r4', 'r7'], mode: ['m20', 'm23', 'm21', 'm24', 'm22', 'm4', 'm1'],
     pro: ['g2', 'g3', 'g5', 'g1']
   };
   const METIERS = [['barbier', /barbi|barber|coiff|barbe\b/i], ['coach', /coach sport|sporti|fitness|muscu|\bsport\b|\bgym\b|pilates|yoga/i], ['renovation', /r[ée]nov|artisan|plomb|peintre|peinture|ma[çc]on|[ée]lectrici|menuis|chantier|travaux|b[âa]timent|carrel/i], ['mode', /v[êe]tement|\bmode\b|sweat|t-?shirt|streetwear|pr[êe]t.[àa].porter|friperie/i]];
