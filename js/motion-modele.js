@@ -114,7 +114,7 @@ async function film(f, format = 'portrait', voix = null) {
 
   /* ---- 1. l'accroche : la même chose, encore et encore ---- */
   const mA = enMots(f.accroche), coupe = (() => { const i = mA.findIndex((m, j) => j < mA.length - 1 && /[.?!…]$/.test(m)); return i < 0 ? 0 : i + 1; })(), deux = coupe > 0;
-  const tw = haut ? 930 : 1640, yT = haut ? 318 : 158, sT = haut ? 150 : 148, A1 = texte(deux ? coller(f.accroche).split(' ').slice(0, coupe).join(' ') + '' : accent(f.accroche), { s: sT, w: tw, lignes: haut ? 3 : 2, enc: P.encre }), A2 = deux ? texte('*' + coller(f.accroche).replace(/\*/g, '').split(' ').slice(coupe).join(' ') + '*', { s: sT * 1.08, w: tw, lignes: haut ? 3 : 2 }) : null, tA2 = deux ? dit(0)(coupe) : 0;
+  const tw = haut ? 930 : 1640, yT = haut ? 318 : 158, sT = haut ? 150 : 148, uneA = deux ? coller(f.accroche).split(' ').slice(0, coupe).join(' ') : accent(f.accroche), A1 = (o => haut || o.nl < 2 ? o : texte(uneA, { s: 96, w: tw, lignes: 2, enc: P.encre }))(texte(uneA, { s: sT, w: tw, lignes: haut ? 3 : 2, enc: P.encre })), A2 = deux ? texte('*' + coller(f.accroche).replace(/\*/g, '').split(' ').slice(coupe).join(' ') + '*', { s: sT * 1.08, w: tw, lignes: haut ? 3 : 2 }) : null, tA2 = deux ? dit(0)(coupe) : 0;
   const cw = haut ? 560 : 430, ch = cw * 1.2, cy1 = haut ? 1060 : 660, pas = { x: cw * 1.13, y: ch * 1.1 }, grille = []; { const nx = haut ? 3 : 6, ny = haut ? 3 : 3; for (let i = -nx; i <= nx; i++) for (let j = -ny; j <= ny; j++) grille.push({ i, j, d: Math.hypot(i * pas.x, j * pas.y) / cw, r: (al() - .5) * .1, a: al() }); grille.sort((a, b) => a.d - b.d); }
   const coups = [-.5, .34, .92, 1.34, 1.66], recul = Math.min(1.86, t2 - 1.3), jit = [-.05, .045, -.03, .06, -.012], echos = f.echos && f.echos.length ? f.echos : ['Encore', 'Pareil', 'Encore', 'Toujours pareil', 'Encore'], ET = echos.slice(0, 5).map(e => texte(e, { s: 40, g: 600, ls: -.03, al: 'g', enc: P.encre })), carteGrise = dessin.gris(cw);
   coups.forEach((t, i) => { son(t, 'basse', .3); son(t, 'pop', .9); son(t + .02, 'clic', .35); }); son(recul, 'whoosh', .9); for (let i = 0; i < 12; i++) son(recul + .1 + i * .055, 'tic', .8);
@@ -164,7 +164,7 @@ async function film(f, format = 'portrait', voix = null) {
 
   /* ---- 4. trois gestes : une seule carte, elle change sous les yeux ---- */
   const kw = haut ? 750 : 640, kh = kw * 1.2, kx = haut ? CX : 1330, ky = haut ? 1010 : 610, xb = CX + pw / 2 - 20 - tb / 2;
-  const TG = f.gestes.map(g => texte(haut ? accent(g.dit.replace(/[.]$/, '')).replace(/^([^*]*)\*/, (m, a) => '*' + a).replace(/\*\*/g, '*') : '*' + coller(g.dit).replace(/[.*]/g, '') + '*', { s: haut ? 138 : 150, w: haut ? 900 : 760, lignes: 2, al: haut ? 'c' : 'g', enc: P.encre })), PU = f.gestes.map(g => texte(g.puce, { s: haut ? 44 : 42, g: 600, ls: -.03, al: 'g', enc: P.encre, w: haut ? 250 : 420 })), lp = PU.map(o => o.w + (haut ? 72 : 150)), tot = lp.reduce((a, b) => a + b + 20, -20);
+  const TG = f.gestes.map(g => { const t = haut ? accent(g.dit.replace(/[.]$/, '')).replace(/^([^*]*)\*/, (m, a) => '*' + a).replace(/\*\*/g, '*') : '*' + coller(g.dit).replace(/[.*]/g, '') + '*', o = { w: haut ? 900 : 790, al: haut ? 'c' : 'g', enc: P.encre }, un = texte(t, { s: haut ? 138 : 150, ...o }); return un.s >= 92 ? un : texte(t, { s: 112, lignes: 2, ...o }); }), PU = f.gestes.map(g => texte(g.puce, { s: haut ? 44 : 42, g: 600, ls: -.03, al: 'g', enc: P.encre, w: haut ? 250 : 420 })), lp = PU.map(o => o.w + (haut ? 72 : 150)), tot = lp.reduce((a, b) => a + b + 20, -20);
   const posP = i => haut ? [CX - tot / 2 + lp.slice(0, i).reduce((a, b) => a + b + 20, 0) + lp[i] / 2, ky + kh / 2 + 118] : [170 + lp[i] / 2, 560 + i * 122];
   G.forEach((g, i) => { son(g - .3, 'whoosh', .45); son(g, 'clic', .9); son(g + .02, ['ding', 'ding', 'ding'][i], .55); son(g + .03, 'basse', .55); });
   function s4(c, T) {
@@ -271,5 +271,16 @@ const DESSINS = {
     return { gris(w) { const o = document.createElement('canvas'); o.width = w; o.height = w * 1.2; const c = o.getContext('2d'); rect(c, 0, 0, w, w * 1.2, w * .07); c.clip(); c.translate(w / 2, w * .6); c.scale(w / 800, w / 800); scene(c, { g1: 0, g2: 0, g3: 0, gris: 1 }); return o; }, etat: (T, G) => ({ g1: res(T - G[0], .6, 11), g2: res(T - G[1], .6, 11), g3: res(T - G[2], .6, 11) }), carte(c, w, e) { c.save(); rect(c, -w / 2, -w * .6, w, w * 1.2, 40); c.clip(); c.scale(w / 800, w / 800); scene(c, e); c.restore(); } };
   }
 };
-return { film, accent, mots: enMots, phrases: ORDRE, palette, version: 1 };
+/* la fiche d'un client : sa marque suffit. b.film (écrit par l'IA après lecture du site) remplace ce qu'il veut, champ par champ. lignes : les 8 phrases corrigées par le client. */
+const raccourcir = (s, n) => { s = coller(s || '').replace(/[.!]+$/, ''); if (s.length <= n) return s; const m = s.slice(0, n + 1).split(' '); m.pop(); while (m.length > 1 && /^(de|du|des|le|la|les|un|une|ton|ta|tes|votre|vos|et|à|en|pour|avec|sur|dans|au|aux|qui|que|ou|d|l)$/i.test(m.at(-1))) m.pop(); return m.join(' ').replace(/[,;:]$/, ''); };
+const maj = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function fiche(b, hook, lignes) {
+  const x = b.film || {}, vous = b.tone === 'vous', nom = raccourcir(b.name || 'Mon site', 22), args = (b.args || []).map(a => maj(raccourcir(a, 24))).filter(a => a.length > 2), base = ['C’est simple', 'C’est rapide', 'C’est en ligne'], g = (args.length > 2 ? args.slice(0, 3) : base).map(a => ({ dit: a + '.', puce: raccourcir(a, 24) }));
+  const f = { nom, url: b.url || '', c1: [b.c1, b.c2].filter(c => /^#[0-9a-f]{6}$/i.test(c || '')).sort((x, y) => (versLch(y)[1] > .07) - (versLch(x)[1] > .07))[0], titre: maj(b.titre || b.what || nom), cta: b.bouton || (vous ? 'Commencez' : 'Commencer'), accroche: hook, promesse: 'Et si c’était *réglé* ?', entree: `Avec ${nom}, *tout est là*.`, saisie: raccourcir(b.url, 30) || nom, gestes: g, resultat: 'Et là, *ça répond*.', retours: [['Nouvelle visite', 'Camille', 0], ['Nouveau message', 'Karim', 4], ['Nouvelle demande', 'Nadia', 2], ['Nouvelle visite', 'Hugo', 1], ['Nouvelle demande', 'Inès', 5]].map(([quoi, qui, av]) => ({ qui, quoi, av })), echos: ['Encore', 'Et encore', 'Toujours pareil', 'Encore'], fin: `${nom}. À ${vous ? 'vous' : 'toi'} *d’essayer*.`, dessin: 'page', ...x, logo: b.logo || '' };
+  f.accroche = hook || x.accroche || f.accroche; f.gestes = f.gestes.map(g => ({ ...g }));
+  if (lignes && lignes.length === 8) { const ph = ORDRE(f), m = (v, i) => coller(v) !== ph[i]; const [A, P, E, a, z, c, R, F] = lignes; if (m(A, 0)) f.accroche = A; if (m(P, 1)) f.promesse = P; if (m(E, 2)) f.entree = E; [a, z, c].forEach((v, i) => { if (m(v, 3 + i)) f.gestes[i] = { dit: v, puce: raccourcir(v, 24) }; }); if (m(R, 6)) f.resultat = R; if (m(F, 7)) f.fin = F; }
+  return f;
+}
+const dire = phrases => phrases.join(' ').replace(/\u00a0/g, ' ').replace(/ ([?!:;»])/g, '$1'); /* le texte envoyé à la voix, mêmes mots que le film */
+return { film, fiche, dire, accent, mots: enMots, phrases: ORDRE, palette, version: 1 };
 })();

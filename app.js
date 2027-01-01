@@ -160,6 +160,12 @@ return {styles,draw}
 })()
 
 STYLES.push(...MouviaMotion.styles);
+/* le film modèle « Le déclic » : un vrai motion, en portrait ou en paysage (js/motion-modele.js et js/motion-export.js) */
+STYLES.unshift(['declic', 'Le déclic', 'Un vrai motion, avec musique.']);
+const estFilm = v => v.style === 'declic', FILMS = new Map(), phrasesFilm = v => MVM.phrases(MVM.fiche(v.brand, v.hook, v.lignes));
+/* le film se prépare une fois, puis sert à l'aperçu, à la lecture et au fichier */
+function leFilm(v) { const f = MVM.fiche(v.brand, v.hook, v.lignes), cle = JSON.stringify([f, v.format, v.mots]); let x = FILMS.get(cle); if (!x) { x = { F: null, suite: [] }; x.p = MVM.film(f, v.format, v.mots && v.mots.length ? v.mots : null).then(F => { x.F = F; x.suite.splice(0).forEach(g => g()); return F; }, () => { FILMS.delete(cle); return null; }); FILMS.set(cle, x); if (FILMS.size > 12) FILMS.delete(FILMS.keys().next().value); } return x; }
+const sonFilm = (x, v) => x.son ||= loadSound(v).then(s => MVE.son(x.F, s)).catch(e => { x.son = null; throw e; });
 const styleMouvia = (v) => MouviaMotion.styles.some(([id])=>v.style===id);
 const DURS = [15, 20, 30];
 const bas = x => /^[A-ZÀ-Ý][a-zà-ÿ’' ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x;
@@ -177,6 +183,7 @@ const MIDS = {
 /* « Vouvoiement » dans Ma marque : les phrases écrites par Mouvia passent au vous (jamais celles du client) */
 const VOUS = [['Tu en as marre', 'Vous en avez marre'], ['tu en as marre', 'vous en avez marre'], ['Je te parie que tu vas', 'Je vous parie que vous allez'], ['Tu passes encore ton', 'Vous passez encore votre'], ['Et si tu arrêtais', 'Et si vous arrêtiez'], ['Arrête', 'Arrêtez'], ['Fais plutôt', 'Faites plutôt'], ['Regarde', 'Regardez'], ['regarde', 'regardez'], ['Envoie', 'Envoyez'], ['Tu tiens', 'Vous tenez'], ['Tu cherches', 'Vous cherchez'], ['Tu ouvres', 'Vous ouvrez'], ['tu remplis', 'vous remplissez'], ['tu fais partie', 'vous faites partie'], ['tu cherches', 'vous cherchez'], ['Tu te retrouves', 'Vous vous retrouvez'], ['tu te retrouves', 'vous vous retrouvez'], ['ferais-tu', 'feriez-vous'], ['à te poser', 'à vous poser'], ['pour toi', 'pour vous'], ['ça te parle', 'ça vous parle'], ['Essaie', 'Essayez']];
 const parler = (b, t) => b.tone === 'vous' ? VOUS.reduce((s, [a, z]) => s.replace(new RegExp(a + '(?![a-zà-ÿ])', 'g'), z), t) : t;
+MIDS.declic = MIDS.pb;
 const makeScript = (b, hook, st, dur) => { let s = `${hook} ${parler(b, MIDS[st](b))}`; if (dur >= 25) s += ` Fait pour les ${b.who}.`; if (dur >= 40) s += ` Plus besoin de ${b.pb}.`; s += ' Le lien est en bio.'; if (b.ban) b.ban.split(',').map(w => w.trim()).filter(Boolean).forEach(w => { s = s.replace(new RegExp(w, 'gi'), '…'); }); return s.slice(0, 600); };
 const tags = b => ['#' + (b.who.split(' ')[0] || 'business').normalize('NFD').replace(/[^\w]/g, ''), '#' + b.name.replace(/\s/g, '').toLowerCase(), '#astuce', '#entrepreneur'].join(' ');
 const makeCaption = (b, hook) => `${hook} ${cap(b.what)}. Lien en bio. ${tags(b)}`;
@@ -251,9 +258,11 @@ function scenes(v) {
 /* l'instant à montrer quand la vidéo est à l'arrêt : l'accroche entière, ou l'image propre au style */
 const MEMO = new WeakMap(), montage = v => { if (!MEMO.has(v)) MEMO.set(v, scenes(v)); return MEMO.get(v); }; /* gardé à part : une vidéo enregistrée ne contient que ses mots et ses couleurs */
 const affiche = (v, style) => {
+  if (estFilm(v)) { const F = leFilm(v).F; return F ? F.affiche : 0; }
   if(styleMouvia(v)) return v.dur*(style && v.style==='deck' ? .42 : .15);
   const S = montage(v); return style ? Math.min(S[1][0] + (v.style === 'qr' ? 2.4 : 1.9), S[2][0] - .02) : S[1][0] - .02; };
 function draw(c, v, t) {
+  if (estFilm(v)) { const F = leFilm(v).F; c.save(); if (F) { c.scale(.5, .5); F.peindre(c, t); } else { c.fillStyle = '#F4F3F8'; c.fillRect(0, 0, 960, 960); } c.restore(); return; }
   if(styleMouvia(v)){
     const brand={...v.brand};
     const originalScript=makeScript(brand,v.hook,v.style,v.motionDuration||v.dur);
@@ -282,10 +291,12 @@ function draw(c, v, t) {
 }
 /* petite image d'une vidéo, dessinée avec les mots et les couleurs du client */
 const vignette = (cv, v, style) => { const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); draw(c, v, affiche(v, style)); };
-const film = (b, style, hook, dur = 20) => ({ brand: b, style, hook, dur, script: makeScript(b, hook, style, dur) });
+const film = (b, style, hook, dur = 20) => { const v = { brand: b, style, hook, dur, script: makeScript(b, hook, style, dur) }; if (style === 'declic') { v.format = 'portrait'; v.script = MVM.dire(phrasesFilm(v)); } return v; };
+/* la case de la vidéo prend la forme du film */
+const caler = (cv, v) => { const large = v.format === 'paysage', w = large ? 960 : 540, h = large ? 540 : 960; if (cv.width !== w) { cv.width = w; cv.height = h; } cv.classList.toggle('large', large); cv.parentElement.classList.toggle('large', large); };
 class Player {
   constructor(cv){this.c=cv.getContext('2d');this.v=null;this.t=0;this.on=false;this.version=0}
-  load(v){this.stop();this.v=v;this.fresh=true;this.t=affiche(v);draw(this.c,v,this.t)}
+  load(v){this.stop();this.v=v;this.fresh=true;caler(this.c.canvas,v);this.t=affiche(v);draw(this.c,v,this.t);if(estFilm(v)){const x=leFilm(v),pose=()=>{v.dur=Math.round(x.F.dur*10)/10;if(this.v===v&&!this.on){this.t=affiche(v);draw(this.c,v,this.t)}};if(x.F)v.dur=Math.round(x.F.dur*10)/10;else x.suite.push(pose)}}
   async play(){
     if(!this.v||this.on||exporting)return;
     const v=this.v,seq=++this.version;
@@ -293,7 +304,14 @@ class Player {
     this.on=true;
     if(this.t>=v.dur||this.fresh)this.t=0;
     this.fresh=false;
-    if(v.narration){
+    if(estFilm(v)){
+      speaking=this;
+      try{
+        const x=leFilm(v),ac=audioEngine();await ac.resume();if(!await x.p)throw Error('format');const sound=await sonFilm(x,v);
+        if(seq!==this.version)return;
+        this.src=ac.createBufferSource();this.src.buffer=sound;this.src.connect(ac.destination);this.src.start(0,Math.min(this.t,sound.duration-.05));
+      }catch(e){this.stop();toast(voiceErrors[e.message]||voiceErrors.format);return}
+    }else if(v.narration){
       speaking=this;
       try{
         const ac=audioEngine();await ac.resume();const sound=await loadSound(v);
@@ -347,7 +365,7 @@ const voiceErrors={
   credits:'Crédits de voix du studio épuisés. Contacte le support.',
   limite:'Limite mensuelle de voix atteinte. Tes vidéos restent téléchargeables.',
   fermee:'Voix temporairement indisponible. Réessaie plus tard.',
-  texte:'Écris un texte de 2 à 600 caractères.',
+  texte:'Écris un texte de 2 à 600 caractères.',lignes:'Garde 8 lignes : une phrase par ligne, dans le même ordre.',
   session:'Reconnecte-toi pour générer ta voix.',jeton:'Reconnecte-toi pour générer ta voix.',
   acces:'Abonnement inactif. Vérifie ton accès.',
   voix:'Sélectionne une voix disponible.',elevenlabs:'La synthèse vocale a échoué. Vérifie ton texte.',
@@ -379,7 +397,8 @@ async function synthesize(v,owner){
     if(db.session!==owner)throw Error('session');
     if(Number.isFinite(data.reste)&&sesVoix(me()))me().voix.reste=data.reste;
     v.narration=crypto.randomUUID();
-    v.motionDuration=v.dur;
+    if(estFilm(v))v.mots=(Array.isArray(data.mots)?data.mots:[]).map(m=>({w:m.m,t:m.d,f:m.f}));
+    else v.motionDuration=v.dur;
     v.dur=Math.max(v.dur,Math.ceil(voice.duration+.5));
     v.voiceTimes=Array.isArray(data.mots)?data.mots.filter(m=>typeof m.m==='string'&&Number.isFinite(m.d)&&m.d>=0&&m.d<=voice.duration).map(m=>({w:m.m,t:m.d+.12})):[];
     voicesInMemory.set(v,voice);
@@ -390,6 +409,22 @@ function videoType(sound){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return '';
   return (sound?['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus']:['video/mp4;codecs=avc1','video/webm;codecs=vp8']).find(t=>MediaRecorder.isTypeSupported(t))||'';
 }
+/* le film modèle est fabriqué image par image, à 60 images par seconde : plus fluide, et l'onglet peut passer derrière */
+async function exporterFilm(v,btn){
+  if(!await verifierAcces()||!me()?.videos.includes(v))throw Error('session');
+  main.stop();speaking?.stop();
+  const x=leFilm(v),F=await x.p;if(!F)throw Error('format');
+  if(!await MVE.possible(F))return false;
+  const sound=await sonFilm(x,v);toast('Fabrication de ta vidéo, image par image.');
+  const blob=await MVE.fabriquer(F,sound,{avance:k=>{btn.textContent='Fabrication · '+Math.min(99,Math.floor(k*100))+' %'},arret:()=>!db.session});
+  if(blob.size<1000)throw Error('format');
+  telecharger(blob,v,'.mp4');toast('Ta vidéo est téléchargée.');noter('etape','video_faite');return true;
+}
+function telecharger(blob,v,ext){
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+  link.download='mouvia-'+(v.brand.name||'video').toLowerCase().replace(/[^a-z0-9]+/g,'-')+(v.format==='paysage'?'-paysage':'')+'-'+v.id+ext;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
 async function exportVideo(v){
   if(!v||exporting||rendering)return;
   exporting=true;
@@ -397,14 +432,15 @@ async function exportVideo(v){
   const btn=$('#dl'), label=btn.textContent;
   btn.disabled=true;
   try{
+    if(estFilm(v)&&await exporterFilm(v,btn))return;
     const type=videoType(!!v.narration);
     if(!type)throw Error('format');
     if(v.narration)await audioEngine().resume();
     if(!await verifierAcces()||!me()?.videos.includes(v))throw Error('session');
     main.stop();speaking?.stop();
     await photosPretes(v.brand);
-    const sound=await loadSound(v);
-    cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
+    const sound=estFilm(v)?await sonFilm(leFilm(v),v):await loadSound(v);
+    cv=document.createElement('canvas');cv.width=(v.format==='paysage'?H:W)*2;cv.height=(v.format==='paysage'?W:H)*2;
     const ctx=cv.getContext('2d');ctx.scale(2,2);draw(ctx,v,0);
     stream=cv.captureStream(30);
     if(sound){
@@ -438,14 +474,11 @@ async function exportVideo(v){
       document.addEventListener('visibilitychange',visibility);
       if(document.hidden)return finish('hidden');
       rec.onerror=()=>finish('format');
-      try{rec.start(250);start=performance.now();if(src)src.start(audioEngine().currentTime+.12);paint()}catch{finish('format')}
+      try{rec.start(250);start=performance.now();if(src)src.start(audioEngine().currentTime+(estFilm(v)?0:.12));paint()}catch{finish('format')}
     });
     const blob=new Blob(chunks,{type:rec.mimeType||type});
     if(blob.size<1000)throw Error('format');
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(blob);
-    link.download='mouvia-'+(v.brand.name||'video').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+v.id+(type.includes('mp4')?'.mp4':'.webm');
-    document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    telecharger(blob,v,type.includes('mp4')?'.mp4':'.webm');
     toast(sound?'Téléchargement lancé avec la voix.':'Ancienne vidéo téléchargée sans voix.');noter('etape','video_faite');
   }catch(e){const msg=voiceErrors[e.message]||'Échec de l’export. Réessaie depuis Mes vidéos.';toast(msg);noter('probleme','video',msg)}
   finally{
@@ -619,7 +652,7 @@ $('#bvForm').addEventListener('submit', async e => { e.preventDefault(); const p
   history.replaceState(null, '', location.pathname + '#bienvenue'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#bvErr'), r); });
 
 /* ---------- espace ---------- */
-let cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
+let cur = { style: 'declic', format: 'portrait', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null };
 /* valeurs de secours tant que le client n'a pas rempli sa marque (rien n'est bloquant) */
 const FB = { what: 'ton offre', who: 'entrepreneurs', pb: 'perdre du temps chaque semaine' };
 const B = () => { const b = me().brand; return { ...b, what: b.what || FB.what, who: b.who || FB.who, pb: b.pb || FB.pb }; };
@@ -645,7 +678,7 @@ function boutonGen() { const d = me(), left = maxi(d) - usedNow(d); $('#gen').di
 const jeux = b => { const A = sesAccroches(b); return A.length > 2 ? [A.map(x => ['Ton site', () => x]), ...HOOKS] : HOOKS; };
 function hookList() { const b = B(), J = jeux(b); if (cur.hookSet >= J.length) { cur.hookSet = 0; cur.hook = 0; } return J[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
 function currentHook() { if (cur.own) return cur.own; const L = hookList(); return (L[cur.hook] || L[cur.hook = 0]).text; }
-function draft() { const b = B(); const hook = currentHook(); return { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; }
+function draft() { const b = B(); const hook = currentHook(); const v = { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; if (estFilm(v)) { v.format = cur.format; v.script = MVM.dire(phrasesFilm(v)); } return v; }
 async function lien(body) {
   const c = await loadSb(); if (!c) return { erreur: 'hors ligne' };
   try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-lien', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await rr.json(); } catch (e) { return { erreur: 'reseau' }; }
@@ -723,7 +756,7 @@ function renderCreer() {
   const b = B();
   etatSite();
   $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><canvas width="216" height="384" data-s="${id}" aria-hidden="true"></canvas><b>${n}</b><span>${d}</span></button>`).join('');
-  const vues = () => $$('#styles canvas').forEach(cv => vignette(cv, film(b, cv.dataset.s, currentHook()), 1)); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
+  const vues = () => $$('#styles canvas').forEach(cv => { const v = film(b, cv.dataset.s, currentHook()); vignette(cv, v, 1); if (estFilm(v) && !leFilm(v).F) leFilm(v).suite.push(() => cv.isConnected && vignette(cv, v, 1)); }); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
   $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; renderCreer(); }));
   $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
   $$('#hooks .hk').forEach(x => x.addEventListener('click', () => { const i = +x.dataset.i; if (i >= 0) { cur.hook = i; cur.own = ''; } renderCreer(); }));
@@ -732,6 +765,8 @@ function renderCreer() {
   $$('#voices .chip').forEach(x => x.addEventListener('click', () => { cur.voice = x.dataset.v; renderCreer(); }));
   $('#durs').innerHTML = DURS.map(n => `<button class="chip ${n === cur.dur ? 'on' : ''}" data-d="${n}" aria-pressed="${n === cur.dur}">${n} s</button>`).join('');
   $$('#durs .chip').forEach(x => x.addEventListener('click', () => { cur.dur = +x.dataset.d; renderCreer(); }));
+  const vf = cur.style === 'declic'; $('#formatBox').hidden = !vf; $('#dureeBox').hidden = vf;
+  $$('#formats .chip').forEach(x => { const on = x.dataset.f === cur.format; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   boutonGen();
   if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Touche la vidéo pour la lire.'; }
 }
@@ -743,7 +778,8 @@ $('#ownHook').addEventListener('click', () => { $('#ownTxt').value = cur.own; $(
 $('#ownNo').addEventListener('click', () => $('#hookModal').classList.remove('on'));
 $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(); if (v) { cur.own = v; cur.last = null; } $('#hookModal').classList.remove('on'); renderCreer(); });
 $('#listen').addEventListener('click', () => { try { const s = speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(currentHook()); u.lang = 'fr-FR'; const fr = s.getVoices().filter(v => v.lang.startsWith('fr')); const i = VOICES.findIndex(v => v[0] === cur.voice); if (fr.length) u.voice = fr[i % fr.length]; u.rate = cur.voice === 'Hugo' ? 1.12 : 1; s.speak(u); toast('Extrait lu par la voix de ton navigateur. La vidéo finale utilise ElevenLabs.'); } catch (e) { toast('La lecture de voix n’est pas disponible ici.'); } });
-['#styles', '#voices', '#durs', '#hooks'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
+$$('#formats .chip').forEach(x => x.addEventListener('click', () => { cur.format = x.dataset.f; renderCreer(); }));
+['#styles', '#voices', '#durs', '#hooks', '#formats'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
 async function generate(fromScript){
   if(rendering||exporting)return;
   const d=me(),owner=db.session;if(!d)return;
@@ -753,9 +789,12 @@ async function generate(fromScript){
   const task=async lock=>{
     if(!lock)throw Error('busy');
     const v=draft();
-    if(fromScript!==undefined)v.script=fromScript.trim().slice(0,600);
+    if(fromScript!==undefined){
+      if(estFilm(v)){const L=fromScript.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length!==8)throw Error('lignes');v.lignes=L;v.hook=L[0];v.script=MVM.dire(phrasesFilm(v)).slice(0,600)}
+      else v.script=fromScript.trim().slice(0,600);
+    }
     if(v.script.trim().length<2)throw Error('texte');
-    if(!videoType(true))throw Error('format');
+    if(!videoType(true)&&!(estFilm(v)&&window.VideoEncoder))throw Error('format');
     await audioEngine().resume();
     if(!await verifierAcces()||db.session!==owner)return;
     main.stop();speaking?.stop();btn.textContent='Création en cours…';
@@ -763,12 +802,13 @@ async function generate(fromScript){
     pg.hidden=false;pg.textContent='Création de la voix française…';status.textContent='Synthèse ElevenLabs en cours.';
     const durable=await synthesize(v,owner);
     if(owner!==db.session||me()!==d)return;
+    if(estFilm(v)){const F=await leFilm(v).p;if(F)v.dur=Math.round(F.dur*10)/10}
     d.used[monthKey()]=(d.used[monthKey()]||0)+1;d.videos.unshift(v);
     let persisted=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{persisted=false}
     quota();cur.last=v;
-    $('#done').hidden=false;$('#cap').textContent=v.caption;$('#script').value=v.script;$('#scriptN').textContent=v.script.length;$('#editBox').hidden=true;
-    status.textContent=durable&&persisted?'Vidéo avec voix · '+v.dur+' s · 1080 × 1920':'Stockage indisponible. Télécharge ce film avant de quitter la page.';
-    $('#dl').textContent=videoType(true).includes('mp4')?'Télécharger le MP4 avec son':'Télécharger le WebM avec son';
+    $('#done').hidden=false;$('#cap').textContent=v.caption;$('#script').value=estFilm(v)?phrasesFilm(v).join('\n'):v.script;$('#scriptN').textContent=v.script.length;$('#scriptAide').hidden=!estFilm(v);$('#editBox').hidden=true;
+    status.textContent=durable&&persisted?'Vidéo avec voix · '+Math.round(v.dur)+' s · '+(v.format==='paysage'?'1920 × 1080':'1080 × 1920'):'Stockage indisponible. Télécharge ce film avant de quitter la page.';
+    $('#dl').textContent=estFilm(v)&&window.VideoEncoder||videoType(true).includes('mp4')?'Télécharger le MP4 avec son':'Télécharger le WebM avec son';
     main.load(v);main.t=0;main.play();
     if(matchMedia('(max-width:1100px)').matches) $('.preview').scrollIntoView({behavior:'smooth',block:'start'});
   };
@@ -814,7 +854,7 @@ function renderVideos() {
     const J = I.map((j, i) => { const p = new Player($$('#vids canvas')[i]); p.load(film(b, WEEK_STYLE[0][j], colle(planHook(b, 0, j)))); return p; });
     $$('#vids canvas').forEach((cv, i) => cv.addEventListener('click', () => { J.forEach((p, k) => k !== i && p.stop()); J[i].toggle(); }));
     $$('#vids button').forEach(x => x.addEventListener('click', () => { cur.own = planHook(b, 0, +x.dataset.j); cur.style = WEEK_STYLE[0][+x.dataset.j]; cur.last = null; location.hash = 'espace-creer'; })); return; }
-  $('#vids').innerHTML = d.videos.map(v => `<div class="vid"><canvas width="540" height="960" data-id="${esc(v.id)}" aria-label="Lire la vidéo"></canvas><div class="small"><b>${esc(v.hook)}</b></div><div class="note">${esc(v.date)} · ${STYLES.find(s => s[0] === v.style)[1]} · ${v.dur} s</div><div class="r"><button class="btn dark" data-a="dl" data-id="${esc(v.id)}">Télécharger</button><button class="btn ghost" data-a="cap" data-id="${esc(v.id)}">Légende</button><button class="btn ghost" data-a="del" data-id="${esc(v.id)}" aria-label="Supprimer">✕</button></div></div>`).join('');
+  $('#vids').innerHTML = d.videos.map(v => `<div class="vid"><canvas width="540" height="960" data-id="${esc(v.id)}" aria-label="Lire la vidéo"></canvas><div class="small"><b>${esc(v.hook)}</b></div><div class="note">${esc(v.date)} · ${STYLES.find(s => s[0] === v.style)[1]} · ${Math.round(v.dur)} s</div><div class="r"><button class="btn dark" data-a="dl" data-id="${esc(v.id)}">Télécharger</button><button class="btn ghost" data-a="cap" data-id="${esc(v.id)}">Légende</button><button class="btn ghost" data-a="del" data-id="${esc(v.id)}" aria-label="Supprimer">✕</button></div></div>`).join('');
   const players = {};
   $$('#vids canvas').forEach(cv => { const v = d.videos.find(x => x.id === cv.dataset.id); const p = players[v.id] = new Player(cv); p.load(v); cv.addEventListener('click', () => { Object.values(players).forEach(o => o !== p && o.stop()); p.toggle(); }); });
   $$('#vids [data-a]').forEach(bt => bt.addEventListener('click', () => { const id = bt.dataset.id, a = bt.dataset.a;
@@ -871,7 +911,7 @@ function renderCompte() {
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => { if (!CFG.portalUrl) return toast('Écris-nous à contact@mouviaa.com pour arrêter.'); const u = new URL(CFG.portalUrl); u.searchParams.set('prefilled_email', db.session || ''); window.open(u.toString(), '_blank', 'noopener'); });
 }
 $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); const c = await loadSb(); if (!c) return toast('Réessaie dans un instant.'); const { error } = await c.auth.updateUser({ password: p }); if (error) return toast('Mot de passe non changé : reconnecte-toi puis réessaie.'); $('#np1').value = ''; toast('Mot de passe changé.'); });
-['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'pb', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
+['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'declic', format: 'portrait', hookSet: 0, hook: 0, voice: 'Lucas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
 function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }

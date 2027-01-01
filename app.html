@@ -14,7 +14,7 @@
 <meta name="description" content="Colle le lien de ton site : Mouvia crée tes vidéos marketing animées (motion design, voix off française, sous-titres) pour TikTok, Reels et Shorts, et te donne ton plan d’acquisition jour par jour.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css?v=0101c">
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="css/app-nouveau.css?v=0101d">
 </head>
 <body>
 
@@ -280,7 +280,8 @@
 <b style="font-size:17px">La voix ElevenLabs</b><div class="chips" id="voices"></div>
 <button class="btn ghost" id="listen" style="align-self:flex-start">Aperçu avec la voix du navigateur</button>
 </div>
-<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b class="stp"><i>4</i>La durée</b><div class="chips" id="durs"></div></div>
+<div class="card" id="formatBox" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b class="stp"><i>4</i>Le format</b><div class="chips" id="formats"><button class="chip" data-f="portrait" type="button">Portrait · TikTok, Reels</button><button class="chip" data-f="paysage" type="button">Paysage · YouTube, site</button></div></div>
+<div class="card" id="dureeBox" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><b class="stp"><i>4</i>La durée</b><div class="chips" id="durs"></div></div>
 <p class="note">La création envoie le texte de la vidéo à ElevenLabs pour la voix. Télécharger à nouveau ce film sur ce navigateur ne consomme aucun crédit supplémentaire.</p><div class="genbar"><button class="btn big cta" id="gen">Générer ma vidéo · 1 crédit</button></div>
 </div>
 <div class="preview">
@@ -290,7 +291,7 @@
 <div id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:10px">
 <button class="btn big cta" id="dl">Télécharger en MP4</button>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" id="editTxt">Modifier le texte</button><button class="btn ghost" id="copyCap">Copier la légende</button></div>
-<div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
+<div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><span class="note" id="scriptAide" hidden>Une phrase par ligne. Change les mots, garde les 8 lignes.</span><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
 <div class="card" style="padding:14px;border-radius:14px"><div class="note" style="font-weight:600">Légende prête</div><div class="small" id="cap"></div></div>
 </div>
 </div>
@@ -374,7 +375,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
-<script src="js/carrousels.js?v=0101c"></script>
-<script src="app.js?v=0101c"></script>
+<script src="js/carrousels.js?v=0101d"></script>
+<script src="js/motion-modele.js?v=0101d"></script>
+<script src="js/motion-export.js?v=0101d"></script>
+<script src="app.js?v=0101d"></script>
 <script src="/mesure.js" defer></script></body>
 </html>
