@@ -21,9 +21,16 @@ function plafonner(buf, gain) {
   for (const c of C) for (let j = 0; j < n; j++) { const i = Math.floor(j / B), k = (j % B) / B, x = c[j] * gain * (V[i] + (V[i + 1] - V[i]) * k); c[j] = Math.max(-T, Math.min(T, x)); } return buf;
 }
 async function son(F, voix) {
-  const noms = [...new Set(F.sons.map(s => s[1]))], [fond, ...L] = await Promise.all(['fond', ...noms].map(charger)), S = Object.fromEntries(noms.map((n, i) => [n, L[i]]));
+  const noms = [...new Set(F.sons.map(s => s[1]))], piste = F.musique.piste, [fond, ...L] = await Promise.all([piste ? 'musique-' + piste : 'fond', ...noms].map(charger)), S = Object.fromEntries(noms.map((n, i) => [n, L[i]]));
   const D = F.dur, o = new OfflineAudioContext(2, Math.ceil(D * HZ), HZ), { fort, creux, fin } = F.musique, vx = voix && F.vrai, nv = vx ? await niveau(voix) : 0;
+  const finir = async () => {
+  F.sons.forEach(([t, n, v]) => { const s = o.createBufferSource(), q = o.createGain(); s.buffer = S[n]; q.gain.value = v * .5; s.connect(q).connect(o.destination); t >= 0 ? s.start(t) : s.start(0, Math.min(-t, s.buffer.duration)); });
+  if (vx) { const k = db(-17 - nv); F.segments.forEach((s, i) => { const suite = F.segments[i + 1], a = Math.max(0, s.de - .05), z = Math.min(s.a + .22, suite ? Math.max(s.a, suite.de - .03) : voix.duration), b = o.createBufferSource(), q = o.createGain(), t = Math.max(0, s.t - (s.de - a)); b.buffer = voix; q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(k, t + .02); q.gain.setValueAtTime(k, Math.max(t + .03, t + z - a - .05)); q.gain.linearRampToValueAtTime(0, t + z - a); b.connect(q).connect(o.destination); b.start(t, a, z - a); }); }
+  const r = await o.startRendering(), n = await niveau(r); return plafonner(r, db(Math.max(-12, Math.min(12, -14 - n + .4))));
+  };
   /* la musique démarre pour que son premier temps fort tombe pile sur le logo */
+  if (piste) { /* musique écrite pour le modèle : elle part avec la première image, déjà calée sur ses temps */
+    const m = o.createBufferSource(), g = o.createGain(); m.buffer = fond; m.connect(g).connect(o.destination); m.start(0); const v = F.musique.fort ?? .62; g.gain.setValueAtTime(v, 0); if (vx) F.segments.forEach(s => { const z = s.t + s.a - s.de; g.gain.setTargetAtTime(v * .42, Math.max(0, s.t - .1), .05); g.gain.setTargetAtTime(v, z, .12); }); g.gain.setTargetAtTime(0, Math.max(0, D - .9), .22); return finir(); }
   const m = o.createBufferSource(), lp = o.createBiquadFilter(), gm = o.createGain(); m.buffer = fond; lp.type = 'lowpass'; lp.Q.value = .4; let dep = DEPART - fort; while (dep < 0) dep += MES; m.loop = true; m.loopStart = DEPART; m.loopEnd = DEPART + Math.floor((fond.duration - DEPART - .05) / MES) * MES; m.connect(lp).connect(gm).connect(o.destination); m.start(0, dep);
   lp.frequency.setValueAtTime(480, 0); lp.frequency.setValueAtTime(480, Math.max(.01, fort - .5)); lp.frequency.exponentialRampToValueAtTime(1400, fort - .02); lp.frequency.setValueAtTime(20000, fort);
   const M = .5, g = gm.gain; g.setValueAtTime(0, 0); g.linearRampToValueAtTime(M * .8, .12);
@@ -32,9 +39,7 @@ async function son(F, voix) {
   pts.sort((a, b) => a[0] - b[0]); let av = M * .8; for (const [t, v] of pts) { if (t < .13) { if (v !== null) av = v; continue; } if (v === null) g.linearRampToValueAtTime(av, t); else { g.linearRampToValueAtTime(v, t); av = v; } }
   /* petits silences juste avant les deux grands coups */
   const gc = o.createGain(); gm.disconnect(); gm.connect(gc).connect(o.destination); gc.gain.setValueAtTime(1, 0); [fort, fin[1]].forEach(t => { gc.gain.setValueAtTime(1, t - .4); gc.gain.linearRampToValueAtTime(.12, t - .12); gc.gain.setValueAtTime(.12, t - .015); gc.gain.linearRampToValueAtTime(1, t); }); gc.gain.setValueAtTime(1, D - 1.1); gc.gain.linearRampToValueAtTime(0, D - .03);
-  F.sons.forEach(([t, n, v]) => { const s = o.createBufferSource(), q = o.createGain(); s.buffer = S[n]; q.gain.value = v * .5; s.connect(q).connect(o.destination); t >= 0 ? s.start(t) : s.start(0, Math.min(-t, s.buffer.duration)); });
-  if (vx) { const k = db(-17 - nv); F.segments.forEach((s, i) => { const suite = F.segments[i + 1], a = Math.max(0, s.de - .05), z = Math.min(s.a + .22, suite ? Math.max(s.a, suite.de - .03) : voix.duration), b = o.createBufferSource(), q = o.createGain(), t = Math.max(0, s.t - (s.de - a)); b.buffer = voix; q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(k, t + .02); q.gain.setValueAtTime(k, Math.max(t + .03, t + z - a - .05)); q.gain.linearRampToValueAtTime(0, t + z - a); b.connect(q).connect(o.destination); b.start(t, a, z - a); }); }
-  const r = await o.startRendering(), n = await niveau(r); return plafonner(r, db(Math.max(-12, Math.min(12, -14 - n + .4))));
+  return finir();
 }
 
 const possible = async F => { try { if (!window.VideoEncoder) return false; const m = await import(ICI + 'js/outils/in.js'); return await m.canEncodeVideo('avc', { width: F.W, height: F.H, bitrate: 12e6 }); } catch { return false; } };

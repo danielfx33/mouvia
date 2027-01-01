@@ -1,0 +1,1 @@
+affiche-*.woff2 : Archivo (Omnibus-Type), licence SIL OFL 1.1. serif*.woff2 : Instrument Serif (Instrument), licence SIL OFL 1.1. Source : fonts.google.com
