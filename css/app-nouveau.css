@@ -85,3 +85,5 @@
 @media(min-width:861px){.app #styles{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:12px;margin:0 -26px;padding:2px 26px 12px;scroll-padding:26px;scrollbar-width:thin;scrollbar-color:#CFCDF3 transparent}.app #styles .opt{flex:0 0 168px;scroll-snap-align:start}.genbar{margin:0 -10px;padding:12px 10px;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 34%)}}
 @media(max-width:860px){.side-nav{background:rgba(255,255,255,.96)}.app #days .day canvas{width:60px;height:107px}.app #days .day{grid-template-columns:60px minmax(0,1fr) 44px}.app .bande canvas{width:66vw}.app .preview{padding:16px}.app .wtabs button{padding:10px 16px}}
 .app .chip.on,.modal .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:860px){.main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+@media(max-width:860px){.side-nav nav button.on{background:transparent;color:var(--accink)}}
