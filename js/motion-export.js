@@ -3,7 +3,7 @@
    Un téléphone lent met plus de temps, mais le fichier est aussi fluide que sur un ordinateur. Rien ne part sur un serveur.
    MVE.son(film, voix) → AudioBuffer (voix, musique et bruits mélangés). MVE.fabriquer(film, son, options) → Blob. */
 const MVE = (() => {
-const ICI = (document.currentScript && document.currentScript.src || location.href).replace(/js\/[^/]*$/, ''), HZ = 48000, BOUCLES = { affiche: [4, 12], magazine: [2.4, 12], ciel: [4 * 60 / 112 * 2, 4 * 60 / 112 * 6], clip: [12 * 60 / 140, 28 * 60 / 140], collage: [2.4, 9.6], plongeon: [2, 8], cases: [4 * 60 / 112, 12 * 60 / 112], ticket: [2, 8], depart: [2.5, 2.5 + 8], discussion: [4 * 60 / 104, 12 * 60 / 104], cartes: [4 * 60 / 116, 20 * 60 / 116], liquide: [2.4, 12] };
+const ICI = (document.currentScript && document.currentScript.src || location.href).replace(/js\/[^/]*$/, ''), HZ = 48000, BOUCLES = { affiche: [4, 12], magazine: [2.4, 12], ciel: [4 * 60 / 112 * 2, 4 * 60 / 112 * 6], clip: [12 * 60 / 140, 28 * 60 / 140], collage: [2.4, 9.6], plongeon: [2, 8], cases: [4 * 60 / 112, 12 * 60 / 112], ticket: [2, 8], discussion: [4 * 60 / 104, 12 * 60 / 104], cartes: [4 * 60 / 116, 20 * 60 / 116], liquide: [2.4, 12] };
 const SONS = {}, charger = nom => SONS[nom] ||= fetch(`${ICI}sons-motion/${nom}.mp3`).then(r => { if (!r.ok) throw Error('son'); return r.arrayBuffer(); }).then(b => new OfflineAudioContext(2, HZ, HZ).decodeAudioData(b)).catch(e => { delete SONS[nom]; throw e; });
 const db = x => 10 ** (x / 20);
 
