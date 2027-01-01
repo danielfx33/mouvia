@@ -6,10 +6,18 @@ const MVF = (() => {
 const STYLES = [['affiche', 'L’affiche', 'Lettres géantes et couleurs franches.'], ['magazine', 'Le magazine', 'Tes photos en très grand.'], ['ciel', 'Plein ciel', 'Ton offre sur un téléphone.']], IDS = STYLES.map(s => s[0]), est = s => IDS.includes(s);
 const coller = MVT.coller, maj = s => s ? s[0].toUpperCase() + s.slice(1) : s, net = s => coller(s || '').replace(/[.!…]+$/, '');
 /* coupe court sans finir sur un petit mot */
-const court = (s, n) => { s = net(s); if (s.length <= n) return s; const m = s.slice(0, n + 1).split(' '); m.pop(); while (m.length > 1 && /^(de|du|des|le|la|les|un|une|ton|ta|tes|votre|vos|son|sa|ses|leur|leurs|et|à|en|pour|avec|sur|dans|au|aux|qui|que|ou|sans|d|l)$/i.test(m.at(-1))) m.pop(); return m.join(' ').replace(/[,;:]$/, ''); };
+const court = (s, n) => { s = net(s); if (s.length <= n) return s; const m = s.slice(0, n + 1).split(' '); m.pop(); while (m.length > 1 && /^(de|du|des|le|la|les|un|une|ton|ta|tes|votre|vos|son|sa|ses|leur|leurs|quelques|chaque|tous|toutes|très|ce|cette|ces|et|à|en|pour|avec|sur|dans|au|aux|qui|que|ou|sans|d|l)$/i.test(m.at(-1))) m.pop(); return m.join(' ').replace(/[,;:]$/, ''); };
 const point = s => /[.?!…]$/.test(s) ? s : s + '.';
 /* trois points vrais : les arguments lus sur son site, sinon ses titres courts, sinon des phrases qui n'engagent à rien */
-const trois = b => { const l = [...(b.args || []), ...(b.textes || []).filter(t => t.length >= 6 && t.length <= 26 && !/[?:]/.test(t))].map(t => maj(court(t, 26))).filter((t, i, a) => t.length > 3 && a.findIndex(u => u.toLowerCase() === t.toLowerCase()) === i); return [...l, 'Tout est en ligne', 'C’est clair', 'C’est simple'].slice(0, 3); };
+/* les titres de rubrique d'un site (« Nos tarifs », « Avis », « Cas d'usage ») ne sont pas des arguments */
+const RUBRIQUE = /[·•|–—/?:!*#@{}]|\p{Extended_Pictographic}|cas d.usage|tuto|tarif|faq|question|explorer|le site|espace|contact|mention|menu|accueil|panier|matrice|signature|nos prestations|nos services|plan d|suivez|nous trouver|en savoir|découvr/iu;
+const trois = b => {
+  const l = (b.args || []).filter(t => t && (b.auto === undefined || !RUBRIQUE.test(t) && t !== t.toUpperCase())).map(t => maj(court(t, 26))).filter((t, i, a) => t.length > 3 && a.findIndex(u => u.toLowerCase() === t.toLowerCase()) === i);
+  /* pas assez d'arguments : les trois étapes, toujours vraies, plutôt qu'un titre pris au hasard sur le site */
+  if (l.length >= 3) return l.slice(0, 3);
+  const e = b.tone === 'vous' ? ['Vous regardez le site', 'Vous choisissez', 'On s’occupe de vous'] : ['Tu regardes le site', 'Tu choisis', 'On s’occupe de toi'];
+  return [...l, ...e.slice(l.length)];
+};
 const GENRES = [['manger', /restau|pizz|burger|boulang|p[âa]tiss|traiteur|caf[ée]|bistro|sushi|cuisin/i, 'On partage ?', 'On partage ?', 'C’est commandé.', 'Réserve'], ['rdv', /barbi|barber|coiff|coach|massage|beaut|ongle|spa\b|yoga|plomb|[ée]lectric|artisan|garage|m[ée]nage|photograph|kin[ée]|th[ée]rap|toilett|r[ée]nov/i, 'On se voit ?', 'On se voit ?', 'C’est réservé.', 'Réserve'], ['acheter', /boutique|v[êe]tement|bijou|mode\b|shop|vente|cosm[ée]t|d[ée]co/i, 'Tu craques ?', 'Vous craquez ?', 'C’est commandé.', 'Collection']];
 const genre = b => GENRES.find(g => g[1].test([b.metier, b.what].join(' '))) || ['outil', null, 'Tu essaies ?', 'Vous essayez ?', 'C’est réglé.', 'En ligne'];
 function lignes(style, b, hook) {

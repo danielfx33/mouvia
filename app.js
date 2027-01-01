@@ -824,7 +824,7 @@ async function generate(fromScript){
     pg.hidden=false;pg.textContent='Création de la voix française…';status.textContent='Synthèse ElevenLabs en cours.';
     const durable=await synthesize(v,owner);
     if(owner!==db.session||me()!==d)return;
-    if(estFilm(v)){const F=await leFilm(v).p;if(F){v.dur=Math.round(F.dur*10)/10;v.vue=petiteVue(F)}}
+    if(estFilm(v)){pg.textContent='Préparation de tes photos…';status.textContent='Le film se met en place.';const F=await leFilm(v).p;if(F){v.dur=Math.round(F.dur*10)/10;v.vue=petiteVue(F)}}
     d.used[monthKey()]=(d.used[monthKey()]||0)+1;d.videos.unshift(v);
     let persisted=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{persisted=false}
     quota();cur.last=v;
