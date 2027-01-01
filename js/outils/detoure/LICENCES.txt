@@ -1,0 +1,2 @@
+ort*.mjs, ort-wasm-simd-threaded.wasm : onnxruntime-web 1.31.1, Microsoft, licence MIT.
+u2netp.onnx : U-2-Net (version légère), Xuebin Qin et al., licence Apache 2.0, https://github.com/xuebinqin/U-2-Net

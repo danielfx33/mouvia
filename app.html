@@ -291,7 +291,7 @@
 <div id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:10px">
 <button class="btn big cta" id="dl">Télécharger en MP4</button>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" id="editTxt">Modifier le texte</button><button class="btn ghost" id="copyCap">Copier la légende</button></div>
-<div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><span class="note" id="scriptAide" hidden>Une phrase par ligne. Change les mots, garde les 8 lignes.</span><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
+<div id="editBox" hidden class="field"><label for="script">Le texte dit par la voix</label><span class="note" id="scriptAide" hidden>Une phrase par ligne. Change les mots, garde le même nombre de lignes.</span><textarea class="in" id="script" rows="6" maxlength="600"></textarea><span class="note"><span id="scriptN">0</span> / 600 caractères</span><button class="btn" id="redo">Refaire avec ce texte · 1 crédit</button></div>
 <div class="card" style="padding:14px;border-radius:14px"><div class="note" style="font-weight:600">Légende prête</div><div class="small" id="cap"></div></div>
 </div>
 </div>
@@ -376,7 +376,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
 <script src="js/carrousels.js?v=0101f"></script>
-<script src="js/motion-modele.js?v=0101f"></script>
+<script src="js/motion-modeles.js?v=0101f"></script>
+<script src="js/motion-client.js?v=0101f"></script>
 <script src="js/motion-export.js?v=0101f"></script>
 <script src="app.js?v=0101f"></script>
 <script src="/mesure.js" defer></script></body>

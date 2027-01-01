@@ -160,11 +160,16 @@ return {styles,draw}
 })()
 
 STYLES.push(...MouviaMotion.styles);
-/* le film modèle « Le déclic » : un vrai motion, en portrait ou en paysage (js/motion-modele.js et js/motion-export.js) */
-STYLES.unshift(['declic', 'Le déclic', 'Un vrai motion, avec musique.']);
-const estFilm = v => v.style === 'declic', FILMS = new Map(), phrasesFilm = v => MVM.phrases(MVM.fiche(v.brand, v.hook, v.lignes));
-/* le film se prépare une fois, puis sert à l'aperçu, à la lecture et au fichier */
-function leFilm(v) { const f = MVM.fiche(v.brand, v.hook, v.lignes), cle = JSON.stringify([f, v.format, v.mots]); let x = FILMS.get(cle); if (!x) { x = { F: null, suite: [] }; x.p = MVM.film(f, v.format, v.mots && v.mots.length ? v.mots : null).then(F => { x.F = F; x.suite.splice(0).forEach(g => g()); return F; }, () => { FILMS.delete(cle); return null; }); FILMS.set(cle, x); if (FILMS.size > 12) FILMS.delete(FILMS.keys().next().value); } return x; }
+/* les modèles « vrai motion » : js/motion-modeles.js (dessin), js/motion-client.js (site du client → film), js/motion-export.js (fichier) */
+STYLES.unshift(...MVF.STYLES);
+const estFilm = v => MVF.est(v.style), FILMS = new Map(), lignesFilm = v => v.lignes || MVF.lignes(v.style, v.brand, v.hook);
+/* le film se prépare une fois, puis sert à l'aperçu, à la lecture et au fichier. brut : sans détourage, pour un premier aperçu immédiat */
+const cleFilm = (v, brut) => { const b = v.brand, L = lignesFilm(v); return JSON.stringify([v.style, L, v.format, v.mots, b.name, b.what, b.metier, b.args, b.url, b.c1, b.c2, b.photos, (b.logo || '').slice(-40), b.pb, b.slogan, brut ? 1 : 0]); };
+const filmPret = v => (FILMS.get(cleFilm(v)) || {}).F || (FILMS.get(cleFilm(v, true)) || {}).F || null;
+function leFilm(v, brut = false) { if (v.style === 'ciel') brut = false; const cle = cleFilm(v, brut); let x = FILMS.get(cle); if (!x) { x = { F: null, suite: [] }; x.p = MVF.film(v.style, v.brand, lignesFilm(v), v.format, v.mots, { detourer: !brut }).then(F => { x.F = F; x.suite.splice(0).forEach(g => g()); return F; }, e => { console.error(e); FILMS.delete(cle); return null; }); FILMS.set(cle, x); if (FILMS.size > 4) FILMS.delete(FILMS.keys().next().value); } return x; }
+const VUES = {}; /* image fixe d'un modèle ou d'une vidéo déjà faite */
+const vue = (src, pret) => { let x = VUES[src]; if (!x) { x = VUES[src] = { im: null, suite: [] }; const i = new Image(); i.onload = () => { x.im = i; x.suite.splice(0).forEach(g => g()); }; i.src = src; } if (!x.im && pret) x.suite.push(pret); return x.im; };
+const vueDe = v => v.vue || `img/modeles/vue-${v.style}.webp`;
 const sonFilm = (x, v) => x.son ||= loadSound(v).then(s => MVE.son(x.F, s)).catch(e => { x.son = null; throw e; });
 const styleMouvia = (v) => MouviaMotion.styles.some(([id])=>v.style===id);
 const DURS = [15, 20, 30];
@@ -183,7 +188,7 @@ const MIDS = {
 /* « Vouvoiement » dans Ma marque : les phrases écrites par Mouvia passent au vous (jamais celles du client) */
 const VOUS = [['Tu en as marre', 'Vous en avez marre'], ['tu en as marre', 'vous en avez marre'], ['Je te parie que tu vas', 'Je vous parie que vous allez'], ['Tu passes encore ton', 'Vous passez encore votre'], ['Et si tu arrêtais', 'Et si vous arrêtiez'], ['Arrête', 'Arrêtez'], ['Fais plutôt', 'Faites plutôt'], ['Regarde', 'Regardez'], ['regarde', 'regardez'], ['Envoie', 'Envoyez'], ['Tu tiens', 'Vous tenez'], ['Tu cherches', 'Vous cherchez'], ['Tu ouvres', 'Vous ouvrez'], ['tu remplis', 'vous remplissez'], ['tu fais partie', 'vous faites partie'], ['tu cherches', 'vous cherchez'], ['Tu te retrouves', 'Vous vous retrouvez'], ['tu te retrouves', 'vous vous retrouvez'], ['ferais-tu', 'feriez-vous'], ['à te poser', 'à vous poser'], ['pour toi', 'pour vous'], ['ça te parle', 'ça vous parle'], ['Essaie', 'Essayez']];
 const parler = (b, t) => b.tone === 'vous' ? VOUS.reduce((s, [a, z]) => s.replace(new RegExp(a + '(?![a-zà-ÿ])', 'g'), z), t) : t;
-MIDS.declic = MIDS.pb;
+MVF.STYLES.forEach(([id]) => { MIDS[id] = MIDS.pb; });
 const makeScript = (b, hook, st, dur) => { let s = `${hook} ${parler(b, MIDS[st](b))}`; if (dur >= 25) s += ` Fait pour les ${b.who}.`; if (dur >= 40) s += ` Plus besoin de ${b.pb}.`; s += ' Le lien est en bio.'; if (b.ban) b.ban.split(',').map(w => w.trim()).filter(Boolean).forEach(w => { s = s.replace(new RegExp(w, 'gi'), '…'); }); return s.slice(0, 600); };
 const tags = b => ['#' + (b.who.split(' ')[0] || 'business').normalize('NFD').replace(/[^\w]/g, ''), '#' + b.name.replace(/\s/g, '').toLowerCase(), '#astuce', '#entrepreneur'].join(' ');
 const makeCaption = (b, hook) => `${hook} ${cap(b.what)}. Lien en bio. ${tags(b)}`;
@@ -258,18 +263,21 @@ function scenes(v) {
 /* l'instant à montrer quand la vidéo est à l'arrêt : l'accroche entière, ou l'image propre au style */
 const MEMO = new WeakMap(), montage = v => { if (!MEMO.has(v)) MEMO.set(v, scenes(v)); return MEMO.get(v); }; /* gardé à part : une vidéo enregistrée ne contient que ses mots et ses couleurs */
 const affiche = (v, style) => {
-  if (estFilm(v)) { const F = leFilm(v).F; return F ? F.affiche : 0; }
+  if (estFilm(v)) { const F = filmPret(v); return F ? F.affiche : 0; }
   if(styleMouvia(v)) return v.dur*(style && v.style==='deck' ? .42 : .15);
   const S = montage(v); return style ? Math.min(S[1][0] + (v.style === 'qr' ? 2.4 : 1.9), S[2][0] - .02) : S[1][0] - .02; };
+/* les modèles dessinent en taille réelle : on passe par une toile à part, puis on réduit */
+let toileFilm;
+function dessinerFilm(c, F, t) { toileFilm ||= document.createElement('canvas'); if (toileFilm.width !== F.W) { toileFilm.width = F.W; toileFilm.height = F.H; } F.peindre(toileFilm.getContext('2d'), t); c.drawImage(toileFilm, 0, 0, F.W / 2, F.H / 2); }
 function draw(c, v, t) {
-  if (estFilm(v)) { const F = leFilm(v).F; c.save(); if (F) { c.scale(.5, .5); F.peindre(c, t); } else { c.fillStyle = '#F4F3F8'; c.fillRect(0, 0, 960, 960); } c.restore(); return; }
+  if (estFilm(v)) { const F = filmPret(v); c.save(); if (F) dessinerFilm(c, F, t); else { c.fillStyle = '#F4F3F8'; c.fillRect(0, 0, 960, 960); const im = v.vue && vue(v.vue); if (im) c.drawImage(im, 0, 0, v.format === 'paysage' ? 960 : 540, v.format === 'paysage' ? 540 : 960); } c.restore(); return; }
   if(styleMouvia(v)){
     const brand={...v.brand};
     const originalScript=makeScript(brand,v.hook,v.style,v.motionDuration||v.dur);
     if(v.script && v.script!==originalScript) brand.what=v.script.slice(0,110);
     MouviaMotion.draw(c,{...v,brand},t,(brand.photos||[]).slice(0,4).map(u=>photo(u)).find(Boolean));
     const line=v.voiceTimes;
-    if(line?.length && t>=line[0].t && t<line[line.length-1].t+1.25){
+    if(line?.length && t>=line[0].t && t<line[line.length-1].t+.9){
       let j=line.length-1;while(j>0 && line[j].t>t)j--;
       const text=line.slice(j-j%3,j-j%3+3).map(w=>w.w).join(' ');
       c.save();c.font='bold 21px system-ui';c.textAlign='center';c.textBaseline='middle';
@@ -286,17 +294,20 @@ function draw(c, v, t) {
   else peindre(i, t - S[i][0]);
   /* les mots de la voix, trois par trois, au-dessus des boutons de TikTok */
   const ws = S.mots; let k = ws.length - 1; while (k > 0 && t < ws[k].t) k--;
-  if (i && i < S.length - 1 && ws[k] && t >= S[1][0]) { const nh = mots(v.hook).length, g = k < nh ? Math.floor(k / 3) * 3 : nh + Math.floor((k - nh) / 3) * 3, grp = ws.slice(g, k < nh ? Math.min(nh, g + 3) : g + 3), f = 34; c.font = `800 ${f}px ${POLICE}`; c.textBaseline = 'alphabetic'; const l = grp.map(x => c.measureText(x.w).width), e = 11, tot = l.reduce((a, x) => a + x, 0) + e * (grp.length - 1), z = Math.min(1, (W - 90) / tot); c.save(); c.translate(W / 2, 792); c.scale(z, z); boite(c, -tot / 2 - 24, -40, tot + 48, 62, 20, '#17171C'); let x = -tot / 2; grp.forEach((m, j) => { c.globalAlpha = g + j <= k ? 1 : .42; c.fillStyle = g + j === k && !isDark(v.brand.c2) ? v.brand.c2 : '#fff'; c.fillText(m.w, x, 3); x += l[j] + e; }); c.restore(); }
+  if (i && i < S.length - 1 && ws[k] && t >= S[1][0] && (k < ws.length - 1 || t < ws[k].t + .9)) { const nh = mots(v.hook).length, g = k < nh ? Math.floor(k / 3) * 3 : nh + Math.floor((k - nh) / 3) * 3, grp = ws.slice(g, k < nh ? Math.min(nh, g + 3) : g + 3), f = 34; c.font = `800 ${f}px ${POLICE}`; c.textBaseline = 'alphabetic'; const l = grp.map(x => c.measureText(x.w).width), e = 11, tot = l.reduce((a, x) => a + x, 0) + e * (grp.length - 1), z = Math.min(1, (W - 90) / tot); c.save(); c.translate(W / 2, 792); c.scale(z, z); boite(c, -tot / 2 - 24, -40, tot + 48, 62, 20, '#17171C'); let x = -tot / 2; grp.forEach((m, j) => { c.globalAlpha = g + j <= k ? 1 : .42; c.fillStyle = g + j === k && !isDark(v.brand.c2) ? v.brand.c2 : '#fff'; c.fillText(m.w, x, 3); x += l[j] + e; }); c.restore(); }
   c.restore(); c.textBaseline = 'alphabetic';
 }
 /* petite image d'une vidéo, dessinée avec les mots et les couleurs du client */
-const vignette = (cv, v, style) => { const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); draw(c, v, affiche(v, style)); };
-const film = (b, style, hook, dur = 20) => { const v = { brand: b, style, hook, dur, script: makeScript(b, hook, style, dur) }; if (style === 'declic') { v.format = 'portrait'; v.script = MVM.dire(phrasesFilm(v)); } return v; };
+const vignette = (cv, v, style) => { const c = cv.getContext('2d'); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0); if (estFilm(v)) { const im = vue(vueDe(v), () => cv.isConnected && vignette(cv, v, style)); c.fillStyle = '#F4F3F8'; c.fillRect(0, 0, W, H); if (im) c.drawImage(im, 0, 0, W, H); return; } draw(c, v, affiche(v, style)); };
+const film = (b, style, hook, dur = 20) => { const v = { brand: b, style, hook, dur, script: makeScript(b, hook, style, dur) }; if (estFilm(v)) { v.format = 'portrait'; v.script = MVF.dire(lignesFilm(v)); } return v; };
 /* la case de la vidéo prend la forme du film */
 const caler = (cv, v) => { const large = v.format === 'paysage', w = large ? 960 : 540, h = large ? 540 : 960; if (cv.width !== w) { cv.width = w; cv.height = h; } cv.classList.toggle('large', large); cv.parentElement.classList.toggle('large', large); };
 class Player {
   constructor(cv){this.c=cv.getContext('2d');this.v=null;this.t=0;this.on=false;this.version=0}
-  load(v){this.stop();this.v=v;this.fresh=true;caler(this.c.canvas,v);this.t=affiche(v);draw(this.c,v,this.t);if(estFilm(v)){const x=leFilm(v),pose=()=>{v.dur=Math.round(x.F.dur*10)/10;if(this.v===v&&!this.on){this.t=affiche(v);draw(this.c,v,this.t)}};if(x.F)v.dur=Math.round(x.F.dur*10)/10;else x.suite.push(pose)}}
+  load(v){this.stop();this.v=v;this.fresh=true;caler(this.c.canvas,v);this.t=affiche(v);draw(this.c,v,this.t);if(estFilm(v)){
+    const voir=()=>{if(this.v===v&&!this.on){const F=filmPret(v);if(F)v.dur=Math.round(F.dur*10)/10;this.t=affiche(v);draw(this.c,v,this.t)}};
+    if(v.vue){vue(v.vue,voir);voir();return} /* vidéo déjà faite : son image suffit, le film se prépare au moment de la lire */
+    voir();if(v.style==='ciel')leFilm(v).p.then(voir);else leFilm(v,true).p.then(()=>{voir();return leFilm(v).p}).then(voir)}}
   async play(){
     if(!this.v||this.on||exporting)return;
     const v=this.v,seq=++this.version;
@@ -307,7 +318,7 @@ class Player {
     if(estFilm(v)){
       speaking=this;
       try{
-        const x=leFilm(v),ac=audioEngine();await ac.resume();if(!await x.p)throw Error('format');const sound=await sonFilm(x,v);
+        const x=leFilm(v),ac=audioEngine();await ac.resume();const F=await x.p;if(!F)throw Error('format');v.dur=Math.round(F.dur*10)/10;const sound=await sonFilm(x,v);
         if(seq!==this.version)return;
         this.src=ac.createBufferSource();this.src.buffer=sound;this.src.connect(ac.destination);this.src.start(0,Math.min(this.t,sound.duration-.05));
       }catch(e){this.stop();toast(voiceErrors[e.message]||voiceErrors.format);return}
@@ -365,7 +376,7 @@ const voiceErrors={
   credits:'Crédits de voix du studio épuisés. Contacte le support.',
   limite:'Limite mensuelle de voix atteinte. Tes vidéos restent téléchargeables.',
   fermee:'Voix temporairement indisponible. Réessaie plus tard.',
-  texte:'Écris un texte de 2 à 600 caractères.',lignes:'Garde 8 lignes : une phrase par ligne, dans le même ordre.',
+  texte:'Écris un texte de 2 à 600 caractères.',lignes:'Garde le même nombre de lignes : une phrase par ligne, dans le même ordre.',lent:'Ton appareil est trop lent pour cette vidéo. Ouvre Mouvia sur un ordinateur avec Chrome : aucun crédit en plus.',
   session:'Reconnecte-toi pour générer ta voix.',jeton:'Reconnecte-toi pour générer ta voix.',
   acces:'Abonnement inactif. Vérifie ton accès.',
   voix:'Sélectionne une voix disponible.',elevenlabs:'La synthèse vocale a échoué. Vérifie ton texte.',
@@ -399,7 +410,8 @@ async function synthesize(v,owner){
     v.narration=crypto.randomUUID();
     if(estFilm(v))v.mots=(Array.isArray(data.mots)?data.mots:[]).map(m=>({w:m.m,t:m.d,f:m.f}));
     else v.motionDuration=v.dur;
-    v.dur=Math.max(v.dur,Math.ceil(voice.duration+.5));
+    /* la fin du film suit la fin de la voix : jamais plus de trois secondes sans rien dire */
+    v.dur=Math.min(Math.max(v.dur,Math.ceil(voice.duration+.5)),Math.ceil(voice.duration+2.5));
     v.voiceTimes=Array.isArray(data.mots)?data.mots.filter(m=>typeof m.m==='string'&&Number.isFinite(m.d)&&m.d>=0&&m.d<=voice.duration).map(m=>({w:m.m,t:m.d+.12})):[];
     voicesInMemory.set(v,voice);
     try{await voiceFile(v.narration,'put',buf);return true}catch{return false}
@@ -409,14 +421,20 @@ function videoType(sound){
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return '';
   return (sound?['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp8,opus']:['video/mp4;codecs=avc1','video/webm;codecs=vp8']).find(t=>MediaRecorder.isTypeSupported(t))||'';
 }
-/* le film modèle est fabriqué image par image, à 60 images par seconde : plus fluide, et l'onglet peut passer derrière */
+/* chaque film est fabriqué image par image : aucune image sautée, même sur un appareil lent, et l'onglet peut passer derrière */
 async function exporterFilm(v,btn){
   if(!await verifierAcces()||!me()?.videos.includes(v))throw Error('session');
   main.stop();speaking?.stop();
-  const x=leFilm(v),F=await x.p;if(!F)throw Error('format');
-  if(!await MVE.possible(F))return false;
-  const sound=await sonFilm(x,v);toast('Fabrication de ta vidéo, image par image.');
-  const blob=await MVE.fabriquer(F,sound,{avance:k=>{btn.textContent='Fabrication · '+Math.min(99,Math.floor(k*100))+' %'},arret:()=>!db.session});
+  let F,son,ips=60;
+  if(estFilm(v)){const x=leFilm(v);F=await x.p;if(!F)throw Error('format');if(!await MVE.possible(F))return false;son=await sonFilm(x,v)}
+  else{
+    await photosPretes(v.brand);ips=30;
+    F={W:W*2,H:H*2,dur:v.dur,peindre:(c,t)=>{c.setTransform(2,0,0,2,0,0);draw(c,v,Math.min(v.dur-.01,t))}};
+    if(!await MVE.possible(F))return false;
+    const voix=await loadSound(v);son=voix&&await MVE.seule(voix,v.dur,.12);
+  }
+  toast('Fabrication de ta vidéo, image par image.');
+  const blob=await MVE.fabriquer(F,son,{ips,flou:ips===30?1:undefined,avance:k=>{btn.textContent='Fabrication · '+Math.min(99,Math.floor(k*100))+' %'},arret:()=>!db.session});
   if(blob.size<1000)throw Error('format');
   telecharger(blob,v,'.mp4');toast('Ta vidéo est téléchargée.');noter('etape','video_faite');return true;
 }
@@ -432,7 +450,7 @@ async function exportVideo(v){
   const btn=$('#dl'), label=btn.textContent;
   btn.disabled=true;
   try{
-    if(estFilm(v)&&await exporterFilm(v,btn))return;
+    if(await exporterFilm(v,btn))return;
     const type=videoType(!!v.narration);
     if(!type)throw Error('format');
     if(v.narration)await audioEngine().resume();
@@ -450,10 +468,10 @@ async function exportVideo(v){
       if(ac.state!=='running'||stream.getAudioTracks().length!==1)throw Error('silent');
     }
     rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8000000,audioBitsPerSecond:128000});
-    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    let images=0;const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     toast('Préparation de la vidéo. Garde cet onglet visible.');
     await new Promise((ok,no)=>{
-      let raf,start,ended=false;
+      let raf,start,ended=false;images=0;
       const timer=setTimeout(()=>finish('timeout'),(v.dur+12)*1000);
       function visibility(){if(document.hidden)finish('hidden')}
       function finish(error){
@@ -466,7 +484,7 @@ async function exportVideo(v){
         try{
           const t=(performance.now()-start)/1000;
           if(sound&&audioEngine().state!=='running')return finish('silent');
-          draw(ctx,v,Math.min(v.dur-.01,t));btn.textContent='Export · '+Math.min(100,Math.floor(t/v.dur*100))+' %';
+          draw(ctx,v,Math.min(v.dur-.01,t));images++;btn.textContent='Export · '+Math.min(100,Math.floor(t/v.dur*100))+' %';
           if(t>=v.dur+.15)return finish();
           raf=requestAnimationFrame(paint);
         }catch{finish('format')}
@@ -476,6 +494,7 @@ async function exportVideo(v){
       rec.onerror=()=>finish('format');
       try{rec.start(250);start=performance.now();if(src)src.start(audioEngine().currentTime+(estFilm(v)?0:.12));paint()}catch{finish('format')}
     });
+    if(images<v.dur*18)throw Error('lent'); /* film haché : on ne le donne pas */
     const blob=new Blob(chunks,{type:rec.mimeType||type});
     if(blob.size<1000)throw Error('format');
     telecharger(blob,v,type.includes('mp4')?'.mp4':'.webm');
@@ -652,7 +671,7 @@ $('#bvForm').addEventListener('submit', async e => { e.preventDefault(); const p
   history.replaceState(null, '', location.pathname + '#bienvenue'); const r = await entrer(c, (await c.auth.getUser()).data.user); if (r) showErr($('#bvErr'), r); });
 
 /* ---------- espace ---------- */
-let cur = { style: 'declic', format: 'portrait', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null };
+let cur = { style: '', format: 'portrait', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null };
 /* valeurs de secours tant que le client n'a pas rempli sa marque (rien n'est bloquant) */
 const FB = { what: 'ton offre', who: 'entrepreneurs', pb: 'perdre du temps chaque semaine' };
 const B = () => { const b = me().brand; return { ...b, what: b.what || FB.what, who: b.who || FB.who, pb: b.pb || FB.pb }; };
@@ -678,7 +697,7 @@ function boutonGen() { const d = me(), left = maxi(d) - usedNow(d); $('#gen').di
 const jeux = b => { const A = sesAccroches(b); return A.length > 2 ? [A.map(x => ['Ton site', () => x]), ...HOOKS] : HOOKS; };
 function hookList() { const b = B(), J = jeux(b); if (cur.hookSet >= J.length) { cur.hookSet = 0; cur.hook = 0; } return J[cur.hookSet].map(([tag, f]) => ({ tag, text: parler(b, f(b)).replace(/ ([?!:;])/g, '\u00a0$1') })); }
 function currentHook() { if (cur.own) return cur.own; const L = hookList(); return (L[cur.hook] || L[cur.hook = 0]).text; }
-function draft() { const b = B(); const hook = currentHook(); const v = { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; if (estFilm(v)) { v.format = cur.format; v.script = MVM.dire(phrasesFilm(v)); } return v; }
+function draft() { const b = B(); const hook = currentHook(); const v = { brand: { ...b }, style: cur.style, hook, voice: cur.voice, dur: cur.dur, script: makeScript(b, hook, cur.style, cur.dur) }; if (estFilm(v)) { v.format = cur.format; v.script = MVF.dire(lignesFilm(v)); } return v; }
 async function lien(body) {
   const c = await loadSb(); if (!c) return { erreur: 'hors ligne' };
   try { const tk = (await c.auth.getSession()).data.session?.access_token || ''; const rr = await fetch(CFG.supabaseUrl + '/functions/v1/mouvia-lien', { method: 'POST', headers: { apikey: CFG.supabaseAnonKey, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await rr.json(); } catch (e) { return { erreur: 'reseau' }; }
@@ -755,9 +774,10 @@ function renderCreer() {
   renderTsLink();
   const b = B();
   etatSite();
+  if (!cur.style || cur.auto) { cur.style = MVF.conseil(b); cur.auto = 1; }
   $('#styles').innerHTML = STYLES.map(([id, n, d]) => `<button class="opt ${id === cur.style ? 'on' : ''}" data-s="${id}" aria-pressed="${id === cur.style}"><canvas width="216" height="384" data-s="${id}" aria-hidden="true"></canvas><b>${n}</b><span>${d}</span></button>`).join('');
-  const vues = () => $$('#styles canvas').forEach(cv => { const v = film(b, cv.dataset.s, currentHook()); vignette(cv, v, 1); if (estFilm(v) && !leFilm(v).F) leFilm(v).suite.push(() => cv.isConnected && vignette(cv, v, 1)); }); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
-  $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; renderCreer(); }));
+  const vues = () => $$('#styles canvas').forEach(cv => vignette(cv, film(b, cv.dataset.s, currentHook()), 1)); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
+  $$('#styles .opt').forEach(x => x.addEventListener('click', () => { cur.style = x.dataset.s; cur.auto = 0; renderCreer(); }));
   $('#hooks').innerHTML = (cur.own ? [{ tag: 'Le tien', text: cur.own, own: 1 }] : []).concat(hookList()).map((h, i) => { const on = cur.own ? h.own : i === cur.hook; return `<button class="hk ${on ? 'on' : ''}" data-i="${h.own ? -1 : (cur.own ? i - 1 : i)}" aria-pressed="${!!on}"><small>${esc(h.tag)}</small><span>« ${esc(h.text)} »</span></button>`; }).join('');
   $$('#hooks .hk').forEach(x => x.addEventListener('click', () => { const i = +x.dataset.i; if (i >= 0) { cur.hook = i; cur.own = ''; } renderCreer(); }));
   { const m = me().brand, vide = !lecture && (!m.what || !m.who || !m.pb), box = $('#manque'); box.hidden = !vide; if (vide && !box.dataset.pret) { box.dataset.pret = 1; $('#mqWhat').value = m.what; $('#mqWho').value = m.who; $('#mqPb').value = m.pb; } }
@@ -765,7 +785,7 @@ function renderCreer() {
   $$('#voices .chip').forEach(x => x.addEventListener('click', () => { cur.voice = x.dataset.v; renderCreer(); }));
   $('#durs').innerHTML = DURS.map(n => `<button class="chip ${n === cur.dur ? 'on' : ''}" data-d="${n}" aria-pressed="${n === cur.dur}">${n} s</button>`).join('');
   $$('#durs .chip').forEach(x => x.addEventListener('click', () => { cur.dur = +x.dataset.d; renderCreer(); }));
-  const vf = cur.style === 'declic'; $('#formatBox').hidden = !vf; $('#dureeBox').hidden = vf;
+  const vf = MVF.est(cur.style); $('#formatBox').hidden = !vf; $('#dureeBox').hidden = vf;
   $$('#formats .chip').forEach(x => { const on = x.dataset.f === cur.format; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
   boutonGen();
   if (!cur.last) { main.load(draft()); $('#done').hidden = true; $('#cvStatus').textContent = 'Touche la vidéo pour la lire.'; }
@@ -780,6 +800,8 @@ $('#ownOk').addEventListener('click', () => { const v = $('#ownTxt').value.trim(
 let extrait = null; $('#listen').addEventListener('click', () => { if (extrait) extrait.pause(); extrait = new Audio(`video/voix-${cur.voice.toLowerCase()}.mp3`); extrait.play().then(() => toast(`Extrait de la voix de ${cur.voice}.`)).catch(() => toast('L’extrait ne s’ouvre pas ici.')); });
 $$('#formats .chip').forEach(x => x.addEventListener('click', () => { cur.format = x.dataset.f; renderCreer(); }));
 ['#styles', '#voices', '#durs', '#hooks', '#formats'].forEach(s => $(s).addEventListener('click', () => { cur.last = null; }, true));
+/* image fixe gardée avec la vidéo, pour « Mes vidéos » */
+function petiteVue(F){const o=document.createElement('canvas');o.width=F.W/5;o.height=F.H/5;const x=o.getContext('2d');x.scale(.4,.4);dessinerFilm(x,F,F.affiche);return o.toDataURL('image/webp',.72)}
 async function generate(fromScript){
   if(rendering||exporting)return;
   const d=me(),owner=db.session;if(!d)return;
@@ -790,11 +812,11 @@ async function generate(fromScript){
     if(!lock)throw Error('busy');
     const v=draft();
     if(fromScript!==undefined){
-      if(estFilm(v)){const L=fromScript.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length!==8)throw Error('lignes');v.lignes=L;v.hook=L[0];v.script=MVM.dire(phrasesFilm(v)).slice(0,600)}
+      if(estFilm(v)){const L=fromScript.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length!==lignesFilm(v).length)throw Error('lignes');v.lignes=L;v.hook=L[0];v.script=MVF.dire(L);if(v.script.length>600)throw Error('texte')}
       else v.script=fromScript.trim().slice(0,600);
     }
     if(v.script.trim().length<2)throw Error('texte');
-    if(!videoType(true)&&!(estFilm(v)&&window.VideoEncoder))throw Error('format');
+    if(!videoType(true)&&!window.VideoEncoder)throw Error('format');
     await audioEngine().resume();
     if(!await verifierAcces()||db.session!==owner)return;
     main.stop();speaking?.stop();btn.textContent='Création en cours…';
@@ -802,13 +824,13 @@ async function generate(fromScript){
     pg.hidden=false;pg.textContent='Création de la voix française…';status.textContent='Synthèse ElevenLabs en cours.';
     const durable=await synthesize(v,owner);
     if(owner!==db.session||me()!==d)return;
-    if(estFilm(v)){const F=await leFilm(v).p;if(F)v.dur=Math.round(F.dur*10)/10}
+    if(estFilm(v)){const F=await leFilm(v).p;if(F){v.dur=Math.round(F.dur*10)/10;v.vue=petiteVue(F)}}
     d.used[monthKey()]=(d.used[monthKey()]||0)+1;d.videos.unshift(v);
     let persisted=true;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{persisted=false}
     quota();cur.last=v;
-    $('#done').hidden=false;$('#cap').textContent=v.caption;$('#script').value=estFilm(v)?phrasesFilm(v).join('\n'):v.script;$('#scriptN').textContent=v.script.length;$('#scriptAide').hidden=!estFilm(v);$('#editBox').hidden=true;
+    $('#done').hidden=false;$('#cap').textContent=v.caption;$('#script').value=estFilm(v)?lignesFilm(v).join('\n'):v.script;$('#scriptN').textContent=v.script.length;$('#scriptAide').hidden=!estFilm(v);$('#editBox').hidden=true;
     status.textContent=durable&&persisted?'Vidéo avec voix · '+Math.round(v.dur)+' s · '+(v.format==='paysage'?'1920 × 1080':'1080 × 1920'):'Stockage indisponible. Télécharge ce film avant de quitter la page.';
-    $('#dl').textContent=estFilm(v)&&window.VideoEncoder||videoType(true).includes('mp4')?'Télécharger le MP4 avec son':'Télécharger le WebM avec son';
+    $('#dl').textContent=window.VideoEncoder||videoType(true).includes('mp4')?'Télécharger le MP4 avec son':'Télécharger le WebM avec son';
     main.load(v);main.t=0;main.play();
     if(matchMedia('(max-width:1100px)').matches) $('.preview').scrollIntoView({behavior:'smooth',block:'start'});
   };
@@ -839,7 +861,7 @@ function renderPlan() {
   $('#days').innerHTML = DAYS.map((day, j) => { const k = w + '-' + j, on = !!d.done[k], st = STYLES.find(s => s[0] === WEEK_STYLE[w][j]); return `<div class="day ${on ? 'fait' : ''}"><button class="tick ${on ? 'on' : ''}" data-k="${k}" aria-pressed="${on}" aria-label="${on ? 'Marquer comme pas fait' : 'Marquer comme fait'} : ${day}">${on ? '✓' : ''}</button><canvas width="162" height="288" data-j="${j}" aria-hidden="true"></canvas><div class="bd"><div><b>${day}</b> <span class="note">${st[1]} · à tester vers ${HOURS[j]}</span></div><b style="font-size:16px">«\u00a0${esc(colle(planHook(b, w, j)))}\u00a0»</b><span class="small soft">Action du jour : ${ACTIONS[j]}</span></div><button class="btn ghost" data-w="${w}" data-j="${j}">Créer</button></div>`; }).join('');
   const vues = () => $$('#days canvas').forEach(cv => vignette(cv, film(b, WEEK_STYLE[w][+cv.dataset.j], colle(planHook(b, w, +cv.dataset.j))))); vues(); if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(vues);
   $$('#days .tick').forEach(x => x.addEventListener('click', () => { d.done[x.dataset.k] = !d.done[x.dataset.k]; save(); renderPlan(); }));
-  $$('#days .btn').forEach(x => x.addEventListener('click', () => { const ww = +x.dataset.w, j = +x.dataset.j; cur.own = planHook(b, ww, j); cur.style = WEEK_STYLE[ww][j]; cur.last = null; location.hash = 'espace-creer'; }));
+  $$('#days .btn').forEach(x => x.addEventListener('click', () => { const ww = +x.dataset.w, j = +x.dataset.j; cur.own = planHook(b, ww, j); cur.auto = 0; cur.style = WEEK_STYLE[ww][j]; cur.last = null; location.hash = 'espace-creer'; }));
   $('#bio').textContent = `${cap(b.what)}. Pour les ${b.who}. ${parler(b, 'Essaie')}, le lien est juste ici.`;
   const kp = d.kpi[w] || {};
   $('#kpis').innerHTML = [['vues', 'Vues'], ['clics', 'Clics sur ton lien'], ['inscrits', 'Inscrits']].map(([id, l]) => `<div class="kpi"><label for="k-${id}">${l}</label><input class="in" id="k-${id}" data-id="${id}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(kp[id] ?? '')}"></div>`).join('');
@@ -853,7 +875,7 @@ function renderVideos() {
     $('#vids').innerHTML = I.map(j => `<div class="vid"><canvas width="540" height="960" data-j="${j}" aria-label="Lire l’aperçu"></canvas><div class="small"><b>${esc(colle(planHook(b, 0, j)))}</b></div><div class="r"><button class="btn cta" data-j="${j}">Créer celle-ci</button></div></div>`).join('');
     const J = I.map((j, i) => { const p = new Player($$('#vids canvas')[i]); p.load(film(b, WEEK_STYLE[0][j], colle(planHook(b, 0, j)))); return p; });
     $$('#vids canvas').forEach((cv, i) => cv.addEventListener('click', () => { J.forEach((p, k) => k !== i && p.stop()); J[i].toggle(); }));
-    $$('#vids button').forEach(x => x.addEventListener('click', () => { cur.own = planHook(b, 0, +x.dataset.j); cur.style = WEEK_STYLE[0][+x.dataset.j]; cur.last = null; location.hash = 'espace-creer'; })); return; }
+    $$('#vids button').forEach(x => x.addEventListener('click', () => { cur.own = planHook(b, 0, +x.dataset.j); cur.auto = 0; cur.style = WEEK_STYLE[0][+x.dataset.j]; cur.last = null; location.hash = 'espace-creer'; })); return; }
   $('#vids').innerHTML = d.videos.map(v => `<div class="vid"><canvas width="540" height="960" data-id="${esc(v.id)}" aria-label="Lire la vidéo"></canvas><div class="small"><b>${esc(v.hook)}</b></div><div class="note">${esc(v.date)} · ${STYLES.find(s => s[0] === v.style)[1]} · ${Math.round(v.dur)} s</div><div class="r"><button class="btn dark" data-a="dl" data-id="${esc(v.id)}">Télécharger</button><button class="btn ghost" data-a="cap" data-id="${esc(v.id)}">Légende</button><button class="btn ghost" data-a="del" data-id="${esc(v.id)}" aria-label="Supprimer">✕</button></div></div>`).join('');
   const players = {};
   $$('#vids canvas').forEach(cv => { const v = d.videos.find(x => x.id === cv.dataset.id); const p = players[v.id] = new Player(cv); p.load(v); cv.addEventListener('click', () => { Object.values(players).forEach(o => o !== p && o.stop()); p.toggle(); }); });
@@ -911,7 +933,7 @@ function renderCompte() {
   const st = $('#stopSub'); if (st) st.addEventListener('click', () => { if (!CFG.portalUrl) return toast('Écris-nous à contact@mouviaa.com pour arrêter.'); const u = new URL(CFG.portalUrl); u.searchParams.set('prefilled_email', db.session || ''); window.open(u.toString(), '_blank', 'noopener'); });
 }
 $('#npSave').addEventListener('click', async () => { const p = $('#np1').value; if (p.length < 8) return toast('8 caractères minimum.'); const c = await loadSb(); if (!c) return toast('Réessaie dans un instant.'); const { error } = await c.auth.updateUser({ password: p }); if (error) return toast('Mot de passe non changé : reconnecte-toi puis réessaie.'); $('#np1').value = ''; toast('Mot de passe changé.'); });
-['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: 'declic', format: 'portrait', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
+['#logout', '#logout2'].forEach(id => $(id).addEventListener('click', () => { if (sb) sb.auth.signOut(); db.session = null; save(); cur = { style: '', format: 'portrait', hookSet: 0, hook: 0, voice: 'Nicolas', dur: 20, own: '', last: null }; location.hash = 'connexion'; }));
 
 /* ---------- premier passage : analyse du site ---------- */
 function openOnb() { if ($('#onb').classList.contains('on')) return; const b = me().brand; $('#oUrl').value = b.url === 'mon-site.base44.app' ? '' : b.url; $('#anal').hidden = true; $('#onbGo').disabled = false; $('#onb').classList.add('on'); }
