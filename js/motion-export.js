@@ -3,7 +3,7 @@
    Un téléphone lent met plus de temps, mais le fichier est aussi fluide que sur un ordinateur. Rien ne part sur un serveur.
    MVE.son(film, voix) → AudioBuffer (voix, musique et bruits mélangés). MVE.fabriquer(film, son, options) → Blob. */
 const MVE = (() => {
-const ICI = (document.currentScript && document.currentScript.src || location.href).replace(/js\/[^/]*$/, ''), HZ = 48000, BOUCLES = { affiche: [4, 12], magazine: [2.4, 12], ciel: [4 * 60 / 112 * 2, 4 * 60 / 112 * 6] };
+const ICI = (document.currentScript && document.currentScript.src || location.href).replace(/js\/[^/]*$/, ''), HZ = 48000, BOUCLES = { affiche: [4, 12], magazine: [2.4, 12], ciel: [4 * 60 / 112 * 2, 4 * 60 / 112 * 6], clip: [12 * 60 / 140, 28 * 60 / 140] };
 const SONS = {}, charger = nom => SONS[nom] ||= fetch(`${ICI}sons-motion/${nom}.mp3`).then(r => { if (!r.ok) throw Error('son'); return r.arrayBuffer(); }).then(b => new OfflineAudioContext(2, HZ, HZ).decodeAudioData(b)).catch(e => { delete SONS[nom]; throw e; });
 const db = x => 10 ** (x / 20);
 
@@ -29,7 +29,7 @@ async function son(F, voix) {
   const r = await o.startRendering(), n = await niveau(r); return plafonner(r, db(Math.max(-12, Math.min(12, -14 - n + .4))));
   };
   /* musique écrite pour le modèle : elle part avec la première image. Film plus long que le morceau : on boucle sur quatre mesures entières. */
-  const [a, z] = BOUCLES[piste], m = o.createBufferSource(), g = o.createGain(); m.buffer = fond; if (D > fond.duration - .6) { m.loop = true; m.loopStart = a; m.loopEnd = z; } m.connect(g).connect(o.destination); m.start(0);
+  const [a, z] = BOUCLES[piste] || [0, 60], m = o.createBufferSource(), g = o.createGain(); m.buffer = fond; if (D > fond.duration - .6) { m.loop = true; m.loopStart = a; m.loopEnd = z; } m.connect(g).connect(o.destination); m.start(0);
   const v = F.musique.fort ?? .62; g.gain.setValueAtTime(v, 0); if (vx) F.segments.forEach(s => { const z = s.t + s.a - s.de; g.gain.setTargetAtTime(v * .42, Math.max(0, s.t - .1), .05); g.gain.setTargetAtTime(v, z, .12); }); g.gain.setTargetAtTime(0, Math.max(0, D - .9), .22);
   return finir();
 }

@@ -61,9 +61,11 @@ const poserLogo = (c, im, x, y, t, coul) => { if (!im) return; if (!im.clair) { 
 /* =====================================================================================
    1. « L'affiche » : aplats de couleur, lettres énormes, le produit est le héros.
    fiche : { nom, url, c1, infos: [gauche, droite], accroche: 'mot|mot', promesse: 'a|b|c', plats: [{ nom, photo }], partage: 'a|b', services: [..], cta } */
+/* quatre aplats tirés de la couleur de la marque : a la marque, b le papier, c la couleur amie, d le sombre, t le texte posé sur d */
+const aplats = c1 => { const [L0, C0, H0] = versLch(c1); return C0 < .035 ? { a: '#171614', b: '#F6F1E7', c: '#D9D2C4', d: '#3A352E' } : L0 > .74 ? { a: lch(cl(L0, .74, .88), C0, H0), b: '#17130A', c: '#FBF6EA', d: lch(.3, .06, H0), t: '#FBF6EA' } : { a: lch(cl(L0, .4, .66), C0, H0), b: lch(.965, .03, 1.45), c: lch(.88, .075, H0 + .9), d: lch(.27, Math.min(.1, C0), H0 - .3) }; };
 MODELES.affiche = async function (f, format, V) {
   const haut = format !== 'paysage', W = haut ? 1080 : 1920, H = haut ? 1920 : 1080, CX = W / 2, CY = H / 2, M = Math.min(W, H), G = .5, S = [], son = (t, n, g = 1) => S.push([t, n, g]);
-  const [L0, C0, H0] = versLch(f.c1), neutre = C0 < .035, K = f.couleurs || (neutre ? { a: '#171614', b: '#F6F1E7', c: '#D9D2C4', d: '#3A352E' } : L0 > .74 ? { a: lch(cl(L0, .74, .88), C0, H0), b: '#17130A', c: '#FBF6EA', d: lch(.3, .06, H0), t: '#FBF6EA' } : { a: lch(cl(L0, .4, .66), C0, H0), b: lch(.965, .03, 1.45), c: lch(.88, .075, H0 + .9), d: lch(.27, Math.min(.1, C0), H0 - .3) }), R = cadence(V, G);
+  const [L0, C0, H0] = versLch(f.c1), neutre = C0 < .035, K = f.couleurs || aplats(f.c1), R = cadence(V, G);
   const PH = await Promise.all(f.plats.map(p => charger(p.photo)));
   /* chaque plat devient un disque net, ombre comprise, prêt à tourner */
   const R0 = 620, pastille = im => { const c = toile(R0 * 2, R0 * 2), e = c.x; e.beginPath(); e.arc(R0, R0, R0, 0, 7); e.fillStyle = K.b; e.fill(); e.beginPath(); e.arc(R0, R0, R0 * .955, 0, 7); e.clip(); e.filter = eclairer(im); remplir(e, im, 0, 0, R0 * 2, R0 * 2, 1.02, .5, .36); return c; };
@@ -332,7 +334,91 @@ MODELES.ciel = async function (f, format, V) {
   function peindre(c, T) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; if (T < t2 + .08) s1(c, T); else if (T < t3) s2(c, T); else if (T < t4) s3(c, T); else if (T < t5 + .3) s4(c, T); if (T >= t5 - .3 && T < t6 + .3) s5(c, T); s6(c, T); }
   return { W, H, dur: D, peindre, sons: S, segments: R.seg, musique: { piste: 'ciel' }, reperes: { t2, t3, tc, t4, t5, t6 }, affiche: t4 - .5 };
 };
+/* =====================================================================================
+   4. « Le clip » : tout est sombre, la photo arrive en tranches, la lumière de la marque balaie l'écran, les mots tombent sur le temps.
+   fiche : { nom: 'A|B', url, c1, accroche: 'a|b|c', heros: [{ photo, detour }], photos: [..], points: [..3], signature, infos: [g, d], cta } */
+MODELES.clip = async function (f, format, V) {
+  const haut = format !== 'paysage', W = haut ? 1080 : 1920, H = haut ? 1920 : 1080, CX = W / 2, CY = H / 2, M = Math.min(W, H), G = 60 / 140, S = [], son = (t, n, g = 1) => S.push([t, n, g]), R = cadence(V, G), al = hasard(31);
+  const [L0, C0, H0] = versLch(f.c1), gris = C0 < .035, NU = '#0B0A0C', BL = '#F7F4EF', C1 = gris ? '#F7F4EF' : lch(cl(L0, .56, .84), Math.max(C0, .14), H0), LU = gris ? '#FFFFFF' : lch(.86, .1, H0), SB = gris || L0 > .72 ? '#0B0A0C' : '#FFFFFF', mg = M * .055, logo = await charger(f.logo);
+  const heros = (await Promise.all(f.heros.map(async h => ({ p: await charger(h.photo), d: await charger(h.detour), cx: h.cx, x: h.x ?? .5, y: h.y ?? .4 })))).filter(h => h.p), h1 = heros[0], h2 = heros[1] || h1, hS = heros.find(h => h.d), PHO = (await Promise.all(f.photos.map(charger))).filter(Boolean), TP = [h1, h2, ...PHO.map(p => ({ p, x: .5, y: .4 }))];
+  const ac = f.accroche.split('|').map(HAUT), nom = f.nom.split('|').map(HAUT), pt = f.points.map(HAUT), sig = coller(f.signature), inf = f.infos.map(coller);
+  const noir = (c, a = 1) => { c.fillStyle = `rgba(11,10,12,${a})`; c.fillRect(0, 0, W, H); };
+  /* chaque photo passe dans la même chambre noire : plus dense, un peu de couleur de la marque dans les ombres */
+  const CN = new Map(), chambre = h => { let o = CN.get(h.p); if (o) return o; const k = Math.min(1, 1700 / Math.max(h.p.width, h.p.height)); o = toile(h.p.width * k, h.p.height * k); o.x.filter = 'contrast(1.1) saturate(1.06) brightness(.97)'; o.x.drawImage(h.p, 0, 0, o.width, o.height); o.x.filter = 'none'; if (!gris) { o.x.globalCompositeOperation = 'soft-light'; o.x.globalAlpha = L0 > .72 ? .14 : .28; o.x.fillStyle = C1; o.x.fillRect(0, 0, o.width, o.height); } CN.set(h.p, o); return o; }; TP.forEach(chambre);
+  const pose = (c, h, z = 1, x = 0, y = 0, w = W, hh = H, dx = 0, dy = 0) => remplir(c, chambre(h), x, y, w, hh, z, h.x + dx, h.y + dy);
+  const voile = (c, a = .8, b = .15) => { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(11,10,12,${b})`); g.addColorStop(.4, 'rgba(11,10,12,0)'); g.addColorStop(1, `rgba(11,10,12,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); };
+  /* le grain, et l'éclat : une lumière douce de la couleur de la marque */
+  const GR = [0, 1, 2].map(() => { const g = toile(270, 270), d = g.x.createImageData(270, 270); for (let i = 0; i < d.data.length; i += 4) { const v = al() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 20; } g.x.putImageData(d, 0, 0); return g; });
+  const grain = (c, T) => { c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = .85; c.fillStyle = c.createPattern(GR[Math.floor(Math.max(0, T) * 14) % 3], 'repeat'); c.scale(1.6, 1.6); c.fillRect(0, 0, W, H); c.restore(); };
+  const HA = toile(400, 400); { const g = HA.x.createRadialGradient(200, 200, 0, 200, 200, 200); g.addColorStop(0, rgba(C1, .9)); g.addColorStop(.25, rgba(C1, .42)); g.addColorStop(1, rgba(C1, 0)); HA.x.fillStyle = g; HA.x.fillRect(0, 0, 400, 400); }
+  const halo = (c, x, y, w, h, a) => { if (a <= 0) return; c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = cl(a); c.drawImage(HA, x - w / 2, y - h / 2, w, h); c.restore(); };
+  /* le néon : un tube de la couleur de la marque, k allumage */
+  const neon = (c, x0, y0, x1, y1, e, k) => { if (k <= 0) return; const L = Math.hypot(x1 - x0, y1 - y0); c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0)); c.globalAlpha *= k; c.save(); c.globalCompositeOperation = 'screen'; c.drawImage(HA, -e * 16, -e * 16, L + e * 32, e * 32); c.restore(); c.lineCap = 'round'; c.strokeStyle = C1; c.lineWidth = e * 1.9; c.beginPath(); c.moveTo(0, 0); c.lineTo(L, 0); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = e * .9; c.beginPath(); c.moveTo(0, 0); c.lineTo(L, 0); c.stroke(); c.restore(); };
+  const vacille = (u, d = .5) => u <= 0 ? 0 : u > d ? 1 : [1, .1, .8, .25, 1, .6, 1][Math.floor(u / d * 7)] ?? 1;
+  const si = M * .026, coins = (c, T, t0, k = BL, b = inf[1]) => { monte(c, PET, si, inf[0], mg, mg + si * .7, k, oE(pr(T, t0, .7)), 0, { al: 'g' }); monte(c, PET, si, b, W - mg, mg + si * .7, k, oE(pr(T, t0 + .08, .7)), 0, { al: 'd' }); };
+  /* un mot qui tombe : il arrive trop grand et flou, se pose net sur le temps, et la photo encaisse */
+  const tombe = (c, P, s, t, x, y, k, T, t0, o = {}) => { const u = T - t0; if (u < -.1) return; const q = pr(u, -.1, .14), z = mix(1.9, 1, oC(q)) * (1 + .012 * Math.exp(-Math.max(0, u) * 9) * Math.sin(u * 60)); c.save(); c.globalAlpha *= q; c.translate(x, y); c.scale(z, z); ligne(c, P, s, t, 0, 0, k, o); c.restore(); };
+  const choc = (T, L) => L.reduce((a, t) => a + (T >= t ? Math.exp(-(T - t) * 13) : 0), 0);
+  const LG = W - 2 * mg, TX = haut ? LG : W * .62;
+
+  /* 1 : la photo arrive en tranches qui se recalent à chaque temps, l'accroche tombe mot par mot */
+  const t2 = R.duree(0, 6 * G, 0, .2, .2), NT = haut ? 9 : 7, DX = [...Array(NT)].map((_, i) => (i % 2 ? 1 : -1) * (.35 + al() * .65)), sA = Math.min(...ac.map(l => taille(AFF, l, TX, haut ? 300 : 250, -.035))), eA = haut ? 1.45 : 1.12, hA = sA * AFF.cap * eA * 1.13, pasA = Math.min(G * 2, (t2 - G * 1.5) / ac.length), TA = ac.map((_, i) => G * .5 + i * pasA);
+  function s1(c, T) {
+    noir(c); const n = Math.min(3, Math.floor(T / G)), cale = 1 - Math.min(1, (n + oE(pr(T % G, 0, .3))) / 3), e = choc(T, TA), z = (haut ? 1.14 : 1.24) - .09 * T / t2 + .03 * e;
+    for (let i = 0; i < NT; i++) { const y = H * i / NT, h = H / NT, a = oE(pr(T, i * .022, .3)); if (a <= 0) continue; c.save(); c.beginPath(); c.rect(0, y, W, h + 1); c.clip(); c.globalAlpha = a; c.translate(DX[i] * W * .55 * cale + DX[i] * 14 * e, 0); pose(c, h1, z); c.restore(); }
+    voile(c, .88, .3); const b = ioC(pr(T, 0, t2)); halo(c, W * (-.2 + 1.4 * b), H * .3, M * 1.5, H * 1.1, .5); coins(c, T, .15);
+    const y0 = H - mg * (haut ? 2.6 : 1.3) - (ac.length - 1) * hA; ac.forEach((l, i) => tombe(c, AFF, sA, l, mg, y0 + i * hA, BL, T, TA[i], { al: 'g', ls: -.035, ey: eA }));
+    const k = pr(T, t2 - .2, .2); if (k > 0) { c.fillStyle = rgba(LU, k * k); c.fillRect(0, 0, W, H); }
+  }
+  son(0, 'whoosh', .7); TA.forEach(t => son(t, 'impact', .5)); [1, 2, 3].forEach(i => son(i * G, 'clic', .8)); son(t2 - .25, 'whoosh', .8);
+  /* 2 : la couleur de la marque prend l'écran, le nom tourne derrière la personne */
+  const t3 = t2 + R.duree(1, 6 * G, t2, .25), nomL = nom.join(' ');
+  function s2(c, T) {
+    const u = T - t2; c.fillStyle = C1; c.fillRect(0, 0, W, H); { const g = c.createRadialGradient(CX, H * .45, 0, CX, H * .45, Math.max(W, H) * .75); g.addColorStop(0, rgba(LU, .55)); g.addColorStop(.5, rgba(C1, 0)); g.addColorStop(1, 'rgba(11,10,12,.5)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    const NR = haut ? 7 : 4, hl = (H * (haut ? .86 : .9)) / NR, s = hl * .8 / AFF.cap / (haut ? 1.25 : 1), ey = haut ? 1.25 : 1, w = large(AFF, s, nomL, -.04) + s * .45, q0 = oQ(pr(u, -.05, .8)); for (let r = 0; r < NR; r++) { const d = r % 2 ? 1 : -1, x = -((((u * W * .09 + (1 - q0) * W * 1.1) * d + r * w * .37) % w) + w) % w; c.save(); c.globalAlpha = r % 2 ? .2 : 1; for (let k = 0; x + k * w < W; k++) ligne(c, AFF, s, nomL, x + k * w, H * (haut ? .07 : .05) + (r + .86) * hl, SB, { al: 'g', ls: -.04, ey }); c.restore(); }
+    const k = res(u - .02, .74, 8);
+    if (hS) { const d = hS.d, z = Math.max((haut ? H * .5 : H * .96) / d.height, haut ? W * 1.02 / d.width : 0) * (1 + .025 * u), w = d.width * z, h = d.height * z; c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 70; c.shadowOffsetX = -26; c.drawImage(d, CX - w * hS.cx, H - h + (1 - k) * H * .7 + 4, w, h); c.restore(); }
+    else { const w = haut ? W * .74 : W * .36, h = haut ? w * 1.28 : H * .8; c.save(); c.translate(CX, H * .54 + (1 - k) * H); c.rotate(-.05 + .04 * (1 - k)); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 80; c.shadowOffsetY = 30; c.fillStyle = NU; c.fillRect(-w / 2, -h / 2, w, h); c.shadowColor = 'transparent'; c.beginPath(); c.rect(-w / 2, -h / 2, w, h); c.clip(); pose(c, h1, 1.12 - .02 * u, -w / 2, -h / 2, w, h); c.restore(); }
+    { const g = c.createLinearGradient(0, H * .66, 0, H); g.addColorStop(0, 'rgba(11,10,12,0)'); g.addColorStop(1, 'rgba(11,10,12,.86)'); c.fillStyle = g; c.fillRect(0, H * .66, W, H * .34); } const ss = taille(TIG, sig, LG, M * .072, -.03); monte(c, TIG, ss, sig, haut ? CX : mg, H - mg * (haut ? 2 : 1.2), BL, oE(pr(u, .55, .7)), 0, { ls: -.03, al: haut ? 'c' : 'g' });
+    const fl = 1 - pr(u, 0, .22); if (fl > 0) { c.fillStyle = rgba(LU, fl * fl); c.fillRect(0, 0, W, H); }
+  }
+  if (hS) { const p = toile(40, 40); p.x.drawImage(hS.d, 0, 0, 40, 40); const a = p.x.getImageData(0, 0, 40, 40).data; let m = 0, n = 0; for (let i = 0; i < 1600; i++) if (a[i * 4 + 3] > 128) { m += i % 40; n++; } hS.cx ??= mix(.5, (m / (n || 1) + .5) / 40, .75); }
+  son(t2, 'basse', .9); son(t2 + .05, 'impact', .55); son(t2 + .55, 'tic', .6);
+  /* 3 : trois plans coupés net, l'écran se fend en deux, le point claque sur un ruban */
+  const d1 = R.duree(2, 4 * G, t3, .12, .2), d2 = R.duree(3, 4 * G, t3 + d1, .12, .2), d3 = R.duree(4, 4 * G, t3 + d1 + d2, .12, .2), TPt = [t3, t3 + d1, t3 + d1 + d2], t4 = t3 + d1 + d2 + d3;
+  function s3(c, T) {
+    const i = T >= TPt[2] ? 2 : T >= TPt[1] ? 1 : 0, u = T - TPt[i], D = [d1, d2, d3][i], a = TP[(i * 2 + 1) % TP.length], b = TP[(i * 2 + 2) % TP.length], o = oQ(pr(u, -.02, .42)), im = Math.exp(-u * 12), z = 1.12 + .07 * u / D + .1 * im; noir(c);
+    /* la fente penche, et change de côté à chaque plan */
+    const p = (i % 2 ? -1 : 1) * M * .1, f0 = haut ? H * [.5, .56, .46][i] : W * [.52, .46, .54][i];
+    const moitie = (n, h, zz, d) => { c.save(); c.beginPath(); if (haut) n ? (c.moveTo(0, f0 + p), c.lineTo(W, f0 - p), c.lineTo(W, H), c.lineTo(0, H)) : (c.moveTo(0, 0), c.lineTo(W, 0), c.lineTo(W, f0 - p), c.lineTo(0, f0 + p)); else n ? (c.moveTo(f0 + p, 0), c.lineTo(W, 0), c.lineTo(W, H), c.lineTo(f0 - p, H)) : (c.moveTo(0, 0), c.lineTo(f0 + p, 0), c.lineTo(f0 - p, H), c.lineTo(0, H)); c.closePath(); c.clip(); const g = (1 - o) * d; if (haut) pose(c, h, zz, g * W, n ? f0 - M * .1 : 0, W, n ? H - f0 + M * .1 : f0 + M * .1); else pose(c, h, zz, n ? f0 - M * .1 : 0, g * H, n ? W - f0 + M * .1 : f0 + M * .1, H); c.restore(); };
+    moitie(0, a, z, 1); moitie(1, b, z * 1.1, -1); voile(c, .5, .35);
+    const nk = vacille(u - .1, .28); if (haut) neon(c, -40, f0 + p * (1 + 80 / W), W + 40, f0 - p * (1 + 80 / W), M * .006, nk); else neon(c, f0 + p * (1 + 80 / H), -40, f0 - p * (1 + 80 / H), H + 40, M * .006, nk);
+    coins(c, T, t3 + .1, BL, `${i + 1} / 3`);
+    const L = couper(pt[i], pt[i].length > 11 ? 2 : 1), s = Math.min(...L.map(l => taille(AFF, l, haut ? W * .8 : W * .5, M * .2, -.03))), e = haut ? 1.25 : 1.1, hb = s * AFF.cap * e * 1.62, g = haut ? 1 : 1; L.forEach((l, j) => { const q = oE(pr(u, .05 + j * .09, .42)); if (q <= 0) return; const w = large(AFF, s, l, -.03) + s * .62, y = (haut ? f0 : H * .56) + (j - (L.length - 1) / 2) * hb * 1.03, x = haut ? CX + (j % 2 ? 1 : -1) * Math.min(W * .04, (W - w) / 2) * (L.length > 1 ? 1 : 0) : f0; c.save(); c.translate(x + (1 - q) * (j % 2 ? 1 : -1) * W, y); c.rotate(haut ? -Math.atan2(2 * p, W) : -.035); c.fillStyle = j % 2 ? BL : C1; c.fillRect(-w / 2, -hb / 2, w * g, hb); ligne(c, AFF, s, l, 0, s * AFF.cap * e / 2, j % 2 ? NU : SB, { ls: -.03, ey: e }); c.restore(); });
+    if (u < .09) { c.fillStyle = rgba(BL, .22 * (1 - u / .09)); c.fillRect(0, 0, W, H); }
+  }
+  TPt.forEach(t => { son(t - .12, 'whoosh', .6); son(t, 'basse', .7); son(t + .06, 'impact', .4); son(t + .15, 'tic', .6); });
+  /* 4 : le mur, une photo par demi-temps, puis on plonge dans celle du milieu */
+  const t5 = t4 + 4 * G, NX = haut ? 2 : 4, NY = haut ? 4 : 2, NC = NX * NY, ORD = haut ? [0, 3, 4, 7, 1, 2, 5, 6] : [0, 5, 2, 7, 4, 1, 6, 3], j = M * .014, cw = (W - j * (NX + 1)) / NX, ch = (H - j * (NY + 1)) / NY, AC = haut ? [2, 5] : [1, 6];
+  function s4(c, T) {
+    const u = T - t4, pl = iC(pr(u, 4 * G - .4, .4)); noir(c); c.save(); const k = ORD[NC - 1], px = j + (k % NX) * (cw + j) + cw / 2, py = j + Math.floor(k / NX) * (ch + j) + ch / 2, z = 1 + pl * 5; c.translate(mix(CX, CX, pl), CY); c.scale(z, z); c.translate(-mix(CX, px, Math.min(1, pl * 1.4)), -mix(CY, py, Math.min(1, pl * 1.4)));
+    ORD.forEach((cel, n) => { const t = n * G / 3, q = oQ(pr(u, t, .3)); if (q <= 0) return; const x = j + (cel % NX) * (cw + j), y = j + Math.floor(cel / NX) * (ch + j), d = n % 4; c.save(); c.beginPath(); c.rect(x + (d === 1 ? cw * (1 - q) : 0), y + (d === 0 ? ch * (1 - q) : 0), d % 2 ? cw * q : cw, d % 2 ? ch : ch * q); c.clip(); if (AC.includes(cel)) { c.fillStyle = cel === AC[0] ? C1 : BL; c.fillRect(x, y, cw, ch); const m = cel === AC[0] ? nom : [HAUT(inf[0])], s = Math.min(...m.map(l => taille(AFF, l, cw * .84, ch * .5, -.03))), e = Math.min(2.2, ch * .72 / m.length / (s * AFF.cap * 1.12)), h = s * AFF.cap * e * 1.12; m.forEach((l, i) => ligne(c, AFF, s, l, x + cw / 2, y + ch / 2 + (i - (m.length - 1) / 2) * h + s * AFF.cap * e / 2, cel === AC[0] ? SB : NU, { ls: -.03, ey: e })); } else pose(c, TP[(n + 1) % TP.length], 1.25 - .1 * oC(pr(u, t, 2)), x, y, cw, ch); if (u - t < .12) { c.fillStyle = rgba(BL, .7 * (1 - (u - t) / .12)); c.fillRect(x, y, cw, ch); } c.restore(); }); c.restore(); if (pl > .6) noir(c, (pl - .6) / .4);
+  }
+  ORD.forEach((_, n) => son(t4 + n * G / 3, n % 2 ? 'tic' : 'clic', 1)); son(t5 - .45, 'whoosh', 1);
+  /* 5 : le noir, le néon s'allume, le nom reste */
+  const DF = t5 + R.duree(5, 9 * G, t5, .45, 1), sN = Math.min(...nom.map(l => taille(AFF, l, haut ? LG : W * .5, haut ? 420 : 330, -.04))), eN = haut ? 1.5 : 1.2, hN = sN * AFF.cap * eN * 1.12;
+  function s5(c, T) {
+    const u = T - t5; noir(c); const a = vacille(u - .12, .42), z = 1.16 - .06 * oC(pr(u, 0, 4)), h = h1; c.save(); c.globalAlpha = .08 + .92 * a; if (haut) pose(c, h, z, 0, 0, W, H * .66); else pose(c, h, z, W * .42, 0, W * .58, H); c.restore();
+    { const g = haut ? c.createLinearGradient(0, H * .28, 0, H * .665) : c.createLinearGradient(W * .42, 0, W * .74, 0); g.addColorStop(haut ? 0 : 1, 'rgba(11,10,12,0)'); g.addColorStop(haut ? 1 : 0, 'rgba(11,10,12,1)'); c.fillStyle = g; c.fillRect(haut ? 0 : W * .42 - 2, 0, W, haut ? H * .67 : H); } halo(c, haut ? CX : W * .3, haut ? H * .6 : CY, W * 1.3, H * .8, .3 * a); coins(c, T, t5 + .5);
+    const hb = M * .1, yb = haut ? H - mg * 2.4 - hb : H * .5 + nom.length * hN / 2 + M * .1, y0 = (haut ? yb - M * .1 : H * .5 + nom.length * hN / 2) - (nom.length - 1) * hN - (haut ? M * .03 : M * .02), x = mg; nom.forEach((l, i) => monte(c, AFF, sN, l, x, y0 + i * hN, BL, oE(pr(u, .3 + i * .1, .7)), 0, { al: 'g', ls: -.04, ey: eN }));
+    const yn = y0 - hN - M * .055, ln = oE(pr(u, .1, .6)); neon(c, x + M * .01, yn, x + M * .01 + (haut ? LG : W * .5) * ln - M * .02, yn, M * .007, vacille(u - .1, .45)); if (logo) { c.save(); c.globalAlpha = oC(pr(u, .5, .5)); poserLogo(c, logo, x, yn - M * .15, M * .11, C1); c.restore(); }
+    const q = res(u - .8, .6, 12), sb = taille(TIG, coller(f.cta), LG * .8, M * .046, -.02), wb = large(TIG, sb, coller(f.cta), -.02) + hb, p = 1 + .03 * Math.exp(-((Math.max(0, u - 2 * G)) % (2 * G)) * 7) * (u > 4 * G ? 1 : 0); if (q > 0) { c.save(); c.translate(x + wb / 2, yb + hb / 2); c.scale(q * p, q * p); pave(c, -wb / 2, -hb / 2, wb, hb, hb / 2, C1); ligne(c, TIG, sb, coller(f.cta), 0, sb * .35, SB, { ls: -.02 }); c.restore(); }
+  }
+  son(t5 + .12, 'clic', 1); son(t5 + .24, 'clic', .8); son(t5 + .3, 'basse', .9); son(t5 + .8, 'pop', .8); son(t5 + .9, 'ding', .4);
+  function peindre(c, T) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; if (T < t2) s1(c, T); else if (T < t3) s2(c, T); else if (T < t4) s3(c, T); else if (T < t5) s4(c, T); else s5(c, T); grain(c, T); }
+  return { W, H, dur: DF, peindre, sons: S, segments: R.seg, musique: { piste: 'clip' }, reperes: { t2, t3, t4, t5 }, affiche: t5 + 2 };
+};
 /*SUITE*/
 const film = async (m, f, format = 'portrait', mots = null) => { await polices(); const V = minuter(f.dit, mots); return { ...await MODELES[m](f, format, V), vrai: !!(V && V.vrai) }; };
-return { film, couper, coller, modeles: Object.keys(MODELES) };
+return { film, couper, coller, modeles: Object.keys(MODELES), outils: { cl, mix, lch, versLch, rgba, aplats, AFF, PET, SER, ITA, TIT, TIG, HAUT, large, taille, ligne, toile, charger, remplir, rect, pave, eclairer, polices, poserLogo, hasard } };
 })();

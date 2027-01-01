@@ -178,37 +178,24 @@
   });
 
   const groups = all('.series'), tabs = all('.brands button'), arrows = all('.paging button');
-  const mobile = matchMedia('(max-width:760px)');
-  let selected = 0, slide = 0, startX, startY;
-  function show(n) {
-    const group = groups[selected];
-    slide = (n+group.children.length)%group.children.length;
-    const distance = group.children[1].offsetLeft - group.children[0].offsetLeft;
-    group.scrollLeft = 0;
-    Array.from(group.children).forEach((item,i) => {
-      item.style.transform = mobile.matches ? 'translateX('+(-slide*distance)+'px)' : '';
-      item.setAttribute('aria-hidden',String(mobile.matches && i !== slide));
-    });
-    $('.paging span').textContent = (slide+1)+' / '+group.children.length;
-  }
+  let selected = 0;
+  const pas = g => g.children[1].offsetLeft - g.children[0].offsetLeft;
+  const ici = g => g.scrollLeft + g.clientWidth >= g.scrollWidth - 4 ? g.children.length - 1 : Math.round(g.scrollLeft/pas(g));
+  const compte = () => { $('.paging span').textContent = (ici(groups[selected])+1)+' / '+groups[selected].children.length };
+  groups.forEach(g => g.addEventListener('scroll',compte,{passive:true}));
   tabs.forEach((tab,i) => tab.onclick = () => {
     selected = i;
     tabs.forEach((button,j) => {
       button.setAttribute('aria-pressed',String(i===j));
       groups[j].hidden = i!==j;
     });
-    show(0);
+    groups[i].scrollLeft = 0;
+    compte();
   });
-  arrows.forEach((button,i) => button.onclick = () => show(slide+(i?1:-1)));
-  const zone = $('.gallery');
-  zone.addEventListener('touchstart', e => {
-    startX=e.touches[0].clientX;
-    startY=e.touches[0].clientY;
-  },{passive:true});
-  zone.addEventListener('touchend', e => {
-    const dx=e.changedTouches[0].clientX-startX, dy=e.changedTouches[0].clientY-startY;
-    if (mobile.matches && Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) show(slide-Math.sign(dx));
-  },{passive:true});
-  window.addEventListener('resize',()=>show(slide));
-  show(0);
+  arrows.forEach((button,i) => button.onclick = () => {
+    const g = groups[selected], n = ici(g), fin = n === g.children.length-1;
+    const x = i ? (fin ? 0 : (Math.round(g.scrollLeft/pas(g))+1)*pas(g)) : n ? (Math.ceil(g.scrollLeft/pas(g)-.05)-1)*pas(g) : g.scrollWidth;
+    g.scrollTo({left:x,behavior:reduced.matches ? 'auto' : 'smooth'});
+  });
+  window.addEventListener('resize',compte);
 })();

@@ -3,7 +3,7 @@
    MVF.film(style, marque, lignes, format, mots, { detourer }) → le film, prêt à jouer ou à fabriquer.
    Rien n'est inventé : ni avis, ni chiffre, ni client. Tout vient de la marque ou de phrases neutres. */
 const MVF = (() => {
-const STYLES = [['affiche', 'L’affiche', 'Lettres géantes et couleurs franches.'], ['magazine', 'Le magazine', 'Tes photos en très grand.'], ['ciel', 'Plein ciel', 'Ton offre sur un téléphone.']], IDS = STYLES.map(s => s[0]), est = s => IDS.includes(s);
+const STYLES = [['affiche', 'L’affiche', 'Lettres géantes et couleurs franches.'], ['magazine', 'Le magazine', 'Tes photos en très grand.'], ['clip', 'Le clip', 'Sombre, rapide, sur le rythme.'], ['ciel', 'Plein ciel', 'Ton offre sur un téléphone.']], IDS = STYLES.map(s => s[0]), est = s => IDS.includes(s);
 const coller = MVT.coller, maj = s => s ? s[0].toUpperCase() + s.slice(1) : s, net = s => coller(s || '').replace(/[.!…]+$/, '');
 /* coupe court sans finir sur un petit mot */
 const court = (s, n) => { s = net(s); if (s.length <= n) return s; const m = s.slice(0, n + 1).split(' '); m.pop(); while (m.length > 1 && /^(de|du|des|le|la|les|un|une|ton|ta|tes|votre|vos|son|sa|ses|leur|leurs|quelques|chaque|tous|toutes|très|ce|cette|ces|et|à|en|pour|avec|sur|dans|au|aux|qui|que|ou|sans|d|l)$/i.test(m.at(-1))) m.pop(); return m.join(' ').replace(/[,;:]$/, ''); };
@@ -23,7 +23,7 @@ const genre = b => GENRES.find(g => g[1].test([b.metier, b.what].join(' '))) || 
 function lignes(style, b, hook) {
   const v = b.tone === 'vous', g = genre(b), nom = court(b.name || 'Mon site', 26), quoi = maj(court(b.what || nom, 60)), t = trois(b).map(point), slog = point(maj(court(b.slogan || b.what || nom, 48))), fin = `${nom}. Le lien est en bio.`, h = point(coller(hook));
   if (style === 'affiche') return [h, point(quoi), ...t, v ? g[3] : g[2], fin];
-  if (style === 'magazine') return [h, `${nom}. ${slog}`, ...t, fin];
+  if (style === 'magazine' || style === 'clip') return [h, `${nom}. ${slog}`, ...t, fin];
   return [h, `${nom}. ${point(maj(court(quoi, 40)))}`, 'Tout est au même endroit.', v ? 'Vous, vous soufflez.' : 'Toi, tu souffles.', g[4], fin];
 }
 const dire = L => L.join(' ').replace(/\u00a0/g, ' ').replace(/ ([?!:;»])/g, '$1');
@@ -71,11 +71,15 @@ async function fiche(style, b, L, { detourer = true } = {}) {
     const q = L[1].indexOf('. '), sig = net(q > 0 ? L[1].slice(q + 2) : L[1]), H = [...A].sort((x, y) => (y.genre === 'personne') * 2 + !!y.detour - (x.genre === 'personne') * 2 - !!x.detour), h = H.slice(0, Math.max(2, Math.min(3, H.filter(x => x.detour).length)));
     return { ...base, accroche: ligs(L[0], coller(L[0]).length > 30 ? 4 : 2).replace(/([^.?!])$/, (m) => /[?!]/.test(L[0].slice(-1)) ? m + '\u00a0' + L[0].slice(-1) : m), heros: h.map(x => ({ photo: x.photo, detour: x.detour })), photos: A.map(x => x.photo).slice(0, 5), points: L.slice(2, 5).map(net), geant: `${maj(met.replace(/^(boutique|vente|magasin|service|marque|cr[ée]ation) (de |d[’'])/i, ''))}|${g[5] === met ? nom : g[5]}`, signature: sig, infos: [met, 'Lien en bio'], cta: url };
   }
+  if (style === 'clip') {
+    const q = L[1].indexOf('. '), H = [...A].sort((x, y) => (y.genre === 'personne') * 2 + !!y.detour - (x.genre === 'personne') * 2 - !!x.detour), h = H.slice(0, 2);
+    return { ...base, nom: MVT.couper(nom, nom.length > 9 ? 2 : 1).join('|'), accroche: groupes(L[0], 4).join('|'), heros: h.map(x => ({ photo: x.photo, detour: x.detour })), photos: [...H.slice(2), ...h].map(x => x.photo), points: L.slice(2, 5).map(net), signature: point(net(q > 0 ? L[1].slice(q + 2) : L[1])), infos: [met, 'Lien en bio'], cta: url };
+  }
   const I = 'img/modeles/', pb = maj(court(b.pb || '', 28)), V = A.map(x => ({ photo: x.photo, x: .5, y: .4, z: .8, nom })), k = L[1].indexOf('. '), pr = net(k > 0 ? L[1].slice(k + 2) : L[1]);
   return { ...base, nuages: ['nuage1', 'nuage2', 'mer'].map(x => (window.MVC_BASE || '') + I + x + '.webp'), visages: V, accroche: ligs(L[0], nb(L[0], 17)).replace(/$/, /\?$/.test(L[0]) ? '\u00a0?' : '').replace(/\?\u00a0\?$/, '?'), alertes: ['Encore', 'Toujours', 'Ce soir', 'Et demain'].map(x => ({ nom: x, txt: pb || net(L[0]) })), promesse: pr, titre: ligs(L[2], 2), jour: nom, compte: '', creneaux: t.map((x, i) => ({ h: String(i + 1), quoi: '', nom: x })), bulles: t, bouton: court(b.bouton || 'Découvrir', 20), duo: /,/.test(L[3]) ? net(L[3]).replace(/,\s*/, ',|') : ligs(L[3], 2), rappel: `${nom}|${court(b.slogan || b.what || url, 36)}`, ok: L[4], oksous: url, cta: url, signature: maj(court(b.slogan || b.what || nom, 44)) };
 }
 async function film(style, b, L, format, mots, o) { return MVT.film(style, await fiche(style, b, L, o), format, mots && mots.length ? mots : null); }
 /* le modèle proposé d'office : une application sur le téléphone, des photos en grand, sinon l'affiche */
-const conseil = b => genre(b)[0] === 'outil' ? 'ciel' : (b.photos || []).length > 2 ? 'magazine' : 'affiche';
-return { STYLES, conseil, est, lignes, dire, fiche, film, analyser };
+const conseil = b => /barbi|barber|garage|\bauto|moto|sport|coach|fitness|muscu|boxe|\bdj\b|tatou|gaming|\bgym\b/i.test([b.metier, b.what].join(' ')) && (b.photos || []).length > 2 ? 'clip' : genre(b)[0] === 'outil' ? 'ciel' : (b.photos || []).length > 2 ? 'magazine' : 'affiche';
+return { couleur, photos, trois, genre, court, maj, STYLES, conseil, est, lignes, dire, fiche, film, analyser };
 })();

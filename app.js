@@ -891,12 +891,13 @@ function renderCarr() {
   const b = B(), C = CARS(b), m = me().brand;
   $('#carrInfo').hidden = !!(m.what && m.who && m.pb);
   $('#carr').innerHTML = C.map((c, i) => `<article class="card car"><div class="bande" tabindex="0" role="group" aria-label="${esc(c.nom)}, ${c.s.length} images à faire glisser">${c.s.map((_, k) => `<canvas width="540" height="675" data-c="${i}" data-k="${k}"></canvas>`).join('')}</div><div class="car-b"><div><b>${esc(c.nom)}</b><span class="note">${c.s.length} images en 4:5</span></div><button class="btn cta" data-d="${i}">Télécharger</button><button class="btn ghost" data-t="${i}">Copier la légende</button></div></article>`).join('');
-  const peindre = () => $$('#carr canvas').forEach(cv => { const x = cv.getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[+cv.dataset.c], +cv.dataset.k); }); peindre(); MVC.pret(b).then(peindre);
+  const peindre = () => $$('#carr canvas').forEach(cv => { const x = cv.getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[+cv.dataset.c], +cv.dataset.k); }); peindre(); MVC.pret(b).then(peindre); MVC.fin(b).then(peindre);
   $$('#carr [data-d]').forEach(x => x.addEventListener('click', () => dlCarr(C[+x.dataset.d], b)));
   $$('#carr [data-t]').forEach(x => x.addEventListener('click', () => copy(`${C[+x.dataset.t].s[0]} ${cap(b.what)}. Lien en bio. ${tags(b)}`, 'Légende copiée.')));
 }
 async function dlCarr(c, b) {
-  await MVC.pret(b);
+  toast('Préparation de tes images…');
+  await MVC.fin(b);
   const slug = c.nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   c.s.forEach((_, k) => setTimeout(() => { const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; dessinerSlide(cv.getContext('2d'), b, c, k);
     cv.toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = `${slug}-${k + 1}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); }, k * 350));
@@ -907,7 +908,7 @@ const lireMarque = () => ({ ...me().brand, url: cleanUrl($('#bUrl').value) || me
 function apercuMarque() {
   const m = lireMarque(), b = { ...m, what: m.what || FB.what, who: m.who || FB.who, pb: m.pb || FB.pb }, hook = parler(b, HOOKS[0][0][1](b)), C = CARS(b);
   draw($('#mqVideo').getContext('2d'), { brand: b, style: 'pb', hook, dur: 20, script: makeScript(b, hook, 'pb', 20) }, 7.4);
-  const cars = () => [['#mqCar1', 0, 0], ['#mqCar2', 2, 0]].forEach(([id, c, k]) => { const x = $(id).getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[c], k); }); cars(); MVC.pret(b).then(cars);
+  const cars = () => [['#mqCar1', 0, 0], ['#mqCar2', 2, 0]].forEach(([id, c, k]) => { const x = $(id).getContext('2d'); x.setTransform(.5, 0, 0, .5, 0, 0); dessinerSlide(x, b, C[c], k); }); cars(); MVC.pret(b).then(cars); MVC.fin(b).then(cars);
   $$('#pals button').forEach(p => p.classList.toggle('on', p.dataset.a.toLowerCase() === m.c1.toLowerCase() && p.dataset.z.toLowerCase() === m.c2.toLowerCase()));
 }
 let avantMarque = {};
